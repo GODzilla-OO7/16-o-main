@@ -34,10 +34,11 @@ export default function ModeSelect({
   onSelect, onSeason, onH2H, onDailyChallenge, onWeeklyCup, onFriendsCup, onLiveCup,
   user, onSignIn, onGoogleSignIn, onAccount, onMedals,
   newAwards = [], streak = 0, streakBonus = 0,
-  onStory, onPlayNow, savedSeason = null, onLocker,
+  onStory, onCareer, onPlayNow, savedSeason = null, onLocker,
 }) {
   const [totalPlays, setTotalPlays] = useState(null)
   const [run] = useState(() => { try { const r = JSON.parse(localStorage.getItem('story_v1')); return r?.xi?.length ? r : null } catch { return null } })
+  const [career] = useState(() => { try { return JSON.parse(localStorage.getItem('career_v1')) } catch { return null } })
   const [showHowToPlay, setShowHowToPlay] = useState(false)
 
   useEffect(() => {
@@ -87,10 +88,11 @@ export default function ModeSelect({
           <div className="hm-cta">
             {onPlayNow && (
               <>
-                <button className="sx sx-btn hm-play" onClick={onStory}>
-                  <Icon name="play" /><span>{run ? 'Continue' : 'Play the story'}</span>
+                <button className="sx sx-btn hm-play" onClick={onCareer}>
+                  <Icon name="play" /><span>{career ? 'Continue career' : 'Career story'}</span>
                 </button>
-                <p className="hm-hook">{run ? `You are ${run.ch}-0 with ${run.lives} rewind${run.lives === 1 ? '' : 's'} left` : 'Save a bankrupt club. Win 16 in a row. Nobody ever has.'}</p>
+                <p className="hm-hook">{career ? `${career.p.name}, season ${career.season + 1} of 10` : 'Create a player. Live ten seasons. Every choice follows you.'}</p>
+                <button className="sx sx-btn quiet" onClick={onStory}><Icon name="ball" /><span>{run ? `Unbeaten run: ${run.ch}-0` : 'Unbeaten run'}</span></button>
                 <button className="sx sx-btn quiet" onClick={onPlayNow}><Icon name="bolt" /><span>Quick match</span></button>
               </>
             )}

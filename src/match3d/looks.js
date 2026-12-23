@@ -2,11 +2,13 @@
 import DATA from './looks.json'
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 }
 export const SKIN = ['#eec0a4', '#e5b092', '#d99f7b', '#c88a63', '#b2744d', '#965c3a', '#784529', '#5b331e', '#442517', '#331b11']
-const HAIRC = { black: '#15110f', brown: '#4a3020', dark: '#241a14', blond: '#c9a05a', red: '#9a4a22', grey: '#8d8a88', bleach: '#c08a3a' }
+const HAIRC = { black: '#15110f', brown: '#4a3020', dark: '#241a14', blond: '#c9a05a', red: '#9a4a22', grey: '#8d8a88', bleach: '#c08a3a', ginger: '#c25a1e', silver: '#c9ccd2', blue: '#2456d6', pink: '#d8407f', green: '#2f8a4a' }
 const BUILD = { slim: { lean: .95 }, lean: { lean: .45 }, avg: {}, strong: { strong: .85 }, burly: { strong: .9, heavy: .55 }, heavy: { heavy: 1.15 } }
 const FACE = { oval: {}, round: { round: .8 }, square: { square: .85 }, long: { long: .85 }, tri: { tri: .85 }, diamond: { diamond: .8 }, wide: { wide: .85 } }
 const NOSE = { small: { nsmall: .8 }, avg: {}, broad: { nbroad: .8 }, long: { nlong: .8 }, hook: { nhook: .85 } }
 
+/** The player you create in career mode. */
+export const setLook = (name, row) => { DATA[name] = row }
 export function lookFor(name) {
   const h = hash(name), row = (DATA[name] || `${174 + h % 16}|avg|${3 + h % 5}|oval|avg|short|black|${['none', 'stubble', 'short'][h % 3]}|R|R|medium|0|`).split('|')
   const [height, build, skin, face, nose, hair, hc, beard, bat, arm, bowl, number, extras = ''] = [...row], x = new Set(extras.split(',').filter(Boolean)), s = +skin
