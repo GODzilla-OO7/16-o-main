@@ -35,7 +35,7 @@ const foe = (m, c) => m.opp === 'MYTEAM' ? c.p.team : m.opp[0] === 'T' ? pick(IP
 const mine = (m, c) => m.nat ? c.p.nation : m.village ? 'Depot Lane CC' : c.season >= 8 ? (c.flags.includes('nightbus') ? 'The Night Bus XI' : 'The Exiles') : c.p.team
 const say = (t, c, x = {}) => t.replace(/\{(\w+)\}/g, (_, k) => ({ me: first(c.p.name), sur: c.p.name.trim().split(' ').slice(1).join(' ') || first(c.p.name), nation: c.p.nation, team: c.p.team, age: c.p.age + c.season, ...x })[k] ?? '')
 function squad(m, c) {
-  const side = m.nat ? opponentXI(c.p.nation, 't20-wc').xi : opponentXI(c.p.team).xi, g = 78 + c.season * 2, r = c.p.role, bat = { opener: 8, 'middle-order': 8, 'wicket-keeper': 7, 'all-rounder': 4, 'spin-bowler': -9, 'pace-bowler': -11 }[r], bowl = { opener: -12, 'middle-order': -10, 'wicket-keeper': -12, 'all-rounder': 4, 'spin-bowler': 8, 'pace-bowler': 8 }[r]
+  const side = m.nat ? opponentXI(c.p.nation, 't20-wc').xi : opponentXI(c.season >= 8 ? pick(IPL, c.p.team, c.salt + 4) : c.p.team).xi, g = 78 + c.season * 2, r = c.p.role, bat = { opener: 8, 'middle-order': 8, 'wicket-keeper': 7, 'all-rounder': 4, 'spin-bowler': -9, 'pace-bowler': -11 }[r], bowl = { opener: -12, 'middle-order': -10, 'wicket-keeper': -12, 'all-rounder': 4, 'spin-bowler': 8, 'pace-bowler': 8 }[r]
   const hero = { id: 'hero', name: c.p.name, role: r, nationality: c.p.nation, batting: Math.min(99, g + bat), bowling: Math.min(99, g + bowl), overall: g }, xi = side.filter(p => p.name !== hero.name), same = xi.map((p, i) => [p, i]).filter(([p]) => p.role === r), out = (same.sort((a, b) => a[0].overall - b[0].overall)[0] || [0, 6])[1]
   xi[out] = hero; return xi
 }
