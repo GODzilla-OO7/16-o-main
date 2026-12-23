@@ -77,6 +77,42 @@
   "loopEnd": 7.806394557823129,
   "peak": -1.45
  },
+ "scene_warm": {
+  "file": "scene_warm.m4a",
+  "duration": 27.733333,
+  "bpm": 69.231,
+  "bars": 8,
+  "key": "D",
+  "loop": true,
+  "start": 0.15,
+  "loopStart": 0.09573696145124716,
+  "loopEnd": 27.829070294784582,
+  "peak": -7.53
+ },
+ "scene_dark": {
+  "file": "scene_dark.m4a",
+  "duration": 27.733333,
+  "bpm": 69.231,
+  "bars": 8,
+  "key": "D",
+  "loop": true,
+  "start": 0.15,
+  "loopStart": 0.21342403628117915,
+  "loopEnd": 27.946757369614513,
+  "peak": -6.51
+ },
+ "scene_glory": {
+  "file": "scene_glory.m4a",
+  "duration": 27.733333,
+  "bpm": 69.231,
+  "bars": 8,
+  "key": "D",
+  "loop": true,
+  "start": 0.15,
+  "loopStart": 0.12276643990929705,
+  "loopEnd": 27.85609977324263,
+  "peak": -3.36
+ },
  "sting_four": {
   "file": "sting_four.m4a",
   "duration": 2.0,

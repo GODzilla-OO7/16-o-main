@@ -1149,10 +1149,71 @@ def whistle():
     return shot(o.b, -17, .15)
 
 
+# ───────────────────────────── cut scenes ─────────────────────────────
+
+@lru_cache(None)
+def piano(m, dur, vel=1.0):
+    """Felt piano: inharmonic partials, two detuned strings, a soft hammer."""
+    n = N(dur + .4); t = T(n); f = hz(m); y = np.zeros((n, 2)); rng = np.random.default_rng(m)
+    for k in range(1, 13):
+        fk = f * k * math.sqrt(1 + 4e-4 * k * k)
+        if fk > 9000: break
+        a = vel * (1 / k ** 1.45) * (.55 + .45 * vel) ** (k - 1); d = 2.6 * (60 / max(30, m)) ** 1.6 / (1 + .32 * k)
+        for c, dt in ((0, -.35), (1, .35)): y[:, c] += a * np.exp(-t / d) * np.sin(TAU * (fk * 2 ** (dt * 2 / 1200)) * t + rng.uniform(0, 6))
+    y += (lpf(rng.standard_normal(n), 900) * np.exp(-t / .012) * .10 * vel)[:, None]
+    return fade(lpf(y, 3800 + 2500 * vel) * .42, .003, .4)
+
+
+SB = 147 * 260   # 69 bpm
+
+
+def score(chords, tune, roots, pads, arp, kind, target):
+    n = SB * 4 * len(chords); pn, sg, lo = Bus(n, True), Bus(n, True), Bus(n, True); r = np.random.default_rng(5); q = SB / SR
+    for b, c in enumerate(chords):
+        at = b * 4 * SB
+        for m in c: sg.add(pad(m, 4 * q, pads[0], pads[1], m % 5, 1.0, 1.4), at, .050, ((m * 7) % 5 - 2) * .22)
+        lo.add(pad(roots[b], 4 * q, 160, 380, 3, .8, 1.2), at, .16)
+        for i, (k, v) in enumerate(arp):
+            if k is None: continue
+            pn.add(piano(c[k % len(c)] + 12 * (k // len(c)), 1.8, v), at + i * SB / 2 + human(r, 9), .42, -.15 + .1 * (i % 4))
+    for t, m, d, v in tune: pn.add(piano(m, d * q + .8, v), t * SB + human(r, 8), .62, .12)
+    if kind == 'dark':
+        for b in range(len(chords)):
+            for t, v in ((0, 1), (.32, .6), (2, 1), (2.32, .6)): lo.add(kick(b % 3, v, True), (b * 4 + t) * SB, .42)
+        for b in (3, 7): x = riser(3 * q, b, 200, 2600, 50); lo.add(x, (b * 4 + 4) * SB - len(x), .10)
+        lo.add(boom(1, 2.6), 0, .30)
+    if kind == 'glory':
+        for b, c in enumerate(chords):
+            for m in c[:3]: sg.add(brass(m, 3.6 * q, .8, m % 3, True), b * 4 * SB, .075, ((m * 5) % 5 - 2) * .25)
+            for t, v in ((0, 1), (2.5, .5), (3, .7)): lo.add(boom(int(t), 1.4, v), (b * 4 + t) * SB, .30)
+            for i in range(8): sg.add(string(c[(i * 2) % len(c)] + 12, .26, .75 if i % 2 else 1), b * 4 * SB + i * SB / 2 + human(r, 4), .11, .4 - .1 * i)
+    mix = pn.b + sg.b + lo.b + verb(pn.b * .5 + sg.b * .5 + lo.b * .06, True, 2.8, 11, .7) * .8
+    return master(mix, True, target), {'bpm': 60 * SR / SB, 'bars': len(chords), 'key': 'D'}
+
+
+def scene_warm():
+    ch = [(62, 66, 69), (59, 62, 66, 69), (55, 59, 62, 66), (57, 62, 64), (62, 66, 69), (54, 57, 61, 66), (55, 59, 62), (57, 61, 64)]
+    tune = [(0, 78, 2, .55), (2, 76, 1, .45), (3, 74, 3, .5), (6, 73, .5, .4), (6.5, 74, 1.5, .5), (8, 71, 3, .5), (11, 69, 1, .4), (12, 74, 2, .5), (14, 76, 2, .5), (16, 78, 2, .6), (18, 81, 2, .62), (20, 78, 1, .5), (21, 76, 3, .5), (24, 74, 2, .5), (26, 71, 2, .45), (28, 73, 3, .45)]
+    return score(ch, tune, [38, 35, 43, 45, 38, 42, 43, 45], (420, 900), [(0, .3), (1, .22), (2, .26), (1, .2), (3, .28), (2, .2), (1, .24), (2, .18)], 'warm', -19)
+
+
+def scene_dark():
+    ch = [(50, 53, 57), (50, 53, 58), (50, 55, 58), (49, 52, 57), (50, 53, 57), (46, 50, 53), (43, 50, 58), (45, 49, 52)]
+    tune = [(1, 65, 3, .4), (5, 64, 1, .35), (6, 62, 2, .4), (10, 70, 2, .42), (13, 69, 3, .4), (17, 65, 1, .4), (18, 64, 3, .38), (22, 58, 2, .4), (25, 62, 1, .35), (26, 61, 4, .42)]
+    return score(ch, tune, [38, 38, 31, 33, 38, 34, 31, 33], (260, 620), [(None, 0), (None, 0), (0, .16), (None, 0), (None, 0), (None, 0), (1, .14), (None, 0)], 'dark', -20)
+
+
+def scene_glory():
+    ch = [(62, 66, 69), (59, 66, 71), (55, 62, 67), (57, 64, 69), (62, 66, 69), (58, 62, 65), (60, 64, 67), (57, 61, 69)]
+    tune = [(0, 81, 1.5, .8), (1.5, 78, .5, .7), (2, 74, 2, .8), (4, 78, 1, .75), (5, 79, 1, .75), (6, 81, 2, .85), (8, 83, 2, .85), (10, 81, 1, .8), (11, 79, 1, .75), (12, 81, 4, .85), (16, 86, 2, .95), (18, 85, 1, .8), (19, 81, 1, .8), (20, 82, 2, .9), (22, 81, 1, .8), (23, 77, 1, .8), (24, 79, 2, .85), (26, 76, 2, .8), (28, 81, 4, .9)]
+    return score(ch, tune, [38, 35, 31, 33, 38, 34, 36, 33], (700, 1700), [(0, .4), (2, .3), (1, .35), (2, .3), (3, .4), (2, .3), (1, .35), (2, .3)], 'glory', -16)
+
+
 # ───────────────────────────── export ─────────────────────────────
 
 LOOPS = {'menu': (menu, 116), 'match_base': (match_base, 104), 'match_drive': (match_drive, 112), 'match_tension': (match_tension, 104),
-         'fever': (fever, 112), 'crowd_loop': (crowd_loop, 96), 'crowd_chant': (crowd_chant, 88)}
+         'fever': (fever, 112), 'crowd_loop': (crowd_loop, 96), 'crowd_chant': (crowd_chant, 88),
+         'scene_warm': (scene_warm, 88), 'scene_dark': (scene_dark, 80), 'scene_glory': (scene_glory, 104)}
 STEREO = {f.__name__: (f, 104) for f in (sting_four, sting_six, sting_wicket, sting_fifty, sting_win, sting_lose, sting_over,
           crowd_roar, crowd_cheer, crowd_ooh, crowd_groan, coins_burst, slot_win, firework, stumps)}
 MONO = {f.__name__: (f, 72) for f in (bat_sweet, bat_good, bat_edge, bat_thick, ball_bounce, keeper_glove, catch, rope, throw_whoosh,

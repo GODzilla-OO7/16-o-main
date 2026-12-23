@@ -13,15 +13,16 @@ export function lookFor(name) {
   const h = hash(name), row = (DATA[name] || `${174 + h % 16}|avg|${3 + h % 5}|oval|avg|short|black|${['none', 'stubble', 'short'][h % 3]}|R|R|medium|0|`).split('|')
   const [height, build, skin, face, nose, hair, hc, beard, bat, arm, bowl, number, extras = ''] = [...row], x = new Set(extras.split(',').filter(Boolean)), s = +skin
   const morphs = { ...BUILD[build], ...FACE[face], ...NOSE[nose] }
+  const fem = x.has('w'); if (fem) { morphs.fem = 1; morphs.fbody = .75; for (const k of ['square', 'nbroad', 'strong', 'heavy']) if (morphs[k]) morphs[k] *= .5 }
   if (s >= 8) morphs.afr = .75; else if (s <= 3) morphs.eur = .6
   // Dress: long sleeves, shoe and pad colours, so no two players look cloned.
   const long = x.has('armsleeve') || h % 5 === 0, shoe = ['#f4f6fb', '#f4f6fb', '#ff4d2e', '#c9f23c', '#23262f', '#2ec5ff'][(h >> 7) % 6]
   // A small personal offset so team-mates with similar sheets still differ.
   const j = ['wide', 'long', 'nbroad', 'nlong', 'square', 'tri'][h % 6]; morphs[j] = (morphs[j] || 0) + .12 + (h >> 5) % 20 / 100
-  return { name, long, shoe, height: +height, scale: Math.max(.9, Math.min(1.13, +height / 182)), skin: SKIN[s - 1] || SKIN[4], skinN: s, morphs, hair, hairColour: HAIRC[hc] || HAIRC.black, beard, bat, arm, bowl, number: +number || 1 + h % 98, x, tattoo: x.has('tattoos') }
+  return { name, fem, long, shoe, height: +height, scale: Math.max(.9, Math.min(1.13, +height / 182)), skin: SKIN[s - 1] || SKIN[4], skinN: s, morphs, hair, hairColour: HAIRC[hc] || HAIRC.black, beard, bat, arm, bowl, number: +number || 1 + h % 98, x, tattoo: x.has('tattoos') }
 }
 
-const HAIR_PART = { bald: null, buzz: 'buzz', short: 'short', side: 'side', quiff: 'quiff', curly: 'curly', afro: 'afro', long: 'long', ponytail: 'ponytail', mohawk: 'mohawk', dreads: 'dreads', braids: 'braids', receding: 'receding', fade: 'fade', spiky: 'spiky', wavy: 'wavy', bun: 'bun' }
+const HAIR_PART = { bald: null, buzz: 'buzz', short: 'short', side: 'side', quiff: 'quiff', curly: 'curly', afro: 'afro', long: 'long', ponytail: 'ponytail', mohawk: 'mohawk', dreads: 'dreads', braids: 'braids', receding: 'receding', fade: 'fade', spiky: 'spiky', wavy: 'wavy', bun: 'bun', flow: 'flow', bob: 'bob', curls: 'curls', highpony: 'highpony', plait: 'plait', lowbun: 'lowbun', scarf: 'scarf' }
 const BEARD_PART = { short: 'short', full: 'full', long: 'long', goatee: 'goatee', tache: 'tache', handlebar: 'handlebar', tachestubble: 'tache' }
 /** role: 'bat' | 'field' | 'keep' | 'ump' */
 export function partsFor(look, role, { helmet = true, lo = false } = {}) {
@@ -83,9 +84,9 @@ export function paintAtlas({ look, kit, size = 1024, mirror = false, name = '', 
   g.fillStyle = sk; g.fillRect(fx, X(.5), X(.5), F)
   if (masks) {
     const l = g.createLinearGradient(0, X(.62), 0, X(.98)); l.addColorStop(0, 'rgba(255,225,190,.12)'); l.addColorStop(1, 'rgba(60,20,10,.14)'); g.fillStyle = l; g.fillRect(fx, X(.5), fw, F)
-    layer(5, look.skinN > 6 ? '#7a2f1c' : '#d2553f', look.skinN > 6 ? .22 : .26, F / 100); layer(4, shade(sk, -.62), .62, F / 260); layer(2, look.skinN > 6 ? shade(sk, -.28) : '#b65a50', .55)
-    layer(3, look.hairColour, look.hair === 'bald' ? .10 : .85)
-    const bs = { none: .05, stubble: .50, tachestubble: .50, short: .72, full: .85, long: .85, goatee: .18, tache: .10, handlebar: .12 }[look.beard] ?? .1; layer(1, look.hairColour, bs)
+    layer(5, look.skinN > 6 ? '#7a2f1c' : '#d2553f', look.skinN > 6 ? .22 : .26, F / 100); layer(4, shade(sk, -.62), .62, F / 260); layer(2, look.fem ? '#b3384a' : look.skinN > 6 ? shade(sk, -.28) : '#b65a50', look.fem ? .72 : .55)
+    layer(3, look.hairColour, look.hair === 'bald' ? .10 : look.hair === 'scarf' ? .25 : .85)
+    const bs = look.fem ? 0 : { none: .05, stubble: .50, tachestubble: .50, short: .72, full: .85, long: .85, goatee: .18, tache: .10, handlebar: .12 }[look.beard] ?? .1; layer(1, look.hairColour, bs)
     layer(0, look.hair === 'bald' || look.hairColour === HAIRC.bleach ? '#1d1511' : shade(look.hairColour, -.15), .95)
     if (look.x.has('zinc')) { g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(X(.67), X(.712), X(.03), X(.012)); g.fillRect(X(.72), X(.712), X(.03), X(.012)) }
   }

@@ -268,6 +268,22 @@ function stopMenu() {
   stopLoop('menu', 0.25)
 }
 
+// ── Cut-scene score: one mood at a time, cross-faded ──────────────────────────
+let mood = null, moodToken = 0
+async function scene(name) {
+  if (name === mood) return
+  const old = mood, token = ++moodToken
+  mood = name
+  if (old) stopLoop('scene_' + old, name ? 0.9 : 0.5)
+  if (!name) return
+  quiet(stopMusic)
+  if (state.menu) stopMenu()
+  if (!graph()) return
+  await loadOne('scene_' + name)
+  if (mood !== name || token !== moodToken) return
+  startLoop('scene_' + name, g.musicDuck, 1, g.ac.currentTime + 0.05)
+}
+
 // ── One-shots ────────────────────────────────────────────────────────────────
 
 function kill(v, fade = 0.02) {
@@ -381,6 +397,7 @@ export const audio = {
   setCrowd(x) { state.crowd = clamp(x); applyCrowd() },
   startMenu: () => startMenu().catch(() => {}),
   stopMenu: () => quiet(stopMenu),
+  scene: (name) => scene(name).catch(() => {}),
   duck: (amount, seconds) => quiet(() => duck(amount, seconds)),
   slowmo: (on) => quiet(() => slowmo(on)),
   setVolumes: (v) => quiet(() => setVolumes(v || {})),

@@ -154,7 +154,7 @@ def visible(F, V):   # drop the mouth bag and eye sockets: nobody can see them
         p = V[f]; n = np.cross(p[1] - p[0], p[-1] - p[0]); n /= np.linalg.norm(n) + 1e-12; c = p.mean(0) + n * .0006
         if sum(t.ray_cast(Vector(c), Vector(d), .5)[0] is None for d in D if d @ n > .1) >= 2: out.append(f)
     return out
-headF = visible(headF, V0[:13380])
+_all = headF; headF = visible(headF, V0[:13380]); _k = {tuple(f) for f in headF}; headF += [f for f in _all if tuple(f) not in _k and cen(f)[1] > 1.70 and cen(f)[2] < .06 and np.linalg.norm(cen(f) - [0, 1.735, .037]) > .07]
 head = Part(*compact(V0, headF, W0), uv_face, 'head')
 WR = {s: (side('hand', s), side('lowerarm', s)) for s in (1, -1)}
 def arm_uv(p, c):   # forearms have their own colour cell so players can wear long sleeves
@@ -275,6 +275,39 @@ def curtain(lo, r0, span, wob, name):
     v, f = grid(np.array(P)); vi = v - (v - [0, 0, .028]) * [.10, 0, .10]; w = only(len(v), {'head': .8, 'neck_01': .2}); return [(v, f, w, 'h'), (vi, flip(f), w, 'h')]
 base = shell(hairline, lambda v, k: .012 + .012 * top_(v) + .004 * nz(v * [1, .3, 1], 70), 'x', 'hair')
 HAIR['long'] = add(base, curtain(1.545, .016, 1.95, .006, 'l'), 'long')
+# Women's cuts: a fuller hairline that covers the temples and ears, with a centre parting.
+def fline(p, front=1.747):
+    x, y, z = p.T; ax = np.abs(x); f = ss(.055, .092, z); side_ = 1.640 + .070 * ss(.02, .075, z); line = (front + .010 * ss(.0, .05, ax) * 0) * f + side_ * (1 - f); ear = (ax > .064) & (y < 1.738) & (y > 1.63) & (z > -.012) & (z < .052); return np.where(ear, -1, np.where(z < -.02, np.minimum(y - 1.612, .03), y - line))
+part_ = lambda v: np.exp(-(v[:, 0] / .0045) ** 2) * top_(v)
+sleek = lambda t: shell(fline, lambda v, k: t + .010 * top_(v) - .006 * part_(v) + .0025 * nz(v * [2, .4, .4], 80), 'x', 'hair', 2)
+full = shell(fline, lambda v, k: .017 + .012 * top_(v) - .008 * part_(v) + .004 * nz(v * [1.4, .3, 1], 70), 'x', 'hair', 2)
+def fall(lo, r0, span, wave, flare=.0, n=46, m=15):
+    P = []; q = np.linspace(np.pi - span, np.pi + span, n)
+    for k in np.linspace(0, 1, m):
+        y = 1.752 + (lo - 1.752) * k; r = r0 + flare * k + .010 * math.sin(k * np.pi); neck = 1 - .13 * ss(.25, .75, k)
+        P.append([[math.sin(t) * (.080 + r) * neck + wave * .6 * math.sin(k * 15 + t * 2) * k, y + .016 * abs(math.sin(t * 5)) * k * k, .024 + math.cos(t) * (.092 + r) * (1 - .06 * k) - .012 * k + wave * math.sin(t * 17 + k * 11) * (.35 + k)] for t in q])
+    v, f = grid(np.array(P)); d = v - [0, 0, .024]; vi = v - d * [.16, 0, .16]; w = only(len(v), {'head': .72, 'neck_01': .28}); return [(v, f, w, 'h'), (vi, flip(f), w, 'h')]
+HAIR['flow'] = add(full, fall(1.475, .017, 2.22, .005, .010), 'flow'); HAIR['bob'] = add(full, fall(1.598, .018, 2.24, .002, .008), 'bob'); HAIR['curls'] = add(shell(fline, lambda v, k: .026 + .012 * top_(v) + .012 * np.abs(nz(v, 70)), 'x', 'hair', 1), fall(1.520, .026, 2.22, .012, .020), 'curls')
+def rope(path, r, seg=9, bul=0, end=.4):
+    P = np.array(path); t = np.linspace(0, len(P) - 1, len(P) * 4 - 3); C = np.stack([np.interp(t, np.arange(len(P)), P[:, i]) for i in range(3)], 1); C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4; R = []
+    for i, c in enumerate(C):
+        u = i / (len(C) - 1); rr = r * (.75 + .5 * math.sin(min(1, u * 1.6) * np.pi * .62)) * (1 - (1 - end) * ss(.7, 1, u)) * (1 + bul * abs(math.sin(i * 1.3))); d = C[min(i + 1, len(C) - 1)] - C[max(i - 1, 0)]; d /= np.linalg.norm(d); a = np.cross(d, [1, 0, .01]); a /= np.linalg.norm(a); b = np.cross(d, a); R.append([c + rr * (math.cos(h) * a + math.sin(h) * b) for h in np.linspace(0, 2 * np.pi, seg, endpoint=False)])
+    v, f = grid(np.array(R), True); return v, f
+def tail(path, r, w, **k): v, f = rope(path, r, **k); return [(v, f, only(len(v), w), 'h')]
+HAIR['highpony'] = add(sleek(.007), tail([[0, 1.800, -.055], [0, 1.832, -.095], [0, 1.815, -.140], [0, 1.750, -.158], [0, 1.660, -.150], [0, 1.560, -.130]], .024, {'head': 1}, end=.25), 'highpony')
+HAIR['plait'] = add(sleek(.008), tail([[.012, 1.665, -.080], [.045, 1.625, -.085], [.088, 1.575, -.035], [.098, 1.520, .045], [.092, 1.450, .110], [.086, 1.370, .125], [.084, 1.310, .120]], .019, {'neck_01': .4, 'spine_03': .6}, bul=.28, end=.35), 'plait')
+_lb = (_b - [0, 1.815, -.055]) * [1.15, 1, .9] + [0, 1.668, -.096]; _lv, _lf = grid(_lb.reshape(8, 12, 3), True); HAIR['lowbun'] = add(sleek(.008), [(_lv, _lf, only(len(_lv), {'head': 1}), 'h')], 'lowbun')
+def scarf():   # a wrapped cloth: rings from crown to shoulders with an opening for the face
+    Y = [1.868, 1.860, 1.842, 1.812, 1.785, 1.768, 1.735, 1.700, 1.665, 1.632, 1.610, 1.592, 1.565, 1.535, 1.505, 1.480]; rx = [.004, .042, .072, .090, .097, .099, .099, .098, .095, .089, .084, .080, .078, .086, .112, .150]
+    rz = [.004, .050, .087, .112, .121, .121, .116, .112, .105, .097, .093, .090, .086, .088, .100, .118]; cz = [.030, .030, .032, .034, .034, .034, .034, .034, .034, .034, .034, .030, .022, .016, .014, .014]; op = [0, 0, 0, 0, 0, .52, .80, .82, .78, .62, .34, 0, 0, 0, 0, 0]
+    yy = np.linspace(0, len(Y) - 1, 46); I = lambda q: np.interp(yy, range(len(Y)), q); R_ = []
+    for i, (y, x, z, c, o) in enumerate(zip(I(Y), I(rx), I(rz), I(cz), I(op))):
+        k = ss(1.60, 1.49, y); R_.append([[math.sin(t) * x * (1 + .035 * k * math.sin(t * 9 + i * .25)), y + .006 * math.sin(t * 3 + 1) * k, c + math.cos(t) * z * (1 + .05 * k * math.sin(t * 7 + 2 + i * .3)) + (.010 * math.exp(-((abs(t) - o) / .12) ** 2) if o > .05 else 0)] for t in np.linspace(o, 2 * np.pi - o, 56)])
+    v, f = grid(np.array(R_)); n = normals(v, f); vi = v - n * .007; W_ = only(len(v), {'head': 1}); q = ss(1.60, 1.50, v[:, 1])[:, None]; W_ = W_ * (1 - q) + only(len(v), {'spine_03': 1}) * q
+    sg = np.sign((n * (v - [0, v[:, 1].mean(), .034])).sum(1).mean()) or 1
+    if sg < 0: f = flip(f); vi = v + n * .007
+    v, f, w, _ = merge([(v, f, W_, 'h'), (vi, flip(f), W_, 'h')]); return Part(v, f, w, uv_cell('cap'), 'scarf')
+HAIR['scarf'] = scarf()
 pt, pf = tube([[0, 1.74, -.075], [0, 1.735, -.105], [0, 1.70, -.120], [0, 1.65, -.118], [0, 1.60, -.108]], .016, 7); HAIR['ponytail'] = add(HAIR['short'], [(pt, pf, only(len(pt), {'head': 1}), 'h')], 'ponytail')
 def strands(n, lo, r, spread):
     out = []; rs = np.random.RandomState(4)
@@ -438,7 +471,7 @@ if __name__ == '__main__':
     for p in E_: cell_part(p)
     tri = dict(cap=640, hat=640, helmet=2300, pads=99999, gloves=2200, kgloves=1200, patka=500, turban=900, headband=300, shades=200); E2 = {}
     for p in E_: c = p.uv; q = decim(p if p.name == 'pads' else outward(p), tri[p.name]); q.uv = c; E2[p.name] = q
-    ht = dict(long=1100, dreads=1400, braids=1100, mohawk=900, curly=1100)
+    ht = dict(flow=1500, curls=1500, bob=1200, plait=1100, highpony=1100, lowbun=900, scarf=1300, long=1100, dreads=1400, braids=1100, mohawk=900, curly=1100)
     Hn = {'hair_' + k: decim(p, ht.get(k, 700)) for k, p in HAIR.items()}; Hn.update({'beard_' + k: decim(p, 560) for k, p in BEARD.items()})
     # Shape morphs, sampled onto every part from the MakeHuman targets
     M = 'macrodetails/'; U = M + 'universal-male-young-'
@@ -459,6 +492,24 @@ if __name__ == '__main__':
         else:
             hh = np.nonzero(H.wof('head')[:13380] > .9)[0]; m = d[hh] / np.maximum(headw[hh], 1e-6); d = (d / np.maximum(headw, 1e-6) - m.mean(0) * [1, 1, 1]) * headw ** 2
         MD[n] = d
+    def build(sex):
+        X = R.copy()
+        for r, w in (('african', .3), ('asian', .2), ('caucasian', .5)): target(M + r + f'-{sex}-young', X, w)
+        t = f'universal-{sex}-young-'; mm = ('maxmuscle', .62, .38) if sex == 'male' else ('maxmuscle', .25, .75)
+        target(M + t + 'maxmuscle-averageweight', X, mm[1]); target(M + t + 'averagemuscle-averageweight', X, mm[2])
+        if sex == 'female': target('breast/female-young-averagemuscle-averageweight-mincup-averagefirmness', X, .6)
+        return X
+    Xm, Xf = build('male'), build('female'); hgt = lambda X: np.ptp(X[:13380, 1])
+    for X in (Xm, Xf): X *= 1.82 / hgt(X); X[:, 1] -= X[:13380, 1].min()
+    hd_ = np.nonzero(H.wof('head')[:13380] > .9)[0]; hw = np.clip(H.wof('head') + H.wof('neck_01') * .35, 0, 1)[:, None]
+    d = Xf - Xm; hc = Xm[hd_].mean(0); s_ = np.ptp(Xm[hd_, 1]) / np.ptp(Xf[hd_, 1]); dh = ((Xf - Xf[hd_].mean(0)) * s_ * .985 - (Xm - hc)); MD['fem'] = dh * hw ** 2
+    db = d.copy(); db[:, 1] *= .1; sh = np.zeros_like(db)
+    for n_ in H.names:
+        if any(q in n_ for q in ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'thigh', 'calf', 'foot', 'ball')):
+            jj = H.names.index(n_); gg = np.nonzero(H.dom[:13380] == jj)[0]
+            if len(gg): sh += H.W[:, jj:jj + 1] * db[gg].mean(0) * (.75 if 'thigh' in n_ or 'upperarm' in n_ else 1)
+    MD['fbody'] = (db - sh) * (1 - np.clip(H.wof('head') + H.wof('neck_01') * .5, 0, 1))[:, None]
+    print('fem', np.abs(MD['fem']).max(), np.abs(MD['fbody']).max())
     tree = cKDTree(V0[:18002]); allp = {**P, **L, **E2, **Hn}
     for k, p in allp.items():
         uv = [p.uv(p.V[f], p.V[f].mean(0)) for f in p.F]; dd, ii = tree.query(p.V, k=6); w = 1 / (dd + .004); w /= w.sum(1, keepdims=True); mo = {}

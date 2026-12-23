@@ -104,6 +104,16 @@ export class Director {
     if (out) { this.broke[i] = { t: this.T + .05, dx: .05, z: i ? 1 : -1 }; this.a?.play('stumps'); this.w.shake = .2; this.slow = { until: this.T + .12, k: .15 }; r.outcome = { wicket: 'runout', runs: L.runs }; const u = i ? this.u1 : this.u2; u.track.push({ t0: this.T + .7, clip: 'u_out', to: u === this.u1 ? this.up || u.track[0].to : u.track[0].to, yaw: u.track[0].yaw, fade: .25 }) }
     else { r.outcome = { runs: L.runs, boundary: false }; if (close) this.u1.track.push({ t0: this.T + .5, clip: 'u_safe', to: this.up || this.u1.track[0].to, yaw: 0, fade: .25 }) }
     this.tR0 = this.T; this.tEnd = this.T + (out ? 2.1 : close ? 1.3 : .8); this.on.result?.(r, this.hit) }
+  // ── Ceremonies: the cup, or the walk nobody wants ──
+  cupMesh() { if (this.cup) return this.cup; const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#ffc93a', metalness: 1, roughness: .22, envMapIntensity: 1.6 }), L = [[0, 0], [.085, 0], [.085, .035], [.045, .05], [.022, .085], [.020, .13], [.05, .155], [.105, .20], [.135, .27], [.142, .36], [.150, .40], [.138, .40], [.128, .30], [.09, .21], [0, .18]].map(p => new THREE.Vector2(...p)); g.add(new THREE.Mesh(new THREE.LatheGeometry(L, 40), m)); for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(.078, .012, 10, 28, Math.PI * 1.25), m); h.position.set(s * .142, .285, 0); h.rotation.z = s > 0 ? -Math.PI * .62 : Math.PI * .37; g.add(h) } const b = new THREE.Mesh(new THREE.CylinderGeometry(.09, .098, .05, 32), new THREE.MeshStandardMaterial({ color: '#15161c', roughness: .4 })); b.position.y = -.025; g.add(b); g.traverse(o => { o.castShadow = true }); this.w.scene.add(g); return this.cup = g }
+  ceremony(won, hero, mine, theirs) {
+    this.pool.forEach(a => { a.root.visible = false }); this.w.dot.visible = this.w.mark.visible = this.w.hit.visible = this.w.zone.visible = false; this.trail.length = 0; this.w.setTrail(this.trail, 0, '#fff'); this.T = 0; this.mode = 'cere'; this.replay = this.slow = null; this.cere = { won, t: 0 }
+    const h = this.hero = this.actor(hero, 'field', mine.kit, { ceremony: 1 }); h.track = [{ t0: -9, clip: won ? 'cup' : 'knees', to: [0, 0], yaw: 0, noLook: true }]; this.all = [h]
+    const put = (p, kit, x, z, clip, k) => { const a = this.actor(p.name, 'field', kit, { lo: true }); a.track = [{ t0: -9, clip, ct: k * .37, to: [x, z], yaw: Math.atan2(-x * .5, 6 - z) * .6, noLook: true }]; this.all.push(a) }, mates = mine.players.filter(p => p.name !== hero)
+    if (won) mates.sort((a, b) => (b.id === 'dev' || b.id === 'rex') - (a.id === 'dev' || a.id === 'rex')).slice(0, 8).forEach((p, k) => { const s = k % 2 ? 1 : -1, r = Math.floor(k / 2); put(p, mine.kit, s * (.95 + r * .72), -.35 - r * .45 + (r % 2) * .3, ['jump', 'clap', 'celebrate', 'jump'][r], k) })
+    else { mates.slice(0, 3).forEach((p, k) => put(p, mine.kit, [-1.5, 2.1, -3.4][k], [-1.2, -2.6, -4][k], ['despair', 'idle', 'despair'][k], k)); theirs.players.slice(0, 6).forEach((p, k) => put(p, theirs.kit, -4 + k * 1.5, -15 - (k % 2) * 1.2, k % 3 ? 'jump' : 'celebrate', k)) }
+    if (won) this.cupMesh().visible = true; else if (this.cup) this.cup.visible = false; this.cam = 'cere'; this.cut = true
+  }
   /** Seconds to spare if they run now: negative means trouble. */
   runOdds() { const L = this.live; if (!L || L.dead || !this.res) return null; const t = this.res.tArrive - this.T; return L.on ? (L.back ? 1 : t - (L.t1 - this.T) - (L.next ? 2.25 : 0)) : t - (L.runs ? 2.25 : 2.05) }
   /** Quick hero shot of a batter with bat raised (50s and 100s). */
@@ -128,6 +138,7 @@ export class Director {
   fielder() { const g = this.res.field, m = this.res.men[g.i]; return m.keeper ? this.kp : m.bowler ? this.b : this.f[g.i] }
   update(dt) {
     const w = this.w; let ts = 1
+    if (this.mode === 'cere') { this.T += dt; this.all.forEach(a => a.pose(this.T, dt)); if (this.cere.won) { const a = this.hero.joint('hand_l', V()), b = this.hero.joint('hand_r', V()); this.cup.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 - .20, (a.z + b.z) / 2); this.cup.rotation.set(-.12, Math.sin(this.T) * .15, 0) } w.ball.position.set(0, -5, 0); this.broke?.forEach((b, i) => w.setStumps(i, b ? 9 : 0, b?.dx, b?.z)); this.camera(dt); return w.focus(0, 0) }
     if (this.mode === 'idle') { this.idleT += dt; this.T = -9 + this.idleT % 1000 * 0; this.all.forEach((a, i) => { a.look3 = null; a.pose(-90 + this.idleT + i * .37, dt) }) }
     else {
       const flying = this.T > 0 && this.T < (this.tc || 9); if (flying) ts = this.flightScale; if (this.T > -.35 && this.T <= 0) ts = .85
@@ -153,7 +164,8 @@ export class Director {
     if (this.u1) this.u1.root.visible = this.cam !== 'bowl' // he would stand between you and the pitch
     const c = this.w.cam, port = c.aspect < .85, o = this.off, P = V(), Q = V(); let fov = port ? 46 : 36, k = 6, kl = 9
     if (this.mode === 'play' && !this.replay && this.cam !== 'hail') { const h = this.hit; if (h && !h.miss && this.T > h.tc + (this.userBats ? .06 : .03) && this.cam !== 'ump') { this.cam = 'follow' } const ou = this.res.outcome; if (((ou.boundary && ou.runs === 4) || ou.extra) && this.T > this.tR0 + .75 && this.cam !== 'ump') { this.cam = 'ump'; this.cut = true } }
-    if (this.cam === 'bat') { const sp = this.kind === 'spin'; P.set(o * .16, sp ? 3.15 : 2.45, sp ? 15.8 : 15.0); Q.set(-o * .06, sp ? .55 : .95, -2.5); if (port) { P.z += .3 } else { P.set(o * .3, 2.1, 14.2); Q.y = 1.05 } if (this.T > 0 && this.mode === 'run') fov -= 1.6 * Math.min(1, this.T / .5) }
+    if (this.cam === 'cere') { const t = this.T; if (this.cere.won) { P.set(Math.sin(t * .28 - .6) * 2.6, .75 + t * .05, 6.6 - Math.min(2.2, t * .32)); Q.set(0, 1.55, 0); fov = port ? 50 : 38 } else { P.set(1.5 - t * .12, 1.0, 5.4 - Math.min(1.4, t * .16)); Q.set(0, .85, -.6); fov = port ? 44 : 32 } k = 9 }
+    else if (this.cam === 'bat') { const sp = this.kind === 'spin'; P.set(o * .16, sp ? 3.15 : 2.45, sp ? 15.8 : 15.0); Q.set(-o * .06, sp ? .55 : .95, -2.5); if (port) { P.z += .3 } else { P.set(o * .3, 2.1, 14.2); Q.y = 1.05 } if (this.T > 0 && this.mode === 'run') fov -= 1.6 * Math.min(1, this.T / .5) }
     else if (this.cam === 'bowl') { const bz = this.b.root.position.z, z = Math.max(-31, Math.min(-15.8, bz - 5.4)); P.set(this.arm * .15, 3.35, z); Q.set(0, .7, 7.5); fov = port ? 40 : 30; if (this.T > 0) { fov -= 9 * Math.min(1, this.T / .5); Q.y = .85 } }
     else if (this.cam === 'follow') {
       const b = this.bp, r = Math.hypot(b.x, b.z), v = this.dir ??= V(); if (this.hit) { const [dx, dz] = S.dirOf(this.hit.az, o); v.set(dx, 0, dz) } const six = this.res.outcome.runs === 6, back = port ? 17 : 14, kk = clamp((this.T - this.hit.tc) / .9, 0, 1); if (this.live && this.hit && this.T > this.hit.tc + .35) { P.set(v.x > 0 ? -7.5 : 7.5, port ? 17 : 11, port ? 25 : 21); Q.set(b.x * .30, 0, b.z * .22 - 1); k = 2.6; kl = 5; fov = port ? 56 : 46 }
@@ -168,6 +180,6 @@ export class Director {
   }
   skip() { if (this.mode !== 'play' || this.T < (this.tR0 ?? 1e9) + .25) return false; this.wantReplay = false; this.finish(); return true }
   finish() { if (this.mode === 'done') return; this.mode = 'done'; if (this.replay) { this.on.replay?.(false); this.replay = null } this.thrP = null; this.on.done?.(this.res, this.hit) }
-  dispose() { this.pool.forEach(a => a.dispose()); this.pool.clear() }
+  dispose() { this.cup?.removeFromParent(); this.pool.forEach(a => a.dispose()); this.pool.clear() }
 }
 export { ease }
