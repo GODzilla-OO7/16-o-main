@@ -1264,7 +1264,7 @@ export default function Results({ team, mode, manager, summary, matchResults, on
       {/* Stadium background — far behind, very subtle */}
       <div style={{
         position: 'fixed', inset: 0, zIndex: 0,
-        backgroundImage: 'url(/stadium.png)',
+        backgroundImage: 'url(/art/hero-wide.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center top',
         opacity: 0.06,

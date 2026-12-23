@@ -5,9 +5,13 @@ import { pickReserves, battingOrder, quickScores, matchOutcome } from './engine.
 export const USER_TEAM = 'Your XI'
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
 
-export function createSeason({ team, manager, settings }) {
-  const opps = shuffle(MODE_CONFIG.ipl.opponents).slice(0, 9)
-  const fixtures = [...opps, ...shuffle(opps).slice(0, 5)]
+export const FORMAT = { ipl: { overs: 20, name: 'IPL' }, 't20-wc': { overs: 20, name: 'T20 World Cup' }, 'odi-wc': { overs: 50, name: 'ODI World Cup' } }
+const isCup = s => s.mode !== 'ipl' && !!s.mode
+
+export function createSeason({ team, manager, settings, mode = 'ipl' }) {
+  // IPL: 14 league games, some sides twice. World Cups: everyone once, then semi-final and final (9 or 11 wins).
+  const cup = mode !== 'ipl', opps = shuffle(MODE_CONFIG[mode].opponents).slice(0, cup ? MODE_CONFIG[mode].totalMatches - 2 : 9)
+  const fixtures = cup ? opps : [...opps, ...shuffle(opps).slice(0, 5)]
   const order = shuffle(fixtures).map(opp => ({ opp, stage: 'League' }))
   const squad = [...battingOrder(team), ...pickReserves(team)]
   const table = {}
@@ -15,7 +19,7 @@ export function createSeason({ team, manager, settings }) {
   const playerState = {}
   squad.forEach(p => { playerState[p.id] = { form: 0, fatigue: 0, injured: 0 } })
   return {
-    v: 1, mode: 'ipl', createdAt: Date.now(), updatedAt: Date.now(),
+    v: 1, mode, createdAt: Date.now(), updatedAt: Date.now(),
     manager: manager ? { name: manager.name, id: manager.id, emoji: manager.emoji } : null,
     ratingType: settings?.ratingType ?? 'season',
     squad, xi: battingOrder(team).map(p => p.id), impactLeft: 2,
@@ -106,9 +110,9 @@ function simOtherFixtures(s, busy) {
     const [a, b] = [others[i], others[i + 1]]
     const [ra, rb] = quickScores()
     const aWins = ra > rb
-    const bb = 120 - Math.floor(Math.random() * 18)
-    addToTable(s.table[a], ra, aWins ? 120 : 120, rb, aWins ? 120 : bb, aWins ? 'w' : 'l')
-    addToTable(s.table[b], rb, aWins ? 120 : bb, ra, 120, aWins ? 'l' : 'w')
+    const bb = 120 - Math.floor(Math.random() * 18), k = s.mode === 'odi-wc' ? 1.55 : 1
+    addToTable(s.table[a], ra * k, 120, rb * k, aWins ? 120 : bb, aWins ? 'w' : 'l')
+    addToTable(s.table[b], rb * k, aWins ? 120 : bb, ra * k, 120, aWins ? 'l' : 'w')
   }
 }
 
@@ -123,6 +127,7 @@ function advancePhase(s, wonLast) {
     s.phase = 'playoffs'
     const top = tbl.slice(0, 4).map(r => r.team)
     s.playoff = { top, pos }
+    if (isCup(s)) { s.fixtures.push({ opp: top[[3, 2, 1, 0][pos - 1]], stage: 'Semi-final' }); return }
     if (pos <= 2) s.fixtures.push({ opp: pos === 1 ? top[1] : top[0], stage: 'Qualifier 1' })
     else s.fixtures.push({ opp: pos === 3 ? top[3] : top[2], stage: 'Eliminator' })
     return
@@ -138,6 +143,7 @@ function advancePhase(s, wonLast) {
     return
   }
   if (!wonLast) { s.phase = 'done'; s.champion = false; return }
+  if (last.stage === 'Semi-final') { const others = top.filter(t => t !== USER_TEAM && t !== last.opp); s.fixtures.push({ opp: coin(others[0], others[1]), stage: 'Final' }); return }
   if (last.stage === 'Eliminator') s.fixtures.push({ opp: coin(top[0], top[1]), stage: 'Qualifier 2' })
   else if (last.stage === 'Qualifier 2') s.fixtures.push({ opp: coin(top[0], top[1]), stage: 'Final' })
 }

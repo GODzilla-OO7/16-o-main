@@ -39,6 +39,8 @@ const LiveCup = lazyScreen(() => import('./components/LiveCup.jsx'))
 const FriendsCup = lazyScreen(() => import('./components/FriendsCup.jsx'))
 const WeeklyCup = lazyScreen(() => import('./components/WeeklyCup.jsx'))
 const SeasonHub = lazyScreen(() => import('./season/SeasonHub.jsx'))
+const Match3D = lazyScreen(() => import('./match3d/Match3D.jsx'))
+const Locker = lazyScreen(() => import('./match3d/Locker.jsx'))
 
 const ROLE_FULL_LABEL = {
   'opener': 'Opener',
@@ -206,6 +208,10 @@ export default function App() {
   }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const [mode, setMode]             = useState(null)
+  const [exhibition, setExhibition] = useState(null)  // instant 3D match, no draft
+  const [showLocker, setShowLocker] = useState(false)
+  const [savedSeason, setSavedSeason] = useState(null) // summary for the home screen's Continue plate
+  const [askNew, setAskNew] = useState(null)           // confirm before replacing a season in progress
   const seasonModeRef = useRef(false)              // true while drafting a Season-mode squad
   const [seasonDraft, setSeasonDraft] = useState(null) // { team, manager, settings } for a new season
   const [phase, setPhase]           = useState('menu')
@@ -263,6 +269,37 @@ export default function App() {
     return () => window.removeEventListener('resize', handler)
   }, [])
 
+  useEffect(() => {
+    if (phase !== 'menu') return
+    let on = true
+    import('./season/store.js').then(({ loadSeason }) => loadSeason(user)).then(s => {
+      if (!on) return
+      if (!s || s.phase === 'done') return setSavedSeason(null)
+      const w = s.results.filter(r => r.won).length
+      setSavedSeason({ label: { ipl: 'IPL season', 't20-wc': 'T20 World Cup', 'odi-wc': 'ODI World Cup' }[s.mode] ?? 'season', w, l: s.results.length - w, next: s.fixtures[s.round]?.opp })
+    }).catch(() => {})
+    return () => { on = false }
+  }, [phase, user])
+
+  // Quick 3D match with two star-studded sides.
+  async function playNow() {
+    const { exhibitionTeams } = await import('./match3d/exhibition.js')
+    setExhibition(exhibitionTeams())
+  }
+
+  // A finished playable season counts for medals and stats exactly like a simulated one.
+  function handleSeasonEnd(s) {
+    const wins = s.results.filter(r => r.won).length, losses = s.results.length - wins, last = s.results[s.results.length - 1], champ = !!s.champion
+    const ipl = s.mode === 'ipl' || !s.mode
+    const stageReached = champ ? 'Champion' : last.stage === 'Final' ? 'Runner-up' : last.stage === 'Semi-final' ? 'Semi-Final' : ipl ? 'League' : 'Group Stage'
+    const sum = { mode: s.mode ?? 'ipl', wins, losses, total: s.results.length, stageReached, iplOutcome: ipl ? (champ ? 'champion' : last.stage === 'Final' ? 'runner-up' : last.stage === 'League' ? 'league' : 'playoffs') : null, iplPosition: ipl ? s.leaguePos ?? null : null, perfect: losses === 0 && champ }
+    const { newlyEarned } = recordSeason({ ...sum, ratingType: s.ratingType, manager: s.manager, team: s.squad.filter(p => s.xi.includes(p.id)), runId, seasonNumber: 1 }, !!user)
+    incrementTotalPlays()
+    if (newlyEarned.length) { setNewAwards(newlyEarned); sessionAwardIdsRef.current = [...new Set([...sessionAwardIdsRef.current, ...newlyEarned.map(a => a.id)])]; if (user) saveAwards(user.id, newlyEarned.map(a => a.id)) }
+    if (user) saveGameResult(user.id, sum)
+    setStreak(recordPlayStreak())
+  }
+
   function handleModeSelect(m) {
     setMode(m)
     setPhase('settings')
@@ -301,7 +338,7 @@ export default function App() {
     setManager(mgr)
     if (seasonModeRef.current) {
       seasonModeRef.current = false
-      setSeasonDraft({ team, manager: mgr, settings })
+      setSeasonDraft({ team, manager: mgr, settings, mode })
       setPhase('season')
       return
     }
@@ -316,7 +353,9 @@ export default function App() {
       cb(team, mgr, settings?.ratingType ?? 'overall')
       return
     }
-    setPhase('simulate')
+    // Solo drafts choose between playing every match in 3D and the classic instant season.
+    const solo = !friendsCupCtx && !weeklyCupCtx && !liveCupCtx && !h2hSimContext && !activeChallenge && !challengerResult && seasonNumber === 1
+    setPhase(solo ? 'choose' : 'simulate')
   }
 
   function handlePlayerPicked(player) {
@@ -931,10 +970,19 @@ export default function App() {
     )
   }
 
+  if (exhibition) return (
+    <Match3D key={exhibition.key} {...exhibition.match} onQuit={() => setExhibition(null)} onDone={() => setExhibition(null)} />
+  )
+  if (showLocker) return <Locker onClose={() => setShowLocker(false)} />
+
   if (phase === 'menu')     return (
     <>
+      {askNew && <ConfirmLeaveModal message={`You have a ${savedSeason?.label ?? 'season'} in progress (${savedSeason?.w}-${savedSeason?.l}). It is only replaced if you play your new XI's matches.`} onYes={() => { const m = askNew; setAskNew(null); seasonModeRef.current = false; handleModeSelect(m) }} onNo={() => setAskNew(null)} />}
       <ModeSelect
-        onSelect={(m) => { seasonModeRef.current = false; handleModeSelect(m) }}
+        onPlayNow={playNow}
+        onLocker={() => setShowLocker(true)}
+        savedSeason={savedSeason}
+        onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}
         onSeason={async () => {
           const { loadSeason } = await import('./season/store.js')
           const saved = await loadSeason(user)
@@ -1197,8 +1245,25 @@ export default function App() {
         user={user}
         draft={seasonDraft}
         onHome={() => { setSeasonDraft(null); handlePlayAgain() }}
+        onSeasonEnd={handleSeasonEnd}
         onNewSeason={() => { setSeasonDraft(null); seasonModeRef.current = true; setMode('ipl'); setPhase('settings') }}
       />
+      {globalOverlays}
+    </div>
+  )
+
+  if (phase === 'choose') return (
+    <div className="pc" style={{ minHeight: '100vh', position: 'relative' }}>
+      <div className="page-overlay" />
+      <div className="pc-in">
+        <h1 className="ui-display">Your XI is ready</h1>
+        <button className="pc-plate big" onClick={() => { setSeasonDraft({ team, manager, settings, mode }); setPhase('season') }}>
+          <b>Play the matches</b><span>Bat and bowl the key overs in 3D, one match at a time.</span>
+        </button>
+        <button className="pc-plate" onClick={() => setPhase('simulate')}>
+          <b>Quick sim</b><span>See the whole season in a couple of minutes.</span>
+        </button>
+      </div>
       {globalOverlays}
     </div>
   )

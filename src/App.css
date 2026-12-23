@@ -4,35 +4,36 @@
   padding: 0;
 }
 
+/* Legacy variable names, mapped onto the tokens in src/ui/theme.css */
 :root {
-  --bg:      #0a0a0f;
-  --card:    rgba(10, 13, 22, 0.85);
-  --card2:   rgba(8, 10, 16, 0.88);
-  --border:  rgba(255, 255, 255, 0.07);
-  --card-border: rgba(200, 16, 46, 0.45);
-  --border2: rgba(255, 255, 255, 0.05);
-  --text:    #f1f5f9;
-  --muted:   #64748b;
-  --dim:     #2a3855;
-  --accent:  #C8102E;
-  --green:   #22c55e;
-  --gold:    #f59e0b;
-  --red:     #ef4444;
+  --bg:      #0A0F2C;
+  --card:    rgba(20, 28, 74, 0.92);
+  --card2:   rgba(14, 20, 56, 0.92);
+  --border:  rgba(150, 170, 255, 0.18);
+  --card-border: rgba(150, 170, 255, 0.26);
+  --border2: rgba(150, 170, 255, 0.10);
+  --text:    #F6F7FF;
+  --muted:   #9AA5D9;
+  --dim:     #56639F;
+  --accent:  #FF8A1F;
+  --green:   #B8F23C;
+  --gold:    #FFD23F;
+  --red:     #FF2E55;
   /* legacy aliases still used in some components */
-  --bg2:     #12121a;
-  --bg3:     #1a1a26;
-  --text-muted: #64748b;
-  --text-dim:   #475569;
-  --blue:    #C8102E;
+  --bg2:     #121A45;
+  --bg3:     #1B2560;
+  --text-muted: #9AA5D9;
+  --text-dim:   #7C88C4;
+  --blue:    #FF8A1F;
   /* semantic game colors */
-  --win-bg:      #0d2418;
-  --win-border:  #16a34a55;
-  --loss-bg:     #1a0d0d;
-  --loss-border: #7f1d1d44;
-  --warn-bg:     #1a1200;
-  --warn-border: #f59e0b33;
-  --elim-bg:     #1a0d0d;
-  --elim-border: #ef444444;
+  --win-bg:      #1B2E2C;
+  --win-border:  #B8F23C55;
+  --loss-bg:     #2C1238;
+  --loss-border: #FF2E5555;
+  --warn-bg:     #2B2540;
+  --warn-border: #FFD23F44;
+  --elim-bg:     #2C1238;
+  --elim-border: #FF2E5555;
 }
 
 body.light {
@@ -67,7 +68,12 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url('/stadium.png') center center / cover no-repeat;
+  /* Night stadium: two floodlight towers, stand glow, outfield */
+  background:
+    radial-gradient(60vmax 44vmax at 4% -8%, rgba(120, 165, 255, .42), transparent 65%),
+    radial-gradient(60vmax 44vmax at 96% -8%, rgba(120, 165, 255, .36), transparent 65%),
+    radial-gradient(90vmax 34vmax at 50% 108%, rgba(46, 197, 255, .20), transparent 70%),
+    linear-gradient(180deg, #18256B 0%, #0F1748 38%, #0A0F2C 100%);
 }
 
 /* Dark overlay for non-home screens (add class .with-overlay to wrapper) */
@@ -78,6 +84,8 @@ body::before {
   background: rgba(0, 0, 0, 0.15);
   pointer-events: none;
 }
+
+html { background: #0A0F2C; }
 
 body {
   background: transparent;
@@ -123,8 +131,8 @@ button {
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(34, 197, 94, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(34, 197, 94, 0.6); }
+  0%, 100% { box-shadow: 0 0 20px rgba(255, 138, 31, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(255, 138, 31, 0.6); }
 }
 
 @keyframes fade-in-up {

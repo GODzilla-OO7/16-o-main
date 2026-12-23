@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { prepareMatch, opponentXI, simInnings, applyBall, aiOutcome, prepareSuperOver, matchOutcome, oversText } from './engine.js'
-import { currentFixture, xiPlayers, USER_TEAM } from './season.js'
+import { currentFixture, xiPlayers, USER_TEAM, FORMAT } from './season.js'
 
-const OVER_MS = 650
+const OVER_MS = 380
 const chipCls = l => (l === '4' ? 'b4' : l === '6' ? 'b6' : l.includes('W') && l !== 'Wd' ? 'w' : l === 'Wd' ? 'x' : '')
 
 export function OverChips({ balls }) {
@@ -14,8 +14,8 @@ export function OverChips({ balls }) {
 export default function SeasonMatch({ season, onDone, onQuit, Moment, onCelebrate }) {
   const fx = currentFixture(season)
   const [match] = useState(() => {
-    const opp = opponentXI(fx.opp)
-    const m = prepareMatch({ userXI: xiPlayers(season), userName: USER_TEAM, oppName: fx.opp, oppXI: opp.xi, ratingType: season.ratingType, mods: season.playerState })
+    const opp = opponentXI(fx.opp, season.mode)
+    const m = prepareMatch({ userXI: xiPlayers(season), userName: USER_TEAM, oppName: fx.opp, oppXI: opp.xi, ratingType: season.ratingType, mods: season.playerState, overs: FORMAT[season.mode]?.overs ?? 20 })
     m.oppXI = opp.xi; m.oppSeason = opp.season
     return m
   })

@@ -1,0 +1,35 @@
+// Kits, ground and match settings, with a live 3D preview.
+import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
+import './match.css'
+import './locker.css'
+import { loadCast, Actor, clearCast } from './cast.js'
+import { lookFor } from './looks.js'
+import { KITS, TRAILS, DIFF, locker, saveLocker } from './locker.js'
+import { STADIUMS, TIMES, PITCHES, MOWS } from './world.js'
+import { audio } from './audio.js'
+const STARS = ['Virat Kohli', 'Chris Gayle', 'MS Dhoni', 'Jasprit Bumrah', 'AB de Villiers', 'Hashim Amla', 'Andre Russell', 'Rashid Khan', 'Lasith Malinga', 'Ben Stokes']
+export default function Locker({ onClose }) {
+  const [L, setL] = useState({ ...locker() }), [tab, setTab] = useState('kit'), [sel, setSel] = useState(locker().kit), [who, setWho] = useState(0), [msg, setMsg] = useState(''), cv = useRef(null), S = useRef({})
+  const kit = KITS.find(k => k.id === sel) || KITS[0], save = p => setL({ ...saveLocker(p) }), set = p => { audio.play('ui_tap'); save({ set: p }) }
+  useEffect(() => {
+    let live = true, raf; const s = S.current, r = s.r = new THREE.WebGLRenderer({ canvas: cv.current, antialias: true, alpha: true }), sc = s.sc = new THREE.Scene(), c = new THREE.PerspectiveCamera(27, 1, .1, 50); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1; r.setPixelRatio(Math.min(2, devicePixelRatio)); r.shadowMap.enabled = true
+    sc.add(new THREE.HemisphereLight('#cfdcff', '#4a4f8a', 2)); const d = new THREE.DirectionalLight('#fff3e0', 3.2); d.position.set(2.5, 5, 4); d.castShadow = true; sc.add(d); const b = new THREE.DirectionalLight('#4aa8ff', 2.6); b.position.set(-4, 3, -4); sc.add(b); const f = new THREE.Mesh(new THREE.CylinderGeometry(.95, 1.05, .12, 48), new THREE.MeshStandardMaterial({ color: '#ff8a1f', roughness: .4 })); f.position.y = -.06; f.receiveShadow = true; sc.add(f)
+    const size = () => { const e = cv.current.parentElement; r.setSize(e.clientWidth, e.clientHeight, false); c.aspect = e.clientWidth / e.clientHeight; c.updateProjectionMatrix() }; size(); addEventListener('resize', size); let t0 = 0
+    loadCast().then(() => { if (!live) return; s.ok = true; s.make?.(); const l = t => { if (!live) return; raf = requestAnimationFrame(l); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (s.a) { s.t = (s.t || 0) + dt; s.a.pose(s.t, dt); s.a.root.rotation.y = s.yaw ??= .4; if (!s.drag) s.yaw += dt * .5 } c.position.set(0, 1.35, 4.9); c.lookAt(0, .98, 0); r.render(sc, c) }; raf = requestAnimationFrame(l) }).catch(() => setMsg('3D preview is not available on this device'))
+    return () => { live = false; cancelAnimationFrame(raf); removeEventListener('resize', size); s.a?.dispose(); s.a = null; s.ok = false; clearCast(); r.dispose() }
+  }, [])
+  useEffect(() => { const s = S.current; s.make = () => { s.a?.dispose(); const n = STARS[who], a = s.a = new Actor({ look: lookFor(n), kit, role: 'field', name: n }); a.track = [{ t0: -99, clip: 'idle', to: [0, 0], yaw: 0, noLook: true }]; s.sc.add(a.root) }; if (s.ok) s.make() }, [sel, who]) // eslint-disable-line react-hooks/exhaustive-deps
+  const own = id => L.owned.includes(id), buy = (it, key) => { audio.unlock(); if (own(it.id)) { audio.play('ui_confirm'); save({ [key]: it.id }); return setMsg(`${it.name} on`) } if (L.coins < it.price) { audio.play('ui_tap'); return setMsg(`You need ${it.price - L.coins} more coins`) } audio.play('slot_win'); save({ coins: L.coins - it.price, owned: [...L.owned, it.id], [key]: it.id }); setMsg(`${it.name} unlocked`) }
+  const Opt = ({ k, list, val }) => <div className="lk-opts">{list.map(o => <button key={o.id} className={(val ?? L.set[k]) === o.id ? 'on' : ''} aria-pressed={(val ?? L.set[k]) === o.id} onClick={() => set({ [k]: o.id })}><b>{o.name}</b>{o.note && <small>{o.note}</small>}</button>)}</div>
+  return <div className="lk">
+    <header><button className="ui-link" onClick={onClose}>Back</button><h1 className="ui-display">Locker</h1><div className="m3-coin"><i />{L.coins}</div></header>
+    <div className="lk-main"><div className="lk-stage" onPointerDown={e => { S.current.drag = e.clientX }} onPointerMove={e => { const s = S.current; if (s.drag) { s.yaw += (e.clientX - s.drag) * .012; s.drag = e.clientX } }} onPointerUp={() => { S.current.drag = 0 }} onPointerLeave={() => { S.current.drag = 0 }}><canvas ref={cv} /><button className="lk-who" onClick={() => setWho(w => (w + 1) % STARS.length)}>{STARS[who]}<small>Tap for the next star</small></button></div>
+      <div className="lk-side"><nav>{[['kit', 'Kit'], ['ground', 'Ground'], ['match', 'Match']].map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</nav><p className="lk-msg" aria-live="polite">{msg}</p>
+        {tab === 'kit' && <><div className="lk-kits">{KITS.map(k => <button key={k.id} className={sel === k.id ? 'on' : ''} onClick={() => { setSel(k.id); setMsg(''); audio.play('ui_swipe') }}><i style={{ background: `linear-gradient(115deg, ${k.c1} 0 58%, ${k.c2} 58% 82%, ${k.c3} 82%)` }} /><b>{k.name}</b><small>{L.kit === k.id ? 'Wearing' : own(k.id) ? 'Owned' : `${k.price} coins`}</small></button>)}</div><button className="sx sx-btn" disabled={L.kit === sel} onClick={() => buy(kit, 'kit')}>{L.kit === sel ? 'Wearing it' : own(sel) ? 'Wear this kit' : `Unlock for ${kit.price}`}</button>
+          <h2>Ball trail</h2><div className="lk-opts">{TRAILS.map(t => <button key={t.id} className={L.trail === t.id ? 'on' : ''} onClick={() => buy(t, 'trail')}><b style={{ color: L.trail === t.id ? undefined : t.col }}>{t.name}</b><small>{own(t.id) ? 'Owned' : `${t.price} coins`}</small></button>)}</div></>}
+        {tab === 'ground' && <><h2>Stadium</h2><Opt k="stadium" list={STADIUMS} /><h2>Time of day</h2><Opt k="time" list={TIMES} /><h2>Pitch</h2><Opt k="pitch" list={PITCHES} /><h2>Outfield</h2><Opt k="mow" list={MOWS} /><h2>Crowd</h2><Opt k="crowd" list={[{ id: .35, name: 'Quiet' }, { id: .7, name: 'Busy' }, { id: 1, name: 'Sold out' }]} /></>}
+        {tab === 'match' && <><h2>Overs you play in each innings</h2><Opt k="play" list={[{ id: 1, name: '1', note: 'The last over' }, { id: 2, name: '2', note: 'First and last' }, { id: 5, name: '5', note: 'Key moments' }, { id: 50, name: 'All', note: 'Full match' }]} /><h2>Play Now match length</h2><Opt k="overs" list={[{ id: 2, name: '2 overs' }, { id: 5, name: '5 overs' }, { id: 10, name: '10 overs' }, { id: 20, name: '20 overs' }]} /><h2>Difficulty</h2><Opt k="difficulty" list={Object.entries(DIFF).map(([id, d]) => ({ id, name: d.name }))} /><h2>Your field when bowling</h2><Opt k="field" list={[{ id: 'attack', name: 'Attacking' }, { id: 'balanced', name: 'Balanced' }, { id: 'defend', name: 'Defensive' }]} /><h2>Batters wear</h2><Opt k="helmet" list={[{ id: true, name: 'Helmets' }, { id: false, name: 'No helmet', note: 'See their faces' }]} /><h2>Graphics</h2><Opt k="quality" list={[{ id: 'auto', name: 'Auto' }, { id: 'high', name: 'High' }, { id: 'low', name: 'Fast' }]} /></>}
+      </div></div>
+  </div>
+}

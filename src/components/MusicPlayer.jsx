@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { startMusic, stopMusic, setMusicVolume, isMusicPlaying } from '../utils/audioEngine.js'
+import Icon from '../ui/icons.jsx'
 
 const VOLUME_KEY = 'cricket-music-volume'
 const MUTED_KEY  = 'cricket-music-muted'
@@ -71,7 +72,7 @@ export default function MusicPlayer() {
     setMusicVolume(v)
   }
 
-  const icon = muted || volume === 0 ? '🔇' : volume < 0.3 ? '🔈' : '🔊'
+  const icon = <Icon name={muted || volume === 0 ? 'mute' : 'sound'} size={20} />
 
   return (
     <div
@@ -85,8 +86,8 @@ export default function MusicPlayer() {
       {/* Expanded panel */}
       {open && (
         <div style={{
-          background: 'rgba(10,13,22,0.95)',
-          border: '1px solid rgba(200,16,46,0.45)',
+          background: 'rgba(18,26,69,0.95)',
+          border: '1px solid rgba(150,170,255,0.45)',
           borderRadius: '0.875rem',
           padding: '0.875rem 1rem',
           display: 'flex', flexDirection: 'column', gap: '0.6rem',
@@ -94,8 +95,8 @@ export default function MusicPlayer() {
           boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
           animation: 'fade-in-up 0.15s ease both',
         }}>
-          <div style={{ fontSize: '0.6rem', fontWeight: 800, color: '#C8102E', textTransform: 'uppercase', letterSpacing: '0.12em' }}>
-            🎵 Music
+          <div style={{ fontSize: '1rem', fontWeight: 700, color: '#F6F7FF' }}>
+            Music
           </div>
           {/* Volume row */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -107,7 +108,7 @@ export default function MusicPlayer() {
               onChange={handleVolume}
               style={{
                 flex: 1, height: 4, cursor: 'pointer',
-                accentColor: '#C8102E',
+                accentColor: '#FF8A1F',
               }}
             />
           </div>
@@ -115,16 +116,16 @@ export default function MusicPlayer() {
           <button
             onClick={toggleMute}
             style={{
-              padding: '0.4rem 0.75rem',
-              background: muted ? 'rgba(200,16,46,0.15)' : 'rgba(255,255,255,0.06)',
-              border: `1px solid ${muted ? 'rgba(200,16,46,0.45)' : 'rgba(255,255,255,0.12)'}`,
+              padding: '0 0.75rem', minHeight: 44,
+              background: muted ? 'rgba(150,170,255,0.15)' : 'rgba(255,255,255,0.06)',
+              border: `1px solid ${muted ? 'rgba(150,170,255,0.45)' : 'rgba(255,255,255,0.12)'}`,
               borderRadius: '0.5rem',
-              color: muted ? '#C8102E' : '#94a3b8',
-              fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+              color: muted ? '#FF8A1F' : '#C9D1F5',
+              fontSize: '1rem', fontWeight: 700, cursor: 'pointer',
               textAlign: 'center',
             }}
           >
-            {muted ? '▶ Play music' : '⏹ Stop music'}
+            {muted ? 'Play music' : 'Stop music'}
           </button>
         </div>
       )}
@@ -134,12 +135,12 @@ export default function MusicPlayer() {
         onClick={() => setOpen(o => !o)}
         title={muted ? 'Music off — click to open controls' : 'Music on — click to open controls'}
         style={{
-          width: 40, height: 40, borderRadius: '50%',
+          width: 44, height: 44, borderRadius: '50%', color: '#F6F7FF',
           background: muted
-            ? 'rgba(10,13,22,0.92)'
-            : 'rgba(200,16,46,0.80)',
-          border: `1.5px solid ${muted ? 'rgba(255,255,255,0.15)' : 'rgba(200,16,46,0.7)'}`,
-          boxShadow: muted ? 'none' : '0 4px 16px rgba(200,16,46,0.35)',
+            ? 'rgba(18,26,69,0.92)'
+            : '#2A3A97',
+          border: `1.5px solid ${muted ? 'rgba(255,255,255,0.15)' : 'rgba(150,170,255,0.7)'}`,
+          boxShadow: muted ? 'none' : '0 4px 16px rgba(150,170,255,0.35)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: '1.05rem', cursor: 'pointer',
           transition: 'all 0.2s',

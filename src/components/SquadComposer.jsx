@@ -405,7 +405,7 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
         {/* Stadium background */}
         <div style={{
           position: 'fixed', inset: 0, zIndex: 0,
-          backgroundImage: 'url(/stadium.png)',
+          backgroundImage: 'url(/art/hero-wide.webp)',
           backgroundSize: 'cover',
           backgroundPosition: 'center top',
           opacity: 0.06,
@@ -534,7 +534,7 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
       {/* Stadium background */}
       <div style={{
         position: 'absolute', inset: 0, zIndex: 0,
-        backgroundImage: 'url(/stadium.png)',
+        backgroundImage: 'url(/art/hero-wide.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center top',
         opacity: 0.06,

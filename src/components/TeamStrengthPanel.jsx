@@ -1,5 +1,6 @@
 import { calcTeamStrength } from '../utils/simulator.js'
 import { getPrimeRatings } from '../data/players.js'
+import Icon from '../ui/icons.jsx'
 
 function scaleDisplay(v) { return Math.max(1, Math.min(99, Math.round(v * 0.88 + 8))) }
 function scalePrime(v)   { return Math.max(1, Math.min(99, v)) }
@@ -18,16 +19,16 @@ const isOverseas = (p) => p.nationality !== 'India'
 
 function getPredictedRank(str, mode) {
   if (mode === 'ipl') {
-    if (str >= 85) return { pos: '1st–2nd',  label: 'Champions contender', color: '#f59e0b' }
-    if (str >= 80) return { pos: 'Top 4',    label: 'Playoff favourite',   color: '#C8102E' }
-    if (str >= 75) return { pos: '5th–6th',  label: 'On the bubble',       color: '#C8102E' }
-    if (str >= 68) return { pos: '7th–8th',  label: 'Mid-table side',      color: '#94a3b8' }
-    return               { pos: 'Bottom 3',  label: 'Uphill battle',        color: '#ef4444' }
+    if (str >= 85) return { pos: '1st–2nd',  label: 'Champions contender', color: '#FFD23F' }
+    if (str >= 80) return { pos: 'Top 4',    label: 'Playoff favourite',   color: '#FF8A1F' }
+    if (str >= 75) return { pos: '5th–6th',  label: 'On the bubble',       color: '#FF8A1F' }
+    if (str >= 68) return { pos: '7th–8th',  label: 'Mid-table side',      color: '#C9D1F5' }
+    return               { pos: 'Bottom 3',  label: 'Uphill battle',        color: '#FF4D6D' }
   }
-  if (str >= 84) return { pos: 'Champions',    label: 'Tournament favourite', color: '#f59e0b' }
-  if (str >= 78) return { pos: 'Semi-final',   label: 'Deep run expected',   color: '#C8102E' }
-  if (str >= 70) return { pos: 'Quarter-final',label: 'Competitive side',    color: '#C8102E' }
-  return               { pos: 'Group stage',   label: 'Underdog story',      color: '#94a3b8' }
+  if (str >= 84) return { pos: 'Champions',    label: 'Tournament favourite', color: '#FFD23F' }
+  if (str >= 78) return { pos: 'Semi-final',   label: 'Deep run expected',   color: '#FF8A1F' }
+  if (str >= 70) return { pos: 'Quarter-final',label: 'Competitive side',    color: '#FF8A1F' }
+  return               { pos: 'Group stage',   label: 'Underdog story',      color: '#C9D1F5' }
 }
 
 function getWriteup(avgBat, avgBowl, str) {
@@ -52,15 +53,15 @@ function OverseasTracker({ team }) {
   const count = overseas.length
   const limit = 4
   const pct = (count / limit) * 100
-  const barColor = count >= limit ? '#ef4444' : count >= 3 ? '#f59e0b' : '#C8102E'
+  const barColor = count >= limit ? '#FF4D6D' : count >= 3 ? '#FFD23F' : '#FF8A1F'
 
   return (
-    <div style={{ marginTop: '0.875rem', padding: '0.75rem 0.875rem', background: '#0e0e18', border: '1px solid #1e1e2e', borderRadius: '0.625rem' }}>
+    <div style={{ marginTop: '0.875rem', padding: '0.75rem 0.875rem', background: 'var(--card2)', border: '1px solid var(--border)', borderRadius: '0.625rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-        <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-          ✈️ Overseas Slots
+        <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#9AA5D9' }}>
+          Overseas players
         </span>
-        <span style={{ fontSize: '0.72rem', fontWeight: 900, color: barColor }}>
+        <span style={{ fontSize: '0.88rem', fontWeight: 900, color: barColor }}>
           {count}/{limit} used
         </span>
       </div>
@@ -81,13 +82,13 @@ function OverseasTracker({ team }) {
                 background: filled ? barColor + '22' : 'var(--border2)',
                 border: `1.5px solid ${filled ? barColor : 'var(--border)'}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '0.62rem', fontWeight: 700,
+                fontSize: '0.8rem', fontWeight: 700,
                 color: filled ? barColor : 'var(--border)',
                 overflow: 'hidden',
                 transition: 'all 0.3s ease',
               }}
             >
-              {filled ? '✈️' : '·'}
+              {filled ? <Icon name="plane" size={15} /> : null}
             </div>
           )
         })}
@@ -99,7 +100,7 @@ function OverseasTracker({ team }) {
       </div>
 
       {count >= limit && (
-        <div style={{ marginTop: '0.35rem', fontSize: '0.62rem', color: '#ef4444', fontWeight: 700 }}>
+        <div style={{ marginTop: '0.35rem', fontSize: '0.8rem', color: '#FF4D6D', fontWeight: 700 }}>
           Overseas limit reached — no more overseas picks
         </div>
       )}
@@ -168,63 +169,63 @@ export default function TeamStrengthPanel({ team, manager, mode, ratingType = 's
   const Bar = ({ label, value, color }) => (
     <div style={{ marginBottom: '0.6rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-        <span style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</span>
-        <span style={{ fontSize: '0.72rem', fontWeight: 900, color }}>{value}</span>
+        <span style={{ fontSize: '0.8rem', color: '#9AA5D9', fontWeight: 700 }}>{label}</span>
+        <span style={{ fontSize: '0.88rem', fontWeight: 900, color }}>{value}</span>
       </div>
-      <div style={{ height: 5, background: 'var(--border2)', borderRadius: 3 }}>
-        <div style={{ width: `${value}%`, height: '100%', background: color, borderRadius: 3, transition: 'width 0.5s ease' }} />
+      <div style={{ height: 9, background: 'var(--border2)', borderRadius: 2, transform: 'skewX(-8deg)', overflow: 'hidden' }}>
+        <div style={{ width: `${value}%`, height: '100%', background: color, transition: 'width 0.5s ease' }} />
       </div>
     </div>
   )
 
   return (
-    <div style={{ background: 'var(--card)', border: '1px solid var(--card-border)', borderRadius: '1rem', padding: '1rem 1.1rem', marginTop: '0.75rem', animation: 'fade-in 0.3s ease both' }}>
+    <div style={{ background: 'var(--panel)', borderTop: '2px solid rgba(150,170,255,.38)', borderRadius: 4, padding: '1rem 1.1rem', marginTop: '0.75rem', animation: 'fade-in 0.3s ease both' }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.875rem' }}>
-        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Team Strength</span>
-        <span style={{ fontSize: '0.65rem', color: 'var(--border)' }}>{team.length}/11</span>
+        <span className="ui-title">Team strength</span>
+        <span className="ui-num" style={{ fontSize: '2.2rem', color: '#FFD23F' }}>{avgOvr}</span>
       </div>
 
-      <Bar label="Batting avg"  value={avgBat}  color="#4169E1" />
-      <Bar label="Bowling avg"  value={avgBowl} color="#3b82f6" />
+      <Bar label="Batting"  value={avgBat}  color="#FF8A1F" />
+      <Bar label="Bowling"  value={avgBowl} color="#2EC5FF" />
       {/* Overall bar — shows penalty/bonus adjustments inline when active */}
       <div style={{ marginBottom: (hasPenalty || hasBonus) ? '0.25rem' : '0.6rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-          <span style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Overall avg</span>
-          <span style={{ fontSize: '0.72rem', fontWeight: 900, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+          <span style={{ fontSize: '0.8rem', color: '#9AA5D9', fontWeight: 700 }}>Overall</span>
+          <span style={{ fontSize: '0.88rem', fontWeight: 900, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
             {(hasPenalty || hasBonus) && (
-              <span style={{ color: '#475569', textDecoration: 'line-through', fontSize: '0.65rem' }}>{baseOvr}</span>
+              <span style={{ color: '#7C88C4', textDecoration: 'line-through', fontSize: '0.82rem' }}>{baseOvr}</span>
             )}
-            <span style={{ color: '#f59e0b' }}>{avgOvr}</span>
+            <span style={{ color: '#FFD23F' }}>{avgOvr}</span>
             {hasPenalty && (
-              <span style={{ color: '#ef4444', fontSize: '0.6rem', fontWeight: 800 }}>−{penaltyPts}</span>
+              <span style={{ color: '#FF4D6D', fontSize: '0.8rem', fontWeight: 800 }}>−{penaltyPts}</span>
             )}
             {hasBonus && (
-              <span style={{ color: '#C8102E', fontSize: '0.6rem', fontWeight: 800 }}>+{managerBonus}</span>
+              <span style={{ color: '#FF8A1F', fontSize: '0.8rem', fontWeight: 800 }}>+{managerBonus}</span>
             )}
           </span>
         </div>
-        <div style={{ height: 5, background: 'var(--border2)', borderRadius: 3 }}>
-          <div style={{ width: `${avgOvr}%`, height: '100%', background: '#f59e0b', borderRadius: 3, transition: 'width 0.5s ease' }} />
+        <div style={{ height: 9, background: 'var(--border2)', borderRadius: 2, transform: 'skewX(-8deg)', overflow: 'hidden' }}>
+          <div style={{ width: `${avgOvr}%`, height: '100%', background: '#FFD23F', transition: 'width 0.5s ease' }} />
         </div>
       </div>
       {(hasPenalty || hasBonus) && (
-        <div style={{ fontSize: '0.6rem', fontWeight: 700, marginBottom: '0.4rem', lineHeight: 1.5 }}>
-          {openerPenalty > 0 && <div style={{ color: '#f59e0b' }}>⬇️ −3: openers not in positions 1–3</div>}
-          {batsmanPenalty > 0 && <div style={{ color: '#f59e0b' }}>⬇️ −2: pure batsman below a bowler</div>}
-          {hasBonus && <div style={{ color: '#C8102E' }}>⬆️ +{managerBonus}: coach bonus</div>}
+        <div style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.4rem', lineHeight: 1.5 }}>
+          {openerPenalty > 0 && <div style={{ color: '#FFD23F' }}>−3: openers not in positions 1–3</div>}
+          {batsmanPenalty > 0 && <div style={{ color: '#FFD23F' }}>−2: pure batsman below a bowler</div>}
+          {hasBonus && <div style={{ color: '#FF8A1F' }}>+{managerBonus}: coach bonus</div>}
         </div>
       )}
 
       {/* Manager bonus display */}
       {manager && (
         <div style={{ marginTop: '0.6rem', padding: '0.4rem 0.65rem', background: 'var(--border2)', borderRadius: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <span style={{ fontSize: '0.8rem' }}>{manager.icon}</span>
-          <span style={{ fontSize: '0.65rem', color: '#94a3b8', fontWeight: 600 }}>{manager.name}</span>
-          <span style={{ marginLeft: 'auto', fontSize: '0.62rem', fontWeight: 700 }}>
+          <Icon name="user" size={18} style={{ color: 'var(--sky)' }} />
+          <span style={{ fontSize: '0.82rem', color: '#C9D1F5', fontWeight: 600 }}>{manager.name}</span>
+          <span style={{ marginLeft: 'auto', fontSize: '0.8rem', fontWeight: 700 }}>
             {manager.wcWinnerFor?.includes(mode)
-              ? <span style={{ color: '#C8102E' }}>+{manager.bonus?.strength ?? 0} <span style={{ color: '#f59e0b' }}>🏆</span></span>
-              : <span style={{ color: '#64748b' }}>No mode bonus</span>
+              ? <span style={{ color: '#FF8A1F' }}>+{manager.bonus?.strength ?? 0} strength</span>
+              : <span style={{ color: '#9AA5D9' }}>No mode bonus</span>
             }
           </span>
         </div>
@@ -235,12 +236,12 @@ export default function TeamStrengthPanel({ team, manager, mode, ratingType = 's
         <>
           <div style={{ marginTop: '0.875rem', padding: '0.625rem 0.875rem', background: rank.color + '12', border: `1px solid ${rank.color}33`, borderRadius: '0.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
-              <span style={{ fontSize: '0.6rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700 }}>Predicted Finish</span>
-              <span style={{ fontSize: '0.82rem', fontWeight: 900, color: rank.color }}>{rank.pos}</span>
+              <span style={{ fontSize: '0.8rem', color: '#9AA5D9', fontWeight: 700 }}>Predicted finish</span>
+              <span style={{ fontSize: '0.97rem', fontWeight: 900, color: rank.color }}>{rank.pos}</span>
             </div>
-            <div style={{ fontSize: '0.65rem', color: rank.color, fontWeight: 600, opacity: 0.8 }}>{rank.label}</div>
+            <div style={{ fontSize: '0.82rem', color: rank.color, fontWeight: 600, opacity: 0.8 }}>{rank.label}</div>
           </div>
-          <div style={{ marginTop: '0.625rem', fontSize: '0.68rem', color: '#64748b', lineHeight: 1.5, fontStyle: 'italic' }}>
+          <div style={{ marginTop: '0.625rem', fontSize: '0.85rem', color: '#9AA5D9', lineHeight: 1.5 }}>
             {writeup}
           </div>
         </>
@@ -248,19 +249,8 @@ export default function TeamStrengthPanel({ team, manager, mode, ratingType = 's
 
       {/* Start Season button — shown once coach is confirmed (hidden when parent renders it separately) */}
       {!hideStartButton && onStart && manager && (
-        <button
-          onClick={onStart}
-          style={{
-            marginTop: '0.875rem',
-            width: '100%', padding: '0.875rem',
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            color: 'var(--bg)', border: 'none', borderRadius: '0.625rem',
-            fontSize: '1rem', fontWeight: 800,
-            cursor: 'pointer', letterSpacing: '0.03em',
-            animation: 'pulse-glow 2s ease infinite',
-          }}
-        >
-          🏏 Start Season →
+        <button className="sx sx-btn" onClick={onStart} style={{ marginTop: '1.1rem', minHeight: 64, fontSize: '1.6rem' }}>
+          <Icon name="play" />START SEASON
         </button>
       )}
     </div>

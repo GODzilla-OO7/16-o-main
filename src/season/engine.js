@@ -32,12 +32,13 @@ export function teamStrength(xi, ratingType, mods) {
 
 // ─── Opponents ────────────────────────────────────────────────────────────
 const IPL_ENTRIES = WHEEL_ENTRIES.filter(e => (e.competition || []).includes('ipl'))
-const strip = p => ({ id: p.id, name: p.name, role: p.role, batting: p.batting, bowling: p.bowling,
+const strip = p => ({ id: p.id, name: p.name, role: p.role, nationality: p.nationality, batting: p.batting, bowling: p.bowling,
   primeBatting: p.primeBatting, primeBowling: p.primeBowling, overall: p.overall })
 
-export function opponentXI(teamName) {
-  const pool = IPL_ENTRIES.filter(e => e.teamName === teamName && e.players?.length >= 11)
-  const entry = pool[Math.floor(Math.random() * pool.length)] || IPL_ENTRIES[0]
+export function opponentXI(teamName, mode = 'ipl') {
+  const all = mode === 'ipl' ? IPL_ENTRIES : WHEEL_ENTRIES.filter(e => (e.competition || []).includes(mode))
+  const pool = all.filter(e => e.teamName === teamName && e.players?.length >= 11)
+  const entry = pool[Math.floor(Math.random() * pool.length)] || all.find(e => e.players?.length >= 11)
   return { season: entry.season, badge: entry.badge, color: entry.color, xi: battingOrder(entry.players.slice(0, 11).map(strip)) }
 }
 
@@ -83,10 +84,10 @@ export const oversText = balls => `${Math.floor(balls / 6)}.${balls % 6}`
 
 // Pick the bowler for the next over: max 4 overs (1 in a super over), never two in a row.
 export function chooseBowler(inn, forceIdx = null) {
-  const perBowler = inn.maxBalls <= 6 ? 1 : 4
+  const perBowler = Math.max(1, Math.ceil(inn.maxBalls / 30))
   if (forceIdx != null) return forceIdx
   const overNo = Math.floor(inn.balls / 6)
-  const death = overNo >= 16 || inn.maxBalls <= 6
+  const death = overNo >= inn.maxBalls / 6 * 0.8 || inn.maxBalls <= 6
   const cands = inn.bowl
     .map((b, i) => ({ b, i }))
     .filter(({ b, i }) => b.overs < perBowler && i !== inn.lastBowler && b.r >= 25)
@@ -101,7 +102,7 @@ export function chooseBowler(inn, forceIdx = null) {
   return Math.random() < 0.7 ? top[0].i : top[Math.floor(Math.random() * top.length)].i
 }
 
-function startOverIfNeeded(inn, forceBowler) {
+export function startOverIfNeeded(inn, forceBowler) {
   if (inn.curBowler == null) {
     inn.curBowler = chooseBowler(inn, forceBowler)
     inn.overs.push({ bowler: inn.bowl[inn.curBowler].name, bowlerIdx: inn.curBowler, balls: [], runs: 0, wkts: 0, sixesBy: {} })
@@ -114,11 +115,12 @@ export function aiOutcome(inn, pace = 1) {
   const b = inn.bat[inn.striker], w = inn.bowl[inn.curBowler]
   const edge = (b.r - w.r) / 100
   const overNo = Math.floor(inn.balls / 6)
-  const pp = overNo < 6, death = overNo >= 16 || inn.maxBalls <= 6
+  const total = inn.maxBalls / 6, pp = overNo < total * 0.3, death = overNo >= total * 0.8 || inn.maxBalls <= 6
   let p = { 0: 0.36, 1: 0.34, 2: 0.075, 3: 0.01, 4: 0.11, 6: 0.045, W: 0.05, wd: 0.03 }
   p.W *= Math.exp(-edge * 1.8) * (b.r < 40 ? 1.7 : 1)
   p[4] *= Math.exp(edge * 1.4) * (pp ? 1.25 : 1)
   p[6] *= Math.exp(edge * 1.6) * (death ? 1.7 : 1) * (b.r < 40 ? 0.5 : 1)
+  if (total > 30) { p.W *= 0.40; p[4] *= 0.72; p[6] *= 0.42; p[0] *= 1.15 } // 50 overs
   if (death) { p[4] *= 1.15; p.W *= 1.3; p[0] *= 0.85 }
   for (const k of [1, 2, 4, 6]) p[k] *= pace
   p[0] /= pace
@@ -241,7 +243,8 @@ export function simInnings(inn, { stopAt = Infinity, steer = null } = {}) {
 // ─── Full match ───────────────────────────────────────────────────────────
 // Plays the match up to the deciding moment. The moment is the last over of the
 // chase: the player bats it if chasing, bowls it if defending.
-export function prepareMatch({ userXI, userName, oppName, oppXI, ratingType, mods }) {
+export function prepareMatch({ userXI, userName, oppName, oppXI, ratingType, mods, overs = 20 }) {
+  const maxBalls = overs * 6, at = maxBalls - 6
   const userBatsFirst = Math.random() < 0.5
   const uStr = teamStrength(userXI, ratingType, mods), oStr = teamStrength(oppXI, ratingType)
   const side = (bat) => bat === 'user'
@@ -250,17 +253,17 @@ export function prepareMatch({ userXI, userName, oppName, oppXI, ratingType, mod
   const first = userBatsFirst ? 'user' : 'opp'
   const second = userBatsFirst ? 'opp' : 'user'
   // mods are keyed by user player ids, so passing them for both sides is safe
-  const inn1 = newInnings({ ...side(first), ratingType, mods })
+  const inn1 = newInnings({ ...side(first), ratingType, mods, maxBalls })
   simInnings(inn1)
   const target = inn1.runs + 1
 
-  const inn2 = newInnings({ ...side(second), target, ratingType, mods })
+  const inn2 = newInnings({ ...side(second), target, ratingType, mods, maxBalls })
   // Stronger user side → easier last over (smaller ask when chasing, bigger when defending).
   const diff = uStr - oStr
   const need = Math.round(clamp(second === 'user' ? 10 - diff * 0.35 + gauss() * 4 : 10 + diff * 0.35 + gauss() * 4, 3, 21))
-  simInnings(inn2, { stopAt: 114, steer: { need, at: 114 } })
+  simInnings(inn2, { stopAt: at, steer: { need, at } })
 
-  const live = !inn2.done && inn2.balls === 114
+  const live = !inn2.done && inn2.balls === at
   return {
     userName, oppName, userBatsFirst, inn1, inn2,
     moment: live ? (second === 'user' ? 'chase' : 'defend') : null,

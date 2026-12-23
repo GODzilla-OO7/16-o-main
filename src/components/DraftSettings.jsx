@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { MODE_CONFIG } from '../data/players.js'
+import Icon from '../ui/icons.jsx'
 
 function getYear(entry) {
   if (typeof entry.season === 'number') return entry.season
@@ -66,34 +67,34 @@ function DualRangeSlider({ min, max, low, high, onChange, formatLabel }) {
   const thumbStyle = {
     position: 'absolute', top: '50%',
     width: 22, height: 22, borderRadius: '50%',
-    background: '#C8102E', border: '3px solid var(--bg)',
+    background: '#FF8A1F', border: '3px solid var(--bg)',
     cursor: 'grab', zIndex: 3, boxSizing: 'border-box',
     transform: 'translate(-50%, -50%)',
   }
 
   return (
-    <div style={{ userSelect: 'none', padding: '2rem 0 0.5rem' }}>
+    <div style={{ userSelect: 'none', padding: '2rem 14px 1.4rem' }}>
       <div
-        ref={trackRef}
+        ref={trackRef} className="hit-y"
         style={{ position: 'relative', height: 6, background: 'var(--border2)', borderRadius: 3, cursor: 'pointer', overflow: 'visible' }}
         onMouseDown={onTrackClick}
       >
-        <div style={{ position: 'absolute', left: pct(low), width: `${((high - low) / (max - min) * 100).toFixed(2)}%`, top: 0, bottom: 0, background: '#C8102E', borderRadius: 3, pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', left: pct(low), width: `${((high - low) / (max - min) * 100).toFixed(2)}%`, top: 0, bottom: 0, background: '#FF8A1F', borderRadius: 3, pointerEvents: 'none' }} />
 
-        <div style={{ ...thumbStyle, left: pct(low) }} onMouseDown={e => startDrag('low', e)} onTouchStart={e => startDrag('low', e)}>
-          <div style={{ position: 'absolute', bottom: '130%', left: '50%', transform: overlap ? 'translateX(-140%)' : 'translateX(-50%)', background: '#C8102E', color: 'var(--bg)', fontSize: '0.75rem', fontWeight: 900, padding: '2px 7px', borderRadius: '4px', whiteSpace: 'nowrap', pointerEvents: 'none', boxShadow: '0 2px 6px #00000044' }}>
+        <div className="hit" style={{ ...thumbStyle, left: pct(low) }} onMouseDown={e => startDrag('low', e)} onTouchStart={e => startDrag('low', e)}>
+          <div style={{ position: 'absolute', bottom: '130%', left: '50%', transform: overlap ? 'translateX(-140%)' : 'translateX(-50%)', background: '#FF8A1F', color: 'var(--bg)', fontSize: '0.9rem', fontWeight: 900, padding: '2px 7px', borderRadius: '4px', whiteSpace: 'nowrap', pointerEvents: 'none', boxShadow: '0 2px 6px #00000044' }}>
             {fmt(low)}
           </div>
         </div>
 
-        <div style={{ ...thumbStyle, left: pct(high) }} onMouseDown={e => startDrag('high', e)} onTouchStart={e => startDrag('high', e)}>
-          <div style={{ position: 'absolute', bottom: '130%', left: '50%', transform: overlap ? 'translateX(40%)' : 'translateX(-50%)', background: '#C8102E', color: 'var(--bg)', fontSize: '0.75rem', fontWeight: 900, padding: '2px 7px', borderRadius: '4px', whiteSpace: 'nowrap', pointerEvents: 'none', boxShadow: '0 2px 6px #00000044' }}>
+        <div className="hit" style={{ ...thumbStyle, left: pct(high) }} onMouseDown={e => startDrag('high', e)} onTouchStart={e => startDrag('high', e)}>
+          <div style={{ position: 'absolute', bottom: '130%', left: '50%', transform: overlap ? 'translateX(40%)' : 'translateX(-50%)', background: '#FF8A1F', color: 'var(--bg)', fontSize: '0.9rem', fontWeight: 900, padding: '2px 7px', borderRadius: '4px', whiteSpace: 'nowrap', pointerEvents: 'none', boxShadow: '0 2px 6px #00000044' }}>
             {fmt(high)}
           </div>
         </div>
 
-        <div style={{ position: 'absolute', left: 0, top: '150%', fontSize: '0.62rem', color: 'var(--muted)', fontWeight: 600, transform: 'translateX(-25%)' }}>{fmt(min)}</div>
-        <div style={{ position: 'absolute', right: 0, top: '150%', fontSize: '0.62rem', color: 'var(--muted)', fontWeight: 600, transform: 'translateX(25%)' }}>{fmt(max)}</div>
+        <div style={{ position: 'absolute', left: 0, top: '150%', fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 600, transform: 'translateX(-25%)' }}>{fmt(min)}</div>
+        <div style={{ position: 'absolute', right: 0, top: '150%', fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 600, transform: 'translateX(25%)' }}>{fmt(max)}</div>
       </div>
     </div>
   )
@@ -134,18 +135,18 @@ function SingleSlider({ min, max, step = 5, value, onChange, formatLabel }) {
   }
 
   return (
-    <div style={{ userSelect: 'none', padding: '1.75rem 0 0.5rem' }}>
+    <div style={{ userSelect: 'none', padding: '1.75rem 14px 1.6rem' }}>
       <div
-        ref={trackRef}
+        ref={trackRef} className="hit-y"
         style={{ position: 'relative', height: 6, background: 'var(--border2)', borderRadius: 3, cursor: 'pointer', overflow: 'visible' }}
         onMouseDown={startDrag}
         onTouchStart={startDrag}
       >
-        <div style={{ position: 'absolute', left: 0, width: pct, top: 0, bottom: 0, background: '#C8102E', borderRadius: 3, pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', left: 0, width: pct, top: 0, bottom: 0, background: '#FF8A1F', borderRadius: 3, pointerEvents: 'none' }} />
         <div style={{
           position: 'absolute', top: '50%', left: pct,
           width: 22, height: 22, borderRadius: '50%',
-          background: '#C8102E', border: '3px solid var(--bg)',
+          background: '#FF8A1F', border: '3px solid var(--bg)',
           cursor: 'grab', zIndex: 3,
           transform: 'translate(-50%, -50%)',
           boxShadow: '0 2px 6px #00000044',
@@ -154,8 +155,8 @@ function SingleSlider({ min, max, step = 5, value, onChange, formatLabel }) {
           <div style={{
             position: 'absolute', bottom: '130%', left: '50%',
             transform: 'translateX(-50%)',
-            background: '#C8102E', color: 'var(--bg)',
-            fontSize: '0.75rem', fontWeight: 900,
+            background: '#FF8A1F', color: 'var(--bg)',
+            fontSize: '0.9rem', fontWeight: 900,
             padding: '2px 7px', borderRadius: '4px',
             whiteSpace: 'nowrap',
             boxShadow: '0 2px 6px #00000044',
@@ -163,8 +164,8 @@ function SingleSlider({ min, max, step = 5, value, onChange, formatLabel }) {
             {fmt(value)}
           </div>
         </div>
-        <div style={{ position: 'absolute', left: 0, top: '150%', fontSize: '0.62rem', color: 'var(--muted)', fontWeight: 600, transform: 'translateX(-25%)' }}>{fmt(min)}</div>
-        <div style={{ position: 'absolute', right: 0, top: '150%', fontSize: '0.62rem', color: 'var(--muted)', fontWeight: 600, transform: 'translateX(25%)' }}>{fmt(max)}</div>
+        <div style={{ position: 'absolute', left: 0, top: '150%', fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 600, transform: 'translateX(-25%)' }}>{fmt(min)}</div>
+        <div style={{ position: 'absolute', right: 0, top: '150%', fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 600, transform: 'translateX(25%)' }}>{fmt(max)}</div>
       </div>
     </div>
   )
@@ -176,29 +177,22 @@ function ToggleRow({ icon, label, desc, value, onChange, isLast }) {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      gap: '1rem', padding: '1rem 1.75rem',
+      gap: '1rem', padding: '1rem 1.25rem',
       borderBottom: isLast ? 'none' : '1px solid var(--border)',
     }}>
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text)', marginBottom: '0.2rem' }}>
-          {icon} {label}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1.05rem', fontWeight: 700, color: 'var(--text)', marginBottom: '0.25rem' }}>
+          <Icon name={icon} size={20} style={{ color: 'var(--sky)' }} />{label}
         </div>
-        <div style={{ fontSize: '0.72rem', color: '#64748b', lineHeight: 1.4 }}>{desc}</div>
+        <div style={{ fontSize: '0.88rem', color: '#9AA5D9', lineHeight: 1.4 }}>{desc}</div>
       </div>
       <button
+        role="switch" aria-checked={value} aria-label={label}
         onClick={() => onChange(!value)}
-        style={{
-          width: 44, height: 24, borderRadius: '999px',
-          background: value ? '#C8102E' : 'var(--border)',
-          position: 'relative', cursor: 'pointer', transition: 'background 0.2s',
-          flexShrink: 0, border: 'none',
-        }}
+        style={{ width: 60, height: 44, flexShrink: 0, border: 'none', background: 'none', position: 'relative', cursor: 'pointer' }}
       >
-        <div style={{
-          position: 'absolute', top: 3, left: value ? 23 : 3,
-          width: 18, height: 18, borderRadius: '50%',
-          background: '#fff', transition: 'left 0.2s',
-        }} />
+        <span style={{ position: 'absolute', left: 3, right: 3, top: 8, height: 28, transform: 'skewX(-8deg)', borderRadius: 5, background: value ? 'var(--saffron)' : 'rgba(150,170,255,.22)', transition: 'background 0.18s' }} />
+        <span style={{ position: 'absolute', top: 11, left: 7, width: 22, height: 22, borderRadius: 3, background: value ? 'var(--ink)' : 'var(--flood)', transform: `translateX(${value ? 24 : 0}px) skewX(-8deg)`, transition: 'transform 0.2s cubic-bezier(.16,1,.3,1), background 0.18s' }} />
       </button>
     </div>
   )
@@ -207,13 +201,13 @@ function ToggleRow({ icon, label, desc, value, onChange, isLast }) {
 // ─── Composition data ─────────────────────────────────────────────────────────
 
 const ROLE_DEFS = [
-  { key: 'opener',        label: 'Openers',      short: 'OPR', icon: '🏏', color: '#f59e0b', min: 1, max: 4 },
-  { key: 'top-order',     label: 'Top Order',    short: 'TOP', icon: '🏏', color: '#fbbf24', min: 0, max: 4 },
-  { key: 'middle-order',  label: 'Middle Order', short: 'MID', icon: '🏏', color: '#fb923c', min: 0, max: 4 },
-  { key: 'wicket-keeper', label: 'Keeper',       short: 'WK',  icon: '🧤', color: '#a78bfa', min: 1, max: 4 },
-  { key: 'all-rounder',   label: 'All-rounders', short: 'AR',  icon: '⚡', color: '#34d399', min: 0, max: 4 },
-  { key: 'pace-bowler',   label: 'Pace Bowlers', short: 'PAC', icon: '💨', color: '#ef4444', min: 0, max: 5 },
-  { key: 'spin-bowler',   label: 'Spin Bowlers', short: 'SPN', icon: '🌀', color: '#a855f7', min: 0, max: 5 },
+  { key: 'opener',        label: 'Openers',      short: 'OPR', color: '#FF8A1F', min: 1, max: 4 },
+  { key: 'top-order',     label: 'Top order',    short: 'TOP', color: '#FFAB57', min: 0, max: 4 },
+  { key: 'middle-order',  label: 'Middle order', short: 'MID', color: '#FFC98F', min: 0, max: 4 },
+  { key: 'wicket-keeper', label: 'Keeper',       short: 'WK',  color: '#FFD23F', min: 1, max: 4 },
+  { key: 'all-rounder',   label: 'All-rounders', short: 'AR',  color: '#B8F23C', min: 0, max: 4 },
+  { key: 'pace-bowler',   label: 'Pace bowlers', short: 'PAC', color: '#FF4D6D', min: 0, max: 5 },
+  { key: 'spin-bowler',   label: 'Spin bowlers', short: 'SPN', color: '#2EC5FF', min: 0, max: 5 },
 ]
 
 const DEFAULT_COMP = {
@@ -223,10 +217,10 @@ const DEFAULT_COMP = {
 }
 
 const COMP_PRESETS = [
-  { label: 'Balanced', icon: '⚖️', color: '#C8102E', comp: { opener: 2, 'top-order': 2, 'middle-order': 1, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 2, 'spin-bowler': 1 } },
-  { label: 'Batting',  icon: '💥', color: '#f59e0b', comp: { opener: 2, 'top-order': 2, 'middle-order': 2, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 1, 'spin-bowler': 1 } },
-  { label: 'Pace Atk', icon: '💨', color: '#ef4444', comp: { opener: 2, 'top-order': 1, 'middle-order': 1, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 3, 'spin-bowler': 1 } },
-  { label: 'Spin Web', icon: '🌀', color: '#a855f7', comp: { opener: 2, 'top-order': 1, 'middle-order': 1, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 1, 'spin-bowler': 3 } },
+  { label: 'Balanced', color: '#FF8A1F', comp: { opener: 2, 'top-order': 2, 'middle-order': 1, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 2, 'spin-bowler': 1 } },
+  { label: 'Batting',  color: '#FFD23F', comp: { opener: 2, 'top-order': 2, 'middle-order': 2, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 1, 'spin-bowler': 1 } },
+  { label: 'Pace attack', color: '#FF4D6D', comp: { opener: 2, 'top-order': 1, 'middle-order': 1, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 3, 'spin-bowler': 1 } },
+  { label: 'Spin web', color: '#2EC5FF', comp: { opener: 2, 'top-order': 1, 'middle-order': 1, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 1, 'spin-bowler': 3 } },
 ]
 
 const FLEX_ORDER = ['middle-order', 'top-order', 'pace-bowler', 'spin-bowler', 'all-rounder', 'opener', 'wicket-keeper']
@@ -290,13 +284,13 @@ function RoleSlider({ def, value, onDrag }) {
   const dots = Array.from({ length: def.max }, (_, i) => i + 1)
 
   return (
-    <div style={{ marginBottom: '0.9rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
+    <div style={{ marginBottom: '1.35rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.55rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', lineHeight: 1 }}>{def.icon}</span>
-          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: value > 0 ? 'var(--text)' : '#64748b' }}>{def.label}</span>
+          <span style={{ width: 7, height: 18, background: def.color, transform: 'skewX(-8deg)', borderRadius: 1 }} />
+          <span style={{ fontSize: '0.95rem', fontWeight: 700, color: value > 0 ? 'var(--text)' : '#9AA5D9' }}>{def.label}</span>
           {def.min > 0 && (
-            <span style={{ fontSize: '0.5rem', fontWeight: 800, color: def.color, background: def.color + '22', border: `1px solid ${def.color}44`, borderRadius: '999px', padding: '0.1rem 0.3rem' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: def.color, background: def.color + '22', border: `1px solid ${def.color}44`, borderRadius: '999px', padding: '0.1rem 0.3rem' }}>
               min {def.min}
             </span>
           )}
@@ -311,11 +305,11 @@ function RoleSlider({ def, value, onDrag }) {
               boxShadow: i <= value ? `0 0 4px ${def.color}66` : 'none',
             }} />
           ))}
-          <span style={{ marginLeft: 5, fontSize: '0.9rem', fontWeight: 900, minWidth: 14, textAlign: 'center', color: value > 0 ? def.color : '#475569' }}>{value}</span>
+          <span style={{ marginLeft: 5, fontSize: '0.9rem', fontWeight: 900, minWidth: 14, textAlign: 'center', color: value > 0 ? def.color : '#7C88C4' }}>{value}</span>
         </div>
       </div>
       <div
-        ref={trackRef}
+        ref={trackRef} className="hit-y"
         onMouseDown={startDrag}
         onTouchStart={startDrag}
         style={{ position: 'relative', height: 8, borderRadius: 4, background: 'var(--border2)', cursor: 'pointer', userSelect: 'none', touchAction: 'none' }}
@@ -334,13 +328,13 @@ function RoleSlider({ def, value, onDrag }) {
 function CompositionBar({ comp }) {
   return (
     <div>
-      <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.35rem' }}>Composition</div>
+      <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#9AA5D9', marginBottom: '0.35rem' }}>Balance</div>
       <div style={{ display: 'flex', height: 20, borderRadius: 4, overflow: 'hidden', border: '1px solid var(--border)' }}>
         {ROLE_DEFS.map(def => {
           const count = comp[def.key] || 0
           if (count === 0) return null
           return (
-            <div key={def.key} title={`${def.label}: ${count}`} style={{ width: `${(count / 11) * 100}%`, background: def.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.52rem', fontWeight: 900, color: '#0a0f1a', overflow: 'hidden', whiteSpace: 'nowrap', transition: 'width 0.2s' }}>
+            <div key={def.key} title={`${def.label}: ${count}`} style={{ width: `${(count / 11) * 100}%`, background: def.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 900, color: '#0a0f1a', overflow: 'hidden', whiteSpace: 'nowrap', transition: 'width 0.2s' }}>
               {count >= 2 ? def.short : ''}
             </div>
           )
@@ -353,7 +347,7 @@ function CompositionBar({ comp }) {
           return (
             <div key={def.key} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
               <div style={{ width: 7, height: 7, borderRadius: 2, background: def.color }} />
-              <span style={{ fontSize: '0.55rem', color: '#64748b', fontWeight: 600 }}>{count} {def.short}</span>
+              <span style={{ fontSize: '0.75rem', color: '#9AA5D9', fontWeight: 600 }}>{count} {def.short}</span>
             </div>
           )
         })}
@@ -419,7 +413,7 @@ function FormationPreview({ comp, circleSize = 36 }) {
 
       {players.length < 11 && (
         <div style={{ position: 'absolute', bottom: '8%', right: '8%', background: 'rgba(0,0,0,0.6)', borderRadius: 4, padding: '0.1rem 0.35rem' }}>
-          <span style={{ fontSize: '0.55rem', color: '#ffffff99', fontWeight: 700 }}>{11 - players.length} left</span>
+          <span style={{ fontSize: '0.75rem', color: '#ffffff99', fontWeight: 700 }}>{11 - players.length} left</span>
         </div>
       )}
     </div>
@@ -458,6 +452,7 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
   const [activePreset, setActivePreset] = useState(0)
   const [isMobile,     setIsMobile]     = useState(typeof window !== 'undefined' && window.innerWidth < 700)
 
+  useEffect(() => { window.scrollTo(0, 0) }, [])
   useEffect(() => {
     const h = () => setIsMobile(window.innerWidth < 700)
     window.addEventListener('resize', h)
@@ -527,84 +522,73 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
     if (noEditions) return 'Select editions first'
     if (!freePositions && compTotal !== 11) return `Set your XI  (${compTotal}/11)`
     if (!freePositions && compBowlers < 2)  return 'Need 2+ bowlers'
-    return 'START DRAFT →'
+    return 'START DRAFT'
   }
 
   const S = {
-    page: { minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem 3rem', position: 'relative', zIndex: 1 },
-    card: { width: '100%', maxWidth: 720, background: 'var(--card)', border: '1px solid var(--card-border)', borderRadius: '1.25rem', overflow: 'hidden', backdropFilter: 'blur(8px)' },
-    cardHeader: { padding: '1.25rem 1.75rem', borderBottom: '1px solid var(--border)' },
-    modeTag: { fontSize: '0.8rem', color: '#C8102E', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.4rem' },
-    title: { fontSize: '1.5rem', fontWeight: 900, color: 'var(--text)' },
-    section: { padding: '1rem 1.75rem', borderBottom: '1px solid var(--border)' },
-    label: { fontSize: '0.78rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.625rem' },
-    row: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' },
+    page: { minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0.75rem 1rem 6.5rem', position: 'relative', zIndex: 1 },
+    card: { width: '100%', maxWidth: 720, background: 'var(--panel)', borderTop: '2px solid rgba(150,170,255,.38)', borderRadius: 4, overflow: 'hidden', boxShadow: '0 18px 44px rgba(3,5,22,.45)' },
+    section: { padding: '1.1rem 1.25rem', borderBottom: '1px solid var(--border)' },
+    label: { fontFamily: 'var(--display)', fontStyle: 'italic', fontWeight: 800, fontSize: '1.3rem', lineHeight: 1.1, color: 'var(--text)', marginBottom: '0.7rem' },
+    row: { display: 'flex', gap: '0.6rem', flexWrap: 'wrap', padding: '0 4px' },
     pill: (active) => ({
-      padding: '0.45rem 1.1rem',
-      background: active ? '#C8102E22' : 'var(--border2)',
-      color: active ? '#C8102E' : '#64748b',
-      border: `1px solid ${active ? '#C8102E66' : 'var(--border)'}`,
-      borderRadius: '0.5rem', fontSize: '0.82rem', fontWeight: 700,
-      cursor: 'pointer', transition: 'all 0.15s',
+      '--sx': active ? 'var(--flood)' : 'rgba(150,170,255,.12)',
+      flex: '1 1 0', minHeight: 48, padding: '0 0.75rem', background: 'none', border: 'none',
+      color: active ? 'var(--ink)' : '#C9D1F5',
+      fontStyle: 'italic', fontSize: '1.15rem', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap',
     }),
     yearChip: (on) => ({
-      padding: '0.4rem 0.875rem', background: on ? '#C8102E22' : 'var(--border2)',
-      color: on ? '#C8102E' : '#94a3b8', border: `1px solid ${on ? '#C8102E66' : '#3a3a4a'}`,
-      borderRadius: '999px', fontSize: '0.78rem', fontWeight: 700,
-      cursor: 'pointer', transition: 'all 0.15s',
+      '--sx': on ? 'var(--flood)' : 'rgba(150,170,255,.12)',
+      minWidth: 68, minHeight: 44, padding: '0 0.9rem', background: 'none', border: 'none',
+      color: on ? 'var(--ink)' : '#C9D1F5',
+      fontStyle: 'italic', fontSize: '1.1rem', fontWeight: 800, cursor: 'pointer',
     }),
   }
 
   return (
     <div style={S.page}>
 
-      {/* Back button */}
-      <div style={{ width: '100%', maxWidth: 720, marginBottom: '0.4rem' }}>
-        <button onClick={onBack} style={{
-          background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.35)',
-          color: '#C8102E', borderRadius: '0.4rem', fontSize: '0.8rem',
-          cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em',
-        }}>← Back</button>
+      <div style={{ width: '100%', maxWidth: 720, display: 'flex', alignItems: 'center', gap: '0.4rem', margin: '0 0 0.9rem -0.6rem' }}>
+        <button className="ui-link" onClick={onBack} aria-label="Back" style={{ color: 'var(--flood)' }}><Icon name="back" /></button>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1 className="ui-display" style={{ fontSize: '2.3rem' }}>Set up your draft</h1>
+          <p style={{ fontSize: '0.95rem', color: 'var(--mute)', marginTop: '0.2rem' }}>{mode === 'ipl' ? 'IPL. The defaults are a good place to start.' : `${cfg.label}. Choose which editions go on the wheel.`}</p>
+        </div>
       </div>
 
       {/* ── Card 1: Mode Settings ────────────────────────────────────── */}
       <div style={{ ...S.card, marginBottom: '0.875rem' }}>
-
-        <div style={S.cardHeader}>
-          <div style={S.modeTag}>{cfg.icon} {cfg.label}</div>
-          <div style={S.title}>Draft Rules</div>
-        </div>
 
         {/* Difficulty */}
         <div style={S.section}>
           <div style={S.label}>Difficulty</div>
           <div style={S.row}>
             {DIFFICULTY.map(d => (
-              <button key={d.key} style={S.pill(difficulty === d.key)} onClick={() => setDifficulty(d.key)}>
+              <button key={d.key} className="sx" aria-pressed={difficulty === d.key} style={S.pill(difficulty === d.key)} onClick={() => setDifficulty(d.key)}>
                 {d.label}
               </button>
             ))}
           </div>
-          <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>
-            {DIFFICULTY.find(d => d.key === difficulty)?.desc} available · coach always gets 1 spin
+          <div style={{ fontSize: '0.95rem', color: '#9AA5D9', marginTop: '0.5rem' }}>
+            {DIFFICULTY.find(d => d.key === difficulty)?.desc} to use. Your coach always gets one spin.
           </div>
         </div>
 
         {/* Rating type */}
         <div style={S.section}>
-          <div style={S.label}>Player Ratings</div>
+          <div style={S.label}>Player ratings</div>
           <div style={S.row}>
-            <button style={S.pill(ratingType === 'season')} onClick={() => setRatingType('season')}>📅 Season</button>
-            <button style={S.pill(ratingType === 'prime')}  onClick={() => setRatingType('prime')}>⚡ Prime</button>
+            <button className="sx" aria-pressed={ratingType === 'season'} style={S.pill(ratingType === 'season')} onClick={() => setRatingType('season')}>Season form</button>
+            <button className="sx" aria-pressed={ratingType === 'prime'} style={S.pill(ratingType === 'prime')}  onClick={() => setRatingType('prime')}>Career prime</button>
           </div>
-          <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>
-            {ratingType === 'prime' ? 'Career-best potential — slightly higher than season form' : 'Reflects actual form during that specific season'}
+          <div style={{ fontSize: '0.95rem', color: '#9AA5D9', marginTop: '0.5rem' }}>
+            {ratingType === 'prime' ? 'Each player at their career best' : 'Each player as they were that season'}
           </div>
         </div>
 
         {/* Year filter */}
         <div style={S.section}>
-          <div style={S.label}>{mode === 'ipl' ? 'Season Range' : 'Editions'}</div>
+          <div style={S.label}>{mode === 'ipl' ? 'Seasons on the wheel' : 'Editions on the wheel'}</div>
 
           {mode === 'ipl' ? (
             <>
@@ -616,7 +600,7 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
               />
               <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
                 {[
-                  { label: 'All Seasons',       range: [minYear, maxYear] },
+                  { label: 'All seasons',       range: [minYear, maxYear] },
                   { label: 'Classic (2008–14)', range: [2008, 2014] },
                   { label: 'Modern (2015+)',    range: [2015, maxYear] },
                 ].map(({ label, range }) => {
@@ -626,12 +610,12 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
                       key={label}
                       onClick={() => setIplRange(range)}
                       style={{
-                        fontSize: '0.8rem',
-                        color: isActive ? '#C8102E' : '#64748b',
-                        background: isActive ? 'rgba(200,16,46,0.15)' : 'var(--border2)',
-                        border: `1px solid ${isActive ? 'rgba(200,16,46,0.45)' : 'var(--border)'}`,
-                        borderRadius: '0.4rem',
-                        padding: '0.3rem 0.6rem',
+                        fontSize: '0.95rem',
+                        color: isActive ? '#FF8A1F' : '#C9D1F5',
+                        background: isActive ? 'rgba(255,138,31,.15)' : 'var(--border2)',
+                        border: `1px solid ${isActive ? 'rgba(255,138,31,.5)' : 'var(--border)'}`,
+                        borderRadius: 5, minHeight: 44,
+                        padding: '0 0.8rem',
                         cursor: 'pointer',
                         fontWeight: isActive ? 700 : 600,
                         transition: 'all 0.15s',
@@ -647,12 +631,12 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
             <>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                 {allYears.map(y => (
-                  <button key={y} style={S.yearChip(checkedYears.has(y))} onClick={() => toggleYear(y)}>{y}</button>
+                  <button key={y} className="sx" aria-pressed={checkedYears.has(y)} style={S.yearChip(checkedYears.has(y))} onClick={() => toggleYear(y)}>{y}</button>
                 ))}
               </div>
               <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.6rem' }}>
-                <button onClick={() => setCheckedYears(new Set(allYears))} style={{ fontSize: '0.72rem', color: '#C8102E', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}>Select All</button>
-                <button onClick={() => setCheckedYears(new Set())} style={{ fontSize: '0.72rem', color: '#64748b', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}>Clear All</button>
+                <button onClick={() => setCheckedYears(new Set(allYears))} style={{ minHeight: 44, padding: '0 0.4rem', fontSize: '1rem', color: '#FF8A1F', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>Select All</button>
+                <button onClick={() => setCheckedYears(new Set())} style={{ minHeight: 44, padding: '0 0.4rem', fontSize: '1rem', color: '#9AA5D9', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>Clear All</button>
               </div>
             </>
           )}
@@ -662,8 +646,8 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
         {mode === 'ipl' && (
           <div style={{ ...S.section, borderBottom: 'none' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-              <div style={S.label}>Draft Budget</div>
-              <div style={{ fontSize: '1rem', fontWeight: 900, color: '#C8102E' }}>₹{draftBudget}cr</div>
+              <div style={S.label}>Draft budget</div>
+              <div style={{ fontSize: '1rem', fontWeight: 900, color: '#FF8A1F' }}>₹{draftBudget}cr</div>
             </div>
             <SingleSlider
               min={60} max={125} step={5}
@@ -671,13 +655,13 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
               onChange={setDraftBudget}
               formatLabel={v => `₹${v}cr`}
             />
-            <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>
-              Starting auction purse · default ₹110cr
+            <div style={{ fontSize: '0.95rem', color: '#9AA5D9', marginTop: '0.5rem' }}>
+              Your auction purse. The default is ₹110cr.
             </div>
           </div>
         )}
 
-        <div style={{ fontSize: '0.8rem', color: '#64748b', textAlign: 'center', padding: '0.625rem 1.75rem', borderTop: '1px solid var(--border)' }}>
+        <div style={{ fontSize: '0.95rem', color: '#9AA5D9', textAlign: 'center', padding: '0.625rem 1.25rem', borderTop: '1px solid var(--border)' }}>
           {filteredCount} team{filteredCount !== 1 ? 's' : ''} on the wheel
         </div>
       </div>
@@ -685,7 +669,7 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
       {/* ── Free Positions toggle (standalone card) ───────────────────── */}
       <div style={{ ...S.card, marginBottom: '0.875rem' }}>
         <ToggleRow
-          icon="🔓" label="Free Positions"
+          icon="lock" label="Free positions"
           desc="Pick any player from any role with no slot restrictions. Turn off to set your team composition below."
           value={freePositions}
           onChange={setFreePositions}
@@ -698,36 +682,36 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
         <div style={{ ...S.card, marginBottom: '0.875rem' }}>
 
           {/* Header */}
-          <div style={{ padding: '1rem 1.75rem', borderBottom: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-              🏟️ Choose Your Composition
+          <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
+            <div style={{ ...S.label, margin: 0 }}>
+              Shape your XI
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.2rem' }}>
-              Set your XI slots · must total exactly 11 · min 1 opener, 1 keeper
+            <div style={{ fontSize: '0.88rem', color: '#C9D1F5', marginTop: '0.2rem' }}>
+              Eleven slots, with at least one opener and one keeper.
             </div>
           </div>
 
           {/* Presets row */}
-          <div style={{ padding: '0.75rem 1.75rem', borderBottom: '1px solid var(--border)', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+          <div style={{ padding: '0.75rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
             {COMP_PRESETS.map((p, i) => (
               <button key={p.label} onClick={() => applyPreset(p, i)} style={{
-                padding: '0.35rem 0.75rem',
+                padding: '0 1rem', minHeight: 44,
                 background: activePreset === i ? p.color + '22' : 'var(--border2)',
                 border: `1.5px solid ${activePreset === i ? p.color : 'var(--border)'}`,
-                borderRadius: '999px',
-                color: activePreset === i ? p.color : '#64748b',
-                fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer',
+                borderRadius: 5,
+                color: activePreset === i ? p.color : '#C9D1F5',
+                fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer',
                 display: 'flex', alignItems: 'center', gap: '0.25rem',
                 transition: 'all 0.15s',
               }}>
-                <span>{p.icon}</span> {p.label}
+                {p.label}
               </button>
             ))}
           </div>
 
           {/* Sliders + Formation */}
           <div style={{
-            padding: '1.25rem 1.75rem',
+            padding: '1.25rem 1.25rem',
             display: isMobile ? 'flex' : 'grid',
             flexDirection: isMobile ? 'column' : undefined,
             gridTemplateColumns: isMobile ? undefined : '1fr 0.72fr',
@@ -742,21 +726,21 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
 
               {/* Total */}
               <div style={{ paddingTop: '0.625rem', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total</span>
+                <span style={{ fontSize: '0.86rem', color: '#9AA5D9', fontWeight: 700 }}>Total</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {compTotal !== 11 && (
-                    <span style={{ fontSize: '0.7rem', color: compTotal < 11 ? '#f59e0b' : '#ef4444', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.86rem', color: compTotal < 11 ? '#FFD23F' : '#FF4D6D', fontWeight: 700 }}>
                       {compTotal < 11 ? `${11 - compTotal} more` : `${compTotal - 11} too many`}
                     </span>
                   )}
-                  <span style={{ fontSize: '1.5rem', fontWeight: 900, color: compTotal === 11 ? '#22c55e' : compTotal > 11 ? '#ef4444' : '#f59e0b' }}>
+                  <span style={{ fontSize: '1.5rem', fontWeight: 900, color: compTotal === 11 ? '#B8F23C' : compTotal > 11 ? '#FF4D6D' : '#FFD23F' }}>
                     {compTotal}/11
                   </span>
                 </div>
               </div>
               {compTotal === 11 && compBowlers < 2 && (
-                <div style={{ marginTop: '0.4rem', fontSize: '0.72rem', color: '#ef4444', fontWeight: 700 }}>
-                  ⚠️ Need at least 2 bowlers (pace or spin)
+                <div style={{ marginTop: '0.4rem', fontSize: '0.88rem', color: '#FF4D6D', fontWeight: 700 }}>
+                  Need at least 2 bowlers (pace or spin)
                 </div>
               )}
             </div>
@@ -774,34 +758,34 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
 
       {/* ── Card 2: Mode Options ──────────────────────────────────────── */}
       <div style={{ ...S.card, marginBottom: '1rem' }}>
-        <div style={{ padding: '0.875rem 1.75rem', borderBottom: '1px solid var(--border)' }}>
-          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Mode Options</div>
+        <div style={{ padding: '0.875rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ ...S.label, margin: 0 }}>Match and draft options</div>
         </div>
 
         <ToggleRow
-          icon="🎯" label="Quick-Time Events"
-          desc="Pause mid-match for QTE moments — century balls, hat-trick chances, key fielding decisions."
+          icon="bolt" label="Quick-time events"
+          desc="Pause mid-match for the big moments: century balls, hat-trick chances, key fielding decisions."
           value={enableQTEs}
           onChange={setEnableQTEs}
         />
         {mode === 'ipl' && (
           <ToggleRow
-            icon="⚡" label="Bidding Wars"
-            desc="Marquee players may trigger a bidding war — pay more or lose them to a rival."
+            icon="rupee" label="Bidding wars"
+            desc="Marquee players may trigger a bidding war. Pay more or lose them to a rival."
             value={biddingWars}
             onChange={setBiddingWars}
           />
         )}
         {mode === 'ipl' && (
           <ToggleRow
-            icon="✈️" label="Overseas Limit"
+            icon="plane" label="Overseas limit"
             desc="IPL rule: max 4 overseas players per XI. Turn off to draft freely across nationalities."
             value={overseasLimit}
             onChange={setOverseasLimit}
           />
         )}
         <ToggleRow
-          icon="🕶️" label="Hidden Ratings"
+          icon="eyeoff" label="Hidden ratings"
           desc="Player ratings are hidden during the draft. Build on instinct alone."
           value={hiddenRatings}
           onChange={setHiddenRatings}
@@ -809,25 +793,13 @@ export default function DraftSettings({ mode, onStart, onBack, defaultFreePositi
         />
       </div>
 
-      {/* ── START DRAFT button ────────────────────────────────────────── */}
-      <div style={{ width: '100%', maxWidth: 720 }}>
-        <button
-          onClick={handleStart}
-          disabled={!canStart}
-          style={{
-            width: '100%', padding: '1rem',
-            background: !canStart ? 'var(--border2)' : '#C8102E',
-            color: !canStart ? '#64748b' : '#fff',
-            border: 'none', borderRadius: '0.75rem',
-            fontSize: '1rem', fontWeight: 800,
-            cursor: !canStart ? 'default' : 'pointer',
-            letterSpacing: '0.04em', transition: 'background 0.15s, transform 0.1s',
-          }}
-          onMouseEnter={e => { if (canStart) { e.currentTarget.style.background = '#a50d24'; e.currentTarget.style.transform = 'translateY(-1px)' } }}
-          onMouseLeave={e => { e.currentTarget.style.background = !canStart ? 'var(--border2)' : '#C8102E'; e.currentTarget.style.transform = 'translateY(0)' }}
-        >
-          {getBtnLabel()}
-        </button>
+      {/* ── Start draft, always in reach ──────────────────────────────── */}
+      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 20, padding: '1.6rem 1rem 1.15rem', background: 'linear-gradient(0deg, var(--ink) 45%, transparent)', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+        <div style={{ width: '100%', maxWidth: 720, paddingRight: 52, pointerEvents: 'auto' }}>
+          <button className="sx sx-btn" onClick={handleStart} disabled={!canStart} style={{ minHeight: 62, fontSize: '1.6rem' }}>
+            {getBtnLabel()}
+          </button>
+        </div>
       </div>
     </div>
   )
