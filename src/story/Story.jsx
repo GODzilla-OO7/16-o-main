@@ -15,7 +15,7 @@ function Scene({ lines, title, no, onDone }) {
   const [i, setI] = useState(0), [who, text] = lines[i], c = CAST[who], next = () => { audio.play('ui_tap'); i + 1 < lines.length ? setI(i + 1) : onDone() }
   return <div className="st-scene" onClick={next} role="button" tabIndex={0} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && next()}>
     {title && <div className="st-chap"><b>{no}</b><h2>{title}</h2></div>}
-    {who !== 'zara' ? <img key={who + i} src={`/art/cast/${who}.webp`} alt="" className={`st-face ${who === 'kane' || who === 'rex' ? 'r' : ''}`} /> : <div className="st-mic" key={i}><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8" /></svg></div>}
+    <img key={who + i} src={`/art/cast/${who}.webp`} alt="" className={`st-face ${who === 'kane' || who === 'rex' ? 'r' : ''}`} />
     <div className={`st-say ${who}`} key={'s' + i}><b>{c.name}<small>{c.role}</small></b><p>{text}</p><span>{i + 1 < lines.length ? 'Tap to continue' : 'Tap to play'}</span></div>
     <button className="ui-link st-skip" onClick={e => { e.stopPropagation(); onDone() }}>Skip</button></div>
 }

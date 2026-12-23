@@ -124,3 +124,14 @@ export const NEWS = [
   [['Kane arrested at the airport. Then released by lunch.'], ['Doctors divided on {sur} scan'], ['Sami {sur}: I am ready to talk']],
   [['Kane guilty? Verdict due on final night'], ['A hundred buses, one trophy', 'won'], ['One last World Cup, at home']],
 ]
+
+/** Live reactions during play: [speaker, line, who must be there / condition]. Speakers: dev, rex (beside you), foe (the opposition), zara, dada, kane, tara, sami. */
+export const BANTER = {
+  six: [['dev', 'That landed in our old school!', 'dev'], ['dev', 'Show-off. Do it again.', 'dev'], ['rex', 'I have been in this game twenty years and I felt that one.', 'rex'], ['zara', 'That has gone into the car park! Somebody check the cars!'], ['zara', 'Oh my word. Oh my WORD.'], ['kane', 'Enjoy it.', 's4+'], ['dada', 'The goat is applauding.', 'village'], ['foe', 'Lucky. Try that again.'], ['sami', 'THAT IS MY {BRO}!', 's7+'], ['zara', '{He} is hitting them from memory now.', 's10']],
+  four: [['dev', 'Did not even have to run. I love you.', 'dev'], ['rex', 'Time that. Never hit it harder than that.', 'rex'], ['zara', 'Nobody moved. Nobody had time to.'], ['foe', 'Move the fielder! No, the OTHER one!'], ['dada', 'That one went through a washing line.', 'village'], ['zara', 'Timing. You cannot buy it.']],
+  got: [['rex', 'He walked before the finger went up. That is respect.', 'rex'], ['dev', 'I told you he hated that ball!', 'dev'], ['zara', 'Gone! And the stadium has lifted off the ground!'], ['foe', 'How did he miss that?'], ['dada', 'Now the next one. Do not celebrate like a tourist.', 'village'], ['kane', 'Somebody get me my phone.', 's5+']],
+  lost: [['rex', 'Breathe. One ball. That is all it ever is.', 'rex'], ['dev', 'My fault. My fault. Stay with me.', 'dev'], ['foe', 'Off you go. Mind the step.'], ['zara', 'Oh no. Oh, that could be the match.'], ['kane', 'There it is.', 's5+'], ['dada', 'Next.', 'village']],
+  hurt: [['rex', 'Forget it. He guessed. Bowl it again.', 'rex'], ['foe', 'Is that your best one?'], ['zara', 'That is a statement.'], ['dev', 'Slower ball. Trust me on this one.', 'dev']],
+  dot: [['foe', 'Feeling the pressure yet?'], ['dev', 'Quick single next. Just call it.', 'dev'], ['zara', 'You can hear the clock in this silence.'], ['rex', 'Wait for yours. It is coming.', 'rex']],
+  last: [['zara', 'One ball. That is all that is left.'], ['dev', 'Like the lot, {me}. Last ball. Loser buys the ice.', 'dev'], ['rex', 'I would not want anybody else out there.', 'rex'], ['foe', 'You are shaking. I can see it from here.'], ['dada', 'Listen for it. Do not look for it.', 'village']],
+}

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import '../story/story.css'
 import './career.css'
-import { SEASONS, CAST, TROPHY, HEARTBREAK, ENDINGS, EPILOGUE, NEWS } from './script.js'
+import { SEASONS, CAST, TROPHY, HEARTBREAK, ENDINGS, EPILOGUE, NEWS, BANTER } from './script.js'
 import { PERKS, mission } from '../story/data.js'
 import { opponentXI } from '../season/engine.js'
 import { oppKit } from '../match3d/locker.js'
@@ -105,6 +105,8 @@ export default function Career({ onHome }) {
     if (!m || step !== 'match') return null
     const me = mine(m, c), no = Math.min(16, 1 + Math.round(c.season * 1.5)), hard = c.hard || 0, story = { ...m, need: m.kind === 'chase' ? m.need + hard : m.kind === 'defend' ? m.need - hard : m.need, no, first: c.season === 0 && !c.taught, firstBowl: false, perks: c.perks, hero: c.p.name, partner: beside(m, c).find(q => q.id === 'dev')?.name, kit: m.village ? { c1: '#f2efe6', c2: '#8a6a3a', c3: '#fff', ink: '#2a2c34', pattern: 'plain', sponsor: 'DEPOT' } : m.nat ? kitFor(c.p.nation) : c.season >= 8 ? { c1: '#15161c', c2: '#ffd23f', c3: '#fff', ink: '#ffd23f', pattern: 'slash', sponsor: 'N1GHT' } : kitFor(c.p.team) }
     if (m.mid || m.midD) story.mid = go => <Mid m={m} c={c} onDone={fx => { if (fx) { midC.current = apply(c, fx); if (fx.hard) story.need += (m.kind === 'chase' ? 1 : m.kind === 'defend' ? -1 : 0) * fx.hard } go() }} />
+    const here = beside(m, c).map(q => q.id), used = new Set(), fits = t => !t || (t === 'village' ? m.village : t[0] === 's' ? (t.endsWith('+') ? c.season + 1 >= parseInt(t.slice(1)) : c.season + 1 === +t.slice(1)) : here.includes(t))
+    story.banter = (ev, foe) => { const L = (BANTER[ev] || []).filter(l => fits(l[2]) && !used.has(l[1]) && !(m.village && l[0] === 'zara')); if (!L.length) return null; const l = L[Math.floor(Math.random() * L.length)]; used.add(l[1]); return { name: l[0] === 'foe' ? foe : say(CAST[l[0]][0], c), img: l[0] === 'foe' ? null : `/art/cast/${l[0]}.webp`, text: say(l[1], c, { BRO: c.p.sex === 'w' ? 'SISTER' : 'BROTHER' }) } }
     return { me, story, userXI: squad(m, c), oppXI: rivals(m, c, opp) }
   }, [step, key]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!c) return <Create onHome={onHome} onDone={p => { setC(store({ p, season: 0, beat: 0, heart: 50, fame: 20, honour: 50, flags: [], perks: [], cups: [], w: 0, l: 0, salt: Math.floor(Math.random() * 3), tries: 3 })); setStep('card') }} />
