@@ -11,7 +11,7 @@ import { Burst } from '../ui/Burst.jsx'
 import { teamStyle } from '../ui/teams.js'
 import { audio } from '../match3d/audio.js'
 import { startMusic } from '../utils/audioEngine.js'
-const Match3D = lazy(() => import('../match3d/Match3D.jsx')), Preview = lazy(() => import('./Preview.jsx')), Film = lazy(() => import('./Film.jsx'))
+const Match3D = lazy(() => import('../match3d/Match3D.jsx')), Preview = lazy(() => import('./Preview.jsx')), Film = lazy(() => import('./Film.jsx')), Lot = lazy(() => import('./Lot.jsx'))
 const KEY = 'career_v1'
 export const NATIONS = ['India', 'Australia', 'England', 'Pakistan', 'South Africa', 'New Zealand', 'West Indies', 'Sri Lanka', 'Bangladesh', 'Afghanistan', 'Ireland', 'Zimbabwe', 'Netherlands']
 const IPL = ['Mumbai Indians', 'Chennai Super Kings', 'Kolkata Knight Riders', 'Royal Challengers Bangalore', 'Rajasthan Royals', 'Sunrisers Hyderabad', 'Gujarat Titans', 'Delhi Capitals', 'Punjab Kings', 'Lucknow Super Giants']
@@ -29,7 +29,7 @@ const DEF = { sex: 'm', name: '', nation: 'India', team: IPL[0], role: 'all-roun
 const row = p => [p.height, p.build, p.skin, p.face, p.nose, p.hair, p.hc, p.beard, p.hand, p.hand, p.role === 'spin-bowler' ? 'off' : p.role === 'pace-bowler' ? 'fast' : 'medium', p.no, [...p.extra, ...(p.sex === 'w' ? ['w'] : [])].join(',')].join('|')
 export const kitFor = t => NKIT[t] ? { c1: NKIT[t][0], c2: NKIT[t][1], c3: '#ffffff', ink: NKIT[t][2] || '#ffffff', pattern: 'fade', sponsor: t === 'West Indies' ? 'WINDIES' : t.split(' ').pop().slice(0, 9).toUpperCase() } : oppKit(t, { c1: '#808080' })
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }, store = c => { try { c ? localStorage.setItem(KEY, JSON.stringify(c)) : localStorage.removeItem(KEY) } catch { /* private window */ } return c }
-const M_ = { he: 'he', He: 'He', him: 'him', his: 'his', self: 'himself', son: 'son', boy: 'boy', bro: 'brother', man: 'man' }, W_ = { he: 'she', He: 'She', him: 'her', his: 'her', self: 'herself', son: 'daughter', boy: 'girl', bro: 'sister', man: 'woman' }
+const M_ = { he: 'he', He: 'He', him: 'him', his: 'his', self: 'himself', son: 'son', boy: 'boy', bro: 'brother', man: 'man', neph: 'nephew' }, W_ = { he: 'she', He: 'She', him: 'her', his: 'her', self: 'herself', son: 'daughter', boy: 'girl', bro: 'sister', man: 'woman', neph: 'niece' }
 const clamp = v => Math.max(0, Math.min(100, v)), first = n => n.trim().split(' ')[0]
 const ok = (cond, c) => !cond || cond.split('&').every(k => k === 'won' ? c.last === 'won' : k === 'lost' ? c.last === 'lost' : k[0] === '!' ? !c.flags.includes(k.slice(1)) : c.flags.includes(k))
 const pick = (list, own, i) => list.filter(x => x !== own)[i % (list.length - 1)]
@@ -63,8 +63,8 @@ export function Cine({ lines, c, bg = 'stadium', head, x, live, film, onDone }) 
   useEffect(() => { if (live) audio.duck(.55, 3); else audio.scene(MOOD[bg]) }, [bg]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!l) return null
   const next = () => n < text.length ? setN(text.length) : i + 1 < L.length ? setI(i + 1) : onDone(), [nm, rl] = CAST[l[0]]
-  return <div className={`st-scene cr-cine ${bg} ${fx} ${film ? 'film' : ''}`} key={fx && !film ? i : 'c'} role="button" tabIndex={0} onClick={next} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && next()}>
-    {film && !noFilm ? <Suspense fallback={null}><Film {...film} shot={l[4] || 'after'} onFail={() => setNoFilm(true)} /></Suspense> : <><div className="cr-set" aria-hidden="true"><i /><i /><i /></div><Face key={l[0]} who={l[0]} c={c} /></>}
+  return <div className={`st-scene cr-cine ${bg} ${fx} ${film ? 'film' : ''} ${live ? 'inmatch' : ''}`} key={fx && !film ? i : 'c'} role="button" tabIndex={0} onClick={next} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && next()}>
+    {film && !noFilm ? <><Suspense fallback={null}>{film.lot ? <Lot hero={film.hero} shot={l[4] || 'wide'} onFail={() => setNoFilm(true)} /> : <Film {...film} shot={l[4] || 'after'} onFail={() => setNoFilm(true)} />}</Suspense>{l[4] === '+' && <Face key={l[0]} who={l[0]} c={c} />}</> : <><div className="cr-set" aria-hidden="true"><i /><i /><i /></div><Face key={l[0]} who={l[0]} c={c} /></>}
     {head && i === 0 && <div className="st-chap"><b>{head[0]}</b><h2>{head[1]}</h2></div>}
     <div className={`st-say ${l[0] === 'n' ? 'nar' : l[0]}`}>{nm && <b>{say(nm, c)}<small>{rl}</small></b>}<p aria-live="polite">{text.slice(0, n)}<span className="cr-ghost">{text.slice(n)}</span></p><span>Tap to continue</span></div>
     <button className="ui-link st-skip" onClick={e => { e.stopPropagation(); onDone() }}>Skip</button></div>
@@ -117,7 +117,7 @@ export default function Career({ onHome }) {
   if (step === 'card') return <div className="st cr-card"><header><button className="ui-link" onClick={onHome}>Home</button>{ask ? <span>Delete this career? <button className="ui-link hot" onClick={() => { store(null); setC(null); setAsk(false) }}>Yes</button><button className="ui-link" onClick={() => setAsk(false)}>No</button></span> : <button className="ui-link" onClick={() => setAsk(true)}>New player</button>}</header>
     <Face who="me" c={c} /><div className="cr-title"><p className="cr-no">Season {c.season + 1} of 10 · age {c.p.age + c.season}</p><h1>{S.t}</h1>{NEWS[c.season]?.length > 0 && c.beat === 0 && <ul className="cr-news">{NEWS[c.season].filter(n => ok(n[1], c)).slice(0, 3).map(n => <li key={n[0]}>{say(n[0], c)}</li>)}</ul>}<Bars /><ol className="cr-years">{SEASONS.map((s, i) => <li key={i} className={i < c.season ? 'done' : i === c.season ? 'now' : ''}>{i + 1}</li>)}</ol><button className="sx sx-btn" onClick={() => { audio.unlock(); audio.load('match').catch(() => 0); audio.play('ui_confirm'); setStep(c.done ? 'review' : 'play') }}>{c.beat ? 'Continue' : `Begin season ${c.season + 1}`}</button></div></div>
   const k = `${c.season}-${c.beat}-${step}-${key}`
-  if (beat.s) return <Cine key={k} lines={beat.s} c={c} bg={beat.bg} film={beat.film && { kit: kitFor(c.p.team), foe: kitFor(pick(IPL, c.p.team, 10 + c.salt)), hero: c.p.name }} head={c.beat === 0 ? [`Season ${c.season + 1}`, S.t] : null} onDone={() => advance()} />
+  if (beat.s) return <Cine key={k} lines={beat.s} c={c} bg={beat.bg} film={beat.film && { lot: beat.film === 2, kit: kitFor(c.p.team), foe: kitFor(pick(IPL, c.p.team, 10 + c.salt)), hero: c.p.name }} head={c.beat === 0 ? [`Season ${c.season + 1}`, S.t] : null} onDone={() => advance()} />
   if (beat.d) return <Choice key={k} d={beat.d} c={c} onPick={q => advance(apply(c, q.fx))} />
   if (beat.loss) return <Cine key={k} lines={beat.lines} c={c} bg="rain" onDone={() => advance({ last: 'lost', fame: clamp(c.fame - 20), l: c.l + 1 })} />
   if (step === 'match' && game) return <Suspense fallback={<div className="st" />}><Match3D key={key} userXI={game.userXI} oppXI={game.oppXI} userName={game.me} oppName={opp} stage={m.t} ratingType="season" story={game.story} onQuit={() => setStep('card')} onDone={o => { setOut(o); if (!o.won && c.tries > 0) { setStep('lost') } else setStep('after') ; put({ taught: true }) }} /></Suspense>
