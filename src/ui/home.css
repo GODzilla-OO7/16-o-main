@@ -125,3 +125,4 @@
 }
 @media (prefers-reduced-motion: reduce) { .hm *, .hm-art { animation: none !important; transition: none !important; } }
 .hm-hook { margin: .55rem 0 .7rem; font-size: 1.08rem; color: var(--flood); text-shadow: 0 1px 8px rgba(5, 8, 30, .9); }
+@media (max-width: 350px) { .hm-h1 .big { font-size: 5.4rem; } .hm-play { font-size: 1.8rem; min-height: 64px; } }
