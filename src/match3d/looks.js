@@ -9,15 +9,17 @@ const NOSE = { small: { nsmall: .8 }, avg: {}, broad: { nbroad: .8 }, long: { nl
 
 export function lookFor(name) {
   const h = hash(name), row = (DATA[name] || `${174 + h % 16}|avg|${3 + h % 5}|oval|avg|short|black|${['none', 'stubble', 'short'][h % 3]}|R|R|medium|0|`).split('|')
-  const [height, build, skin, face, nose, hair, hc, beard, bat, arm, bowl, number, extras = ''] = row, x = new Set(extras.split(',').filter(Boolean)), s = +skin
+  const [height, build, skin, face, nose, hair, hc, beard, bat, arm, bowl, number, extras = ''] = [...row], x = new Set(extras.split(',').filter(Boolean)), s = +skin
   const morphs = { ...BUILD[build], ...FACE[face], ...NOSE[nose] }
   if (s >= 8) morphs.afr = .75; else if (s <= 3) morphs.eur = .6
+  // Dress: long sleeves, shoe and pad colours, so no two players look cloned.
+  const long = x.has('armsleeve') || h % 5 === 0, shoe = ['#f4f6fb', '#f4f6fb', '#ff4d2e', '#c9f23c', '#23262f', '#2ec5ff'][(h >> 7) % 6]
   // A small personal offset so team-mates with similar sheets still differ.
   const j = ['wide', 'long', 'nbroad', 'nlong', 'square', 'tri'][h % 6]; morphs[j] = (morphs[j] || 0) + .12 + (h >> 5) % 20 / 100
-  return { name, height: +height, scale: Math.max(.9, Math.min(1.13, +height / 182)), skin: SKIN[s - 1] || SKIN[4], skinN: s, morphs, hair, hairColour: HAIRC[hc] || HAIRC.black, beard, bat, arm, bowl, number: +number || 1 + h % 98, x, tattoo: x.has('tattoos') }
+  return { name, long, shoe, height: +height, scale: Math.max(.9, Math.min(1.13, +height / 182)), skin: SKIN[s - 1] || SKIN[4], skinN: s, morphs, hair, hairColour: HAIRC[hc] || HAIRC.black, beard, bat, arm, bowl, number: +number || 1 + h % 98, x, tattoo: x.has('tattoos') }
 }
 
-const HAIR_PART = { bald: null, buzz: 'buzz', short: 'short', side: 'side', quiff: 'quiff', curly: 'curly', afro: 'afro', long: 'long', ponytail: 'ponytail', mohawk: 'mohawk', dreads: 'dreads', braids: 'braids', receding: 'receding' }
+const HAIR_PART = { bald: null, buzz: 'buzz', short: 'short', side: 'side', quiff: 'quiff', curly: 'curly', afro: 'afro', long: 'long', ponytail: 'ponytail', mohawk: 'mohawk', dreads: 'dreads', braids: 'braids', receding: 'receding', fade: 'fade', spiky: 'spiky', wavy: 'wavy', bun: 'bun' }
 const BEARD_PART = { short: 'short', full: 'full', long: 'long', goatee: 'goatee', tache: 'tache', handlebar: 'handlebar', tachestubble: 'tache' }
 /** role: 'bat' | 'field' | 'keep' | 'ump' */
 export function partsFor(look, role, { helmet = true, lo = false } = {}) {
@@ -89,7 +91,7 @@ export function paintAtlas({ look, kit, size = 1024, mirror = false, name = '', 
   // Flat colour cells
   const cell = (i, col) => { g.fillStyle = col; g.fillRect(X(.92 + .04 * (i >> 3)), X(.5 + .0625 * (i % 8)), X(.0402), X(.0628)) }
   const cap = K.cap || K.c1
-  ;[shade(sk, -.05), look.hairColour, K.shoes || '#f4f6fb', K.c2, cap, wht ? '#333' : K.c2, wht ? '#d9d4c6' : K.c2, '#15161c', '#f7f5f0', K.helmet || shade(cap, -.12), '#9aa4b8', K.pads || '#f3f2ee', shade(K.pads || '#f3f2ee', -.22), K.gloves || '#f6f5f1', K.c2, look.hairColour === HAIRC.bleach ? '#7d5426' : look.hairColour].forEach((v, i) => cell(i, v))
+  ;[shade(sk, -.05), look.hairColour, wht ? '#2a2c34' : look.shoe, K.c2, cap, wht ? '#333' : K.c2, wht ? '#d9d4c6' : K.c2, look.long && !wht ? shade(K.c1, -.12) : shade(sk, -.05), '#f7f5f0', K.helmet || shade(cap, -.12), role === 'field' ? '#101218' : '#9aa4b8', K.pads || '#f3f2ee', shade(K.pads || '#f3f2ee', -.22), K.gloves || '#f6f5f1', K.c2, look.hairColour === HAIRC.bleach ? '#7d5426' : look.hairColour].forEach((v, i) => cell(i, v))
   if (role === 'keep') { cell(13, K.c2); cell(14, K.c1) }
   const ex = X(.96) + X(.04) * .5, ey = X(.5) + X(.0625) * .5, r = X(.0088); g.fillStyle = look.skinN < 4 && hash(look.name) % 3 === 0 ? '#5f8fb0' : '#3a2416'; g.beginPath(); g.ellipse(ex, ey, r, r * 1.5, 0, 0, 7); g.fill(); g.fillStyle = '#080606'; g.beginPath(); g.ellipse(ex, ey, r * .5, r * .75, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(ex + r * .15, ey - r * .8, r * .35, r * .45)
   if (look.tattoo) { const x = X(.92), y = X(.5), w = X(.04), h = X(.0625); g.fillStyle = shade(sk, -.30); g.fillRect(x, y, w, h) }

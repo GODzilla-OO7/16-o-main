@@ -156,7 +156,10 @@ def visible(F, V):   # drop the mouth bag and eye sockets: nobody can see them
     return out
 headF = visible(headF, V0[:13380])
 head = Part(*compact(V0, headF, W0), uv_face, 'head')
-arms = Part(*compact(V0, armF(1) + armF(-1), W0), uv_cell('skin'), 'arms')
+WR = {s: (side('hand', s), side('lowerarm', s)) for s in (1, -1)}
+def arm_uv(p, c):   # forearms have their own colour cell so players can wear long sleeves
+    w, e = WR[1 if c[0] > 0 else -1]; return np.tile(cell_uv('belt' if proj(c, w, e) > .06 else 'skin'), (len(p), 1))
+arms = Part(*compact(V0, armF(1) + armF(-1), W0), arm_uv, 'arms')
 
 # ── Jersey ───────────────────────────────────────────────────────────────
 HEM = .905
@@ -258,6 +261,12 @@ HAIR['quiff'] = shell(hairline, lambda v, k: .010 + (.018 + .026 * fr_(v)) * top
 HAIR['curly'] = shell(hairline, lambda v, k: .014 + .012 * top_(v) + .012 * np.abs(nz(v, 75)), 'x', 'hair', 1)
 HAIR['afro'] = shell(hairline, lambda v, k: .036 + .016 * top_(v) + .008 * nz(v, 60), 'x', 'hair', 1)
 moh = lambda p: np.minimum(hairline(p), .022 - np.abs(p[:, 0])) ; HAIR['mohawk'] = add(shell(moh, lambda v, k: .030 + .006 * nz(v, 70), 'x', 'hair', 1), [(lambda q: (q.V, q.F, q.W, 'h'))(shell(hairline, lambda v, k: .0025 + 0 * k, 'x', 'hair'))], 'mohawk')
+fade = lambda p: np.minimum(hairline(p), (p[:, 1] - 1.752 - .012 * ss(.05, -.06, p[:, 2])) * 1.2)
+HAIR['fade'] = add(shell(fade, lambda v, k: .012 + .016 * top_(v) + .005 * nz(v, 60), 'x', 'hair', 1), [(lambda q: (q.V, q.F, q.W, 'h'))(shell(hairline, lambda v, k: .0022 + 0 * k, 'x', 'hair'))], 'fade')
+HAIR['spiky'] = shell(hairline, lambda v, k: .006 + top_(v) * (.010 + .030 * np.clip(nz(v, 85, 1) * 1.6, 0, 1)), 'x', 'hair', 0)
+HAIR['wavy'] = shell(hairline, lambda v, k: .016 + .018 * top_(v) + .010 * np.sin(v[:, 1] * 150 + v[:, 0] * 60) * (1 - .4 * top_(v)), 'x', 'hair', 1)
+_b = np.array([[math.sin(a) * math.cos(b) * .034, math.cos(a) * .032, math.sin(a) * math.sin(b) * .034] for a in np.linspace(0, np.pi, 8) for b in np.linspace(0, 2 * np.pi, 12, endpoint=False)]).reshape(8, 12, 3) + [0, 1.815, -.055]
+_bv, _bf = grid(_b, True); HAIR['bun'] = add(HAIR['short'], [(_bv, _bf, only(len(_bv), {'head': 1}), 'h')], 'bun')
 def curtain(lo, r0, span, wob, name):
     P = []; q = np.linspace(np.pi - span, np.pi + span, 34)
     for k in np.linspace(0, 1, 9):
@@ -349,8 +358,8 @@ def headband():
 def shades():
     parts = []; hd = {'head': 1}
     for s in (1, -1):
-        g = np.array([[[s * (.006 + .062 * u), 1.708 + (.014 - .030 * w) * (1 - .25 * u),   .171 - .062 * u ** 2.0] for u in np.linspace(0, 1, 8)] for w in np.linspace(0, 1, 5)]); a, b = grid(g); parts += [(a, b, only(len(a), hd), 'belt'), (a, flip(b), only(len(a), hd), 'belt')]
-        a, b = tube([[s * .067, 1.712, .108], [s * .080, 1.712, .06], [s * .082, 1.708, .02]], .0022, 4); parts.append((a, b, only(len(a), hd), 'belt'))
+        g = np.array([[[s * (.006 + .062 * u), 1.708 + (.014 - .030 * w) * (1 - .25 * u),   .171 - .062 * u ** 2.0] for u in np.linspace(0, 1, 8)] for w in np.linspace(0, 1, 5)]); a, b = grid(g); parts += [(a, b, only(len(a), hd), 'grille'), (a, flip(b), only(len(a), hd), 'grille')]
+        a, b = tube([[s * .067, 1.712, .108], [s * .080, 1.712, .06], [s * .082, 1.708, .02]], .0022, 4); parts.append((a, b, only(len(a), hd), 'grille'))
     return cells(*merge(parts), 'shades')
 
 # ── Pads ─────────────────────────────────────────────────────────────────
