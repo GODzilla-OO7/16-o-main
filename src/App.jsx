@@ -25,7 +25,12 @@ import { resolveShortUrl } from './lib/shortUrl.js'
 
 // Screens most players never open load on demand, so the home screen starts faster.
 function lazyScreen(load) {
-  const Screen = lazy(load)
+  // A new version can go live while someone is playing. If a file has been replaced, retry, then refresh once.
+  const safe = () => load().then(m => { try { sessionStorage.removeItem('chunk-reload') } catch { /* fine */ } return m }).catch(async () => {
+    await new Promise(r => setTimeout(r, 700))
+    return load().catch(e => { try { if (!sessionStorage.getItem('chunk-reload')) { sessionStorage.setItem('chunk-reload', '1'); window.location.reload(); return new Promise(() => {}) } } catch { /* fine */ } throw e })
+  })
+  const Screen = lazy(safe)
   return function LazyScreen(props) {
     return <Suspense fallback={null}><Screen {...props} /></Suspense>
   }
@@ -40,6 +45,8 @@ const FriendsCup = lazyScreen(() => import('./components/FriendsCup.jsx'))
 const WeeklyCup = lazyScreen(() => import('./components/WeeklyCup.jsx'))
 const SeasonHub = lazyScreen(() => import('./season/SeasonHub.jsx'))
 const Match3D = lazyScreen(() => import('./match3d/Match3D.jsx'))
+const SpinDraft = lazyScreen(() => import('./story/SpinDraft.jsx'))
+const Story = lazyScreen(() => import('./story/Story.jsx'))
 const Locker = lazyScreen(() => import('./match3d/Locker.jsx'))
 
 const ROLE_FULL_LABEL = {
@@ -210,6 +217,9 @@ export default function App() {
   const [mode, setMode]             = useState(null)
   const [exhibition, setExhibition] = useState(null)  // instant 3D match, no draft
   const [showLocker, setShowLocker] = useState(false)
+  const [quickDraft, setQuickDraft] = useState(false)
+  const [story, setStory] = useState(null)            // { xi } while the story is open
+  const storyDraftRef = useRef(false)
   const [savedSeason, setSavedSeason] = useState(null) // summary for the home screen's Continue plate
   const [askNew, setAskNew] = useState(null)           // confirm before replacing a season in progress
   const seasonModeRef = useRef(false)              // true while drafting a Season-mode squad
@@ -281,10 +291,22 @@ export default function App() {
     return () => { on = false }
   }, [phase, user])
 
+  // Fetch the match and story code quietly, so a tap never waits for it.
+  useEffect(() => { const t = setTimeout(() => { import('./story/Story.jsx').catch(() => {}); import('./match3d/Match3D.jsx').catch(() => {}); import('./season/SeasonHub.jsx').catch(() => {}) }, 2500); return () => clearTimeout(t) }, [])
+  // A drafted XI is kept until it is used, even if the page reloads.
+  useEffect(() => {
+    if (phase === 'choose' && team.length === 11) try { localStorage.setItem('drafted_xi', JSON.stringify({ team, manager, mode, settings: { ratingType: settings?.ratingType } })) } catch { /* fine */ }
+    if (phase === 'season' || phase === 'simulate') localStorage.removeItem('drafted_xi')
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    try { const d = JSON.parse(localStorage.getItem('drafted_xi') || 'null'); if (d?.team?.length === 11) { setTeam(d.team); setManager(d.manager); setMode(d.mode); setSettings(d.settings); setPhase('choose') } } catch { /* fine */ }
+  }, [])
+
   // Quick 3D match with two star-studded sides.
-  async function playNow() {
+  async function startQuick(xi) {
     const { exhibitionTeams } = await import('./match3d/exhibition.js')
-    setExhibition(exhibitionTeams())
+    try { localStorage.setItem('quick_xi', JSON.stringify(xi)) } catch { /* fine */ }
+    setExhibition(exhibitionTeams(xi)); setQuickDraft(false)
   }
 
   // A finished playable season counts for medals and stats exactly like a simulated one.
@@ -487,6 +509,7 @@ export default function App() {
   }
 
   function handlePlayAgain() {
+    localStorage.removeItem('drafted_xi')
     // If coming from a cup, re-open the cup lobby instead of the main menu
     const returnToFriendsCup = !!friendsCupCtx?.roomId
     const returnToWeeklyCup  = !!weeklyCupCtx?.weekKey
@@ -970,8 +993,13 @@ export default function App() {
     )
   }
 
+  if (quickDraft) return <SpinDraft title="Quick match" last={(() => { try { return JSON.parse(localStorage.getItem('quick_xi')) } catch { return null } })()} onBack={() => setQuickDraft(false)} onDone={startQuick} />
   if (exhibition) return (
     <Match3D key={exhibition.key} {...exhibition.match} onQuit={() => setExhibition(null)} onDone={() => setExhibition(null)} />
+  )
+  if (story) return (
+    <Story xi={story.xi} onHome={() => { setStory(null); if (phase !== 'menu') handlePlayAgain() }}
+      onDraft={() => { setStory(null); storyDraftRef.current = true; seasonModeRef.current = false; handleModeSelect('ipl') }} />
   )
   if (showLocker) return <Locker onClose={() => setShowLocker(false)} />
 
@@ -979,7 +1007,8 @@ export default function App() {
     <>
       {askNew && <ConfirmLeaveModal message={`You have a ${savedSeason?.label ?? 'season'} in progress (${savedSeason?.w}-${savedSeason?.l}). It is only replaced if you play your new XI's matches.`} onYes={() => { const m = askNew; setAskNew(null); seasonModeRef.current = false; handleModeSelect(m) }} onNo={() => setAskNew(null)} />}
       <ModeSelect
-        onPlayNow={playNow}
+        onStory={() => setStory({})}
+        onPlayNow={() => setQuickDraft(true)}
         onLocker={() => setShowLocker(true)}
         savedSeason={savedSeason}
         onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}
@@ -1257,8 +1286,11 @@ export default function App() {
       <div className="page-overlay" />
       <div className="pc-in">
         <h1 className="ui-display">Your XI is ready</h1>
-        <button className="pc-plate big" onClick={() => { setSeasonDraft({ team, manager, settings, mode }); setPhase('season') }}>
-          <b>Play the matches</b><span>Bat and bowl the key overs in 3D, one match at a time.</span>
+        <button className="pc-plate big" onClick={() => { localStorage.removeItem('drafted_xi'); setStory({ xi: team }) }}>
+          <b>Start the story</b><span>16 short matches, power cards and a rival. About 2 minutes each.</span>
+        </button>
+        <button className="pc-plate" onClick={() => { setSeasonDraft({ team, manager, settings, mode }); setPhase('season') }}>
+          <b>Full season</b><span>Fixtures, points table and playoffs. You play the key overs in 3D.</span>
         </button>
         <button className="pc-plate" onClick={() => setPhase('simulate')}>
           <b>Quick sim</b><span>See the whole season in a couple of minutes.</span>

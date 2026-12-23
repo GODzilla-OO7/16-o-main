@@ -10,12 +10,12 @@ const MODE_EMOJI  = { ipl: '🏏', 'odi-wc': '🌍', 't20-wc': '⚡' }
 const MODE_LABEL  = { ipl: 'IPL', 'odi-wc': 'ODI WC', 't20-wc': 'T20 WC' }
 
 function outcomeLabel(r) {
-  if (r.ipl_outcome === 'champion')      return { text: 'IPL Champion',   color: '#f59e0b', icon: '🏆' }
-  if (r.ipl_outcome === 'runner-up')     return { text: 'Runner-up',       color: '#94a3b8', icon: '🥈' }
-  if (r.ipl_outcome === 'eliminated')    return { text: 'Playoff Exit',    color: '#C8102E', icon: '⚡' }
+  if (r.ipl_outcome === 'champion')      return { text: 'IPL Champion',   color: '#FFD23F', icon: '🏆' }
+  if (r.ipl_outcome === 'runner-up')     return { text: 'Runner-up',       color: '#C3CBF2', icon: '🥈' }
+  if (r.ipl_outcome === 'eliminated')    return { text: 'Playoff Exit',    color: '#FF8A1F', icon: '⚡' }
   if (r.ipl_outcome === 'not_qualified') return { text: 'No Playoffs',     color: 'var(--muted)', icon: '📊' }
-  if (r.stage_reached === 'Champion')    return { text: 'WC Champion',     color: '#f59e0b', icon: '🏆' }
-  if (r.stage_reached === 'Runner-up')   return { text: 'WC Runner-up',    color: '#94a3b8', icon: '🥈' }
+  if (r.stage_reached === 'Champion')    return { text: 'WC Champion',     color: '#FFD23F', icon: '🏆' }
+  if (r.stage_reached === 'Runner-up')   return { text: 'WC Runner-up',    color: '#C3CBF2', icon: '🥈' }
   if (r.stage_reached === 'Semi-Final')  return { text: 'Semi-Final',      color: '#a78bfa', icon: '🎯' }
   if (r.stage_reached === 'Quarter-Final') return { text: 'Quarter-Final', color: 'var(--text-dim)', icon: '🎯' }
   return null
@@ -36,7 +36,7 @@ function SectionHeader({ title, icon }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem', marginTop: '0.25rem' }}>
       {icon && <span style={{ fontSize: '0.9rem' }}>{icon}</span>}
-      <div style={{ fontSize: '0.62rem', fontWeight: 900, color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+      <div style={{ fontSize: '0.78rem', fontWeight: 900, color: 'var(--text-dim)', textTransform: 'none', letterSpacing: 0 }}>
         {title}
       </div>
       <div style={{ flex: 1, height: 1, background: 'var(--border)', marginLeft: '0.25rem' }} />
@@ -51,8 +51,8 @@ function StatCard({ label, value, color = 'var(--text)', sub }) {
       borderRadius: '0.75rem', padding: '0.875rem 0.75rem', textAlign: 'center',
     }}>
       <div style={{ fontSize: '1.5rem', fontWeight: 900, color, lineHeight: 1 }}>{value}</div>
-      <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginTop: '0.3rem' }}>{label}</div>
-      {sub && <div style={{ fontSize: '0.62rem', color: 'var(--muted)', marginTop: '0.15rem' }}>{sub}</div>}
+      <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', fontWeight: 700, textTransform: 'none', letterSpacing: 0, marginTop: '0.3rem' }}>{label}</div>
+      {sub && <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.15rem' }}>{sub}</div>}
     </div>
   )
 }
@@ -66,9 +66,9 @@ function HighlightCard({ icon, value, label, desc, color = 'var(--text)' }) {
     }}>
       <div style={{ fontSize: '1.1rem' }}>{icon}</div>
       <div style={{ fontSize: '1.25rem', fontWeight: 900, color, lineHeight: 1 }}>
-        {value} <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-dim)' }}>{label}</span>
+        {value} <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-dim)' }}>{label}</span>
       </div>
-      <div style={{ fontSize: '0.65rem', color: 'var(--muted)', fontWeight: 600, lineHeight: 1.3 }}>{desc}</div>
+      <div style={{ fontSize: '0.78rem', color: 'var(--muted)', fontWeight: 600, lineHeight: 1.3 }}>{desc}</div>
     </div>
   )
 }
@@ -84,20 +84,20 @@ function MilestoneBadge({ icon, label, count, unlocked }) {
       <div style={{
         width: 44, height: 44, borderRadius: '50%',
         background: 'var(--card)',
-        border: unlocked ? '2px solid #f59e0b55' : '1px solid var(--border)',
+        border: unlocked ? '2px solid #FFD23F55' : '1px solid var(--border)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontSize: '1.2rem',
-        boxShadow: unlocked ? '0 0 12px #f59e0b22' : 'none',
+        boxShadow: unlocked ? '0 0 12px #FFD23F22' : 'none',
       }}>
         {unlocked ? icon : '🔒'}
       </div>
       <div style={{
-        fontSize: '0.62rem', fontWeight: 800,
-        color: unlocked ? '#f59e0b' : 'var(--muted)',
-        textTransform: 'uppercase', letterSpacing: '0.05em',
+        fontSize: '0.78rem', fontWeight: 800,
+        color: unlocked ? '#FFD23F' : 'var(--muted)',
+        textTransform: 'none', letterSpacing: '0.05em',
         textAlign: 'center', maxWidth: 56, lineHeight: 1.2,
       }}>{label}</div>
-      {unlocked && <div style={{ fontSize: '0.6rem', color: 'var(--muted)' }}>{count}+</div>}
+      {unlocked && <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>{count}+</div>}
     </div>
   )
 }
@@ -109,7 +109,7 @@ function BestWorstCard({ result, type }) {
       padding: '0.875rem', display: 'flex', alignItems: 'center', justifyContent: 'center',
       minHeight: 70,
     }}>
-      <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>No data yet</div>
+      <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>No data yet</div>
     </div>
   )
 
@@ -120,19 +120,19 @@ function BestWorstCard({ result, type }) {
   return (
     <div style={{
       background: 'var(--card)',
-      border: `1px solid ${isBest ? '#f59e0b44' : 'var(--card-border)'}`,
+      border: `1px solid ${isBest ? '#FFD23F44' : 'var(--card-border)'}`,
       borderRadius: '0.75rem', padding: '0.875rem',
     }}>
-      <div style={{ fontSize: '0.62rem', fontWeight: 900, color: isBest ? '#f59e0b' : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.3rem' }}>
+      <div style={{ fontSize: '0.78rem', fontWeight: 900, color: isBest ? '#FFD23F' : 'var(--text-dim)', textTransform: 'none', letterSpacing: 0, marginBottom: '0.3rem' }}>
         {isBest ? '⬆ Best' : '⬇ Worst'} · {MODE_EMOJI[result.mode]} {MODE_LABEL[result.mode]}
       </div>
       <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text)', lineHeight: 1 }}>
         {result.wins}W – {result.losses}L
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.3rem', flexWrap: 'wrap' }}>
-        {oc && <span style={{ fontSize: '0.65rem', fontWeight: 700, color: oc.color }}>{oc.icon} {oc.text}</span>}
-        <span style={{ fontSize: '0.65rem', color: 'var(--muted)' }}>{date}</span>
-        {result.perfect && <span style={{ fontSize: '0.65rem', color: '#f59e0b' }}>✨ Perfect</span>}
+        {oc && <span style={{ fontSize: '0.78rem', fontWeight: 700, color: oc.color }}>{oc.icon} {oc.text}</span>}
+        <span style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>{date}</span>
+        {result.perfect && <span style={{ fontSize: '0.78rem', color: '#FFD23F' }}>✨ Perfect</span>}
       </div>
     </div>
   )
@@ -152,18 +152,18 @@ function ResultRow({ result }) {
       <div style={{ fontSize: '0.9rem', flexShrink: 0 }}>{MODE_EMOJI[result.mode] ?? '🏏'}</div>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <span style={{ color: '#C8102E' }}>{result.wins}W</span>
+          <span style={{ color: '#FF8A1F' }}>{result.wins}W</span>
           <span style={{ color: 'var(--text-dim)' }}>–</span>
-          <span style={{ color: '#ef4444' }}>{result.losses}L</span>
-          {result.perfect && <span style={{ fontSize: '0.62rem', color: '#f59e0b' }}>✨</span>}
+          <span style={{ color: '#FF5C7A' }}>{result.losses}L</span>
+          {result.perfect && <span style={{ fontSize: '0.78rem', color: '#FFD23F' }}>✨</span>}
         </div>
-        <div style={{ fontSize: '0.65rem', color: 'var(--muted)', marginTop: '0.1rem' }}>
+        <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.1rem' }}>
           {MODE_LABEL[result.mode] ?? result.mode} · {date}
         </div>
       </div>
       {oc && (
         <div style={{
-          fontSize: '0.68rem', fontWeight: 700, color: oc.color,
+          fontSize: '0.78rem', fontWeight: 700, color: oc.color,
           background: `${oc.color}18`, borderRadius: '0.4rem',
           padding: '0.25rem 0.55rem', flexShrink: 0,
         }}>
@@ -221,22 +221,22 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
   ctx.scale(DPR, DPR)
 
   // Background
-  ctx.fillStyle = '#0f172a'
+  ctx.fillStyle = '#121A45'
   ctx.fillRect(0, 0, W, H)
   const glow = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, Math.max(H * 0.6, 320))
-  glow.addColorStop(0, 'rgba(200,16,46,0.08)'); glow.addColorStop(1, 'transparent')
+  glow.addColorStop(0, 'rgba(255,138,31,0.08)'); glow.addColorStop(1, 'transparent')
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H)
 
   // Header
-  ctx.fillStyle = '#C8102E'
+  ctx.fillStyle = '#FF8A1F'
   ctx.beginPath(); ctx.arc(PAD + 5, HEADER_H / 2, 5, 0, Math.PI * 2); ctx.fill()
-  ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'left'
+  ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'; ctx.textAlign = 'left'
   ctx.fillText('16ZERO.IN', PAD + 18, HEADER_H / 2 + 5)
-  ctx.textAlign = 'right'; ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#334155'
+  ctx.textAlign = 'right'; ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#8793CC'
   ctx.fillText('Cricket Manager', W - PAD, HEADER_H / 2 + 5); ctx.textAlign = 'left'
 
   // Name + IPL titles box
-  ctx.font = '600 11px system-ui,sans-serif'; ctx.fillStyle = '#64748b'
+  ctx.font = '600 11px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'
   ctx.fillText('HEAD COACH', PAD, NAME_Y + 8)
   ctx.font = '800 22px system-ui,sans-serif'; ctx.fillStyle = '#f1f5f9'
   const BX_LIMIT = W - PAD - 82 - 12
@@ -246,19 +246,19 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
   ctx.fillText(nameText, PAD, NAME_Y + 34)
 
   const BW = 82, BH = 46, BX = W - PAD - BW, BY = NAME_Y
-  ctx.fillStyle = '#1e293b'; canvasRoundRect(ctx, BX, BY, BW, BH, 8); ctx.fill()
-  ctx.font = '800 20px system-ui,sans-serif'; ctx.fillStyle = '#f59e0b'; ctx.textAlign = 'center'
+  ctx.fillStyle = '#26337F'; canvasRoundRect(ctx, BX, BY, BW, BH, 8); ctx.fill()
+  ctx.font = '800 20px system-ui,sans-serif'; ctx.fillStyle = '#FFD23F'; ctx.textAlign = 'center'
   ctx.fillText(String(titlesTotal), BX + BW / 2, BY + 26)
-  ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#64748b'
+  ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'
   ctx.fillText('Titles', BX + BW / 2, BY + 40); ctx.textAlign = 'left'
 
   // Divider 1
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(PAD, DIV1_Y, INNER_W, 1)
+  ctx.fillStyle = '#26337F'; ctx.fillRect(PAD, DIV1_Y, INNER_W, 1)
 
   // Medals Won label
-  ctx.font = '700 11px system-ui,sans-serif'; ctx.fillStyle = '#475569'; ctx.letterSpacing = '1px'
+  ctx.font = '700 11px system-ui,sans-serif'; ctx.fillStyle = '#A3AEE0'; ctx.letterSpacing = '1px'
   ctx.fillText('MEDALS WON', PAD, MLABEL_Y + 14); ctx.letterSpacing = '0px'
-  ctx.textAlign = 'right'; ctx.fillStyle = '#64748b'
+  ctx.textAlign = 'right'; ctx.fillStyle = '#A9B3E3'
   ctx.fillText(`${shown.length} earned`, W - PAD, MLABEL_Y + 14); ctx.textAlign = 'left'
 
   // Medal tiles
@@ -266,7 +266,7 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
     const col = i % 2, row = Math.floor(i / 2)
     const tx = PAD + col * (COL_W + TILE_GAP)
     const ty = MEDALS_Y + row * (TILE_H + TILE_GAP)
-    ctx.fillStyle = '#1e293b'; canvasRoundRect(ctx, tx, ty, COL_W, TILE_H, 8); ctx.fill()
+    ctx.fillStyle = '#26337F'; canvasRoundRect(ctx, tx, ty, COL_W, TILE_H, 8); ctx.fill()
     ctx.font = '18px system-ui,sans-serif'; ctx.textAlign = 'left'
     ctx.fillText(award.icon, tx + 12, ty + TILE_H / 2 + 7)
     ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#f1f5f9'
@@ -276,7 +276,7 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
     if (name !== award.name) name = name.slice(0, -1) + '…'
     ctx.fillText(name, tx + 42, ty + TILE_H / 2 + 1)
     if (award.desc) {
-      ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#64748b'
+      ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'
       let desc = award.desc
       while (ctx.measureText(desc).width > maxW && desc.length > 3) desc = desc.slice(0, -1)
       if (desc !== award.desc) desc = desc.slice(0, -1) + '…'
@@ -285,38 +285,38 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
   })
 
   // Divider 2
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(PAD, DIV2_Y, INNER_W, 1)
+  ctx.fillStyle = '#26337F'; ctx.fillRect(PAD, DIV2_Y, INNER_W, 1)
 
   // Career Overview
-  ctx.font = '700 11px system-ui,sans-serif'; ctx.fillStyle = '#475569'; ctx.letterSpacing = '1px'
+  ctx.font = '700 11px system-ui,sans-serif'; ctx.fillStyle = '#A3AEE0'; ctx.letterSpacing = '1px'
   ctx.fillText('CAREER OVERVIEW', PAD, CLABEL_Y + 14); ctx.letterSpacing = '0px'
 
   const stats = [
     { value: String(totalSeasons), label: 'seasons', color: '#f1f5f9' },
     { value: String(totalWins),    label: 'wins',    color: '#f1f5f9' },
-    { value: `${bestSeasonWins}W`, label: 'best run', color: '#C8102E' },
-    { value: String(titlesTotal),  label: 'titles',  color: '#f59e0b' },
+    { value: `${bestSeasonWins}W`, label: 'best run', color: '#FF8A1F' },
+    { value: String(titlesTotal),  label: 'titles',  color: '#FFD23F' },
   ]
   const SW = (INNER_W - 3 * TILE_GAP) / 4
   stats.forEach((s, i) => {
     const sx = PAD + i * (SW + TILE_GAP)
-    ctx.fillStyle = '#1e293b'; canvasRoundRect(ctx, sx, CTILES_Y, SW, CAREER_TILE_H, 8); ctx.fill()
+    ctx.fillStyle = '#26337F'; canvasRoundRect(ctx, sx, CTILES_Y, SW, CAREER_TILE_H, 8); ctx.fill()
     ctx.font = '800 18px system-ui,sans-serif'; ctx.fillStyle = s.color; ctx.textAlign = 'center'
     let val = s.value
     while (ctx.measureText(val).width > SW - 12 && val.length > 1) val = val.slice(0, -1)
     ctx.fillText(val, sx + SW / 2, CTILES_Y + 34)
-    ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#64748b'
+    ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'
     ctx.fillText(s.label, sx + SW / 2, CTILES_Y + 50)
     ctx.textAlign = 'left'
   })
 
   // Footer
-  ctx.fillStyle = 'rgba(200,16,46,0.08)'; ctx.fillRect(0, FOOT_Y, W, H - FOOT_Y)
-  ctx.strokeStyle = 'rgba(200,16,46,0.2)'; ctx.lineWidth = 1
+  ctx.fillStyle = 'rgba(255,138,31,0.08)'; ctx.fillRect(0, FOOT_Y, W, H - FOOT_Y)
+  ctx.strokeStyle = 'rgba(255,138,31,0.2)'; ctx.lineWidth = 1
   ctx.beginPath(); ctx.moveTo(0, FOOT_Y); ctx.lineTo(W, FOOT_Y); ctx.stroke()
   ctx.font = '600 12px system-ui,sans-serif'; ctx.fillStyle = 'rgba(148,163,184,0.7)'; ctx.textAlign = 'left'
   ctx.fillText('Can you beat my tally?', PAD, FOOT_Y + 28)
-  ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#C8102E'; ctx.textAlign = 'right'
+  ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#FF8A1F'; ctx.textAlign = 'right'
   ctx.fillText('16zero.in', W - PAD, FOOT_Y + 28); ctx.textAlign = 'left'
 
   return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/png'))
@@ -328,7 +328,7 @@ function TrophyCard({ award, earned }) {
       display: 'flex', alignItems: 'center', gap: '0.625rem',
       padding: '0.625rem 0.75rem',
       background: earned ? 'var(--card)' : 'var(--bg)',
-      border: `1px solid ${earned ? '#f59e0b33' : 'var(--border)'}`,
+      border: `1px solid ${earned ? '#FFD23F33' : 'var(--border)'}`,
       borderRadius: '0.625rem',
       opacity: earned ? 1 : 0.4,
       filter: earned ? 'none' : 'grayscale(1)',
@@ -337,11 +337,11 @@ function TrophyCard({ award, earned }) {
         {earned ? award.icon : '🔒'}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: '0.75rem', fontWeight: 800, color: earned ? 'var(--text)' : 'var(--muted)', lineHeight: 1.2 }}>{award.name}</div>
-        <div style={{ fontSize: '0.62rem', color: 'var(--muted)', marginTop: '0.15rem', lineHeight: 1.3 }}>{award.desc}</div>
+        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: earned ? 'var(--text)' : 'var(--muted)', lineHeight: 1.2 }}>{award.name}</div>
+        <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.15rem', lineHeight: 1.3 }}>{award.desc}</div>
       </div>
       {earned && (
-        <div style={{ fontSize: '0.65rem', fontWeight: 900, color: '#f59e0b', flexShrink: 0 }}>✓</div>
+        <div style={{ fontSize: '0.78rem', fontWeight: 900, color: '#FFD23F', flexShrink: 0 }}>✓</div>
       )}
     </div>
   )
@@ -533,19 +533,19 @@ export default function UserProfile({ user, onClose, onSignOut }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
           <button
             onClick={onClose}
-            style={{ background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.35)', color: '#C8102E', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}
+            style={{ background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)', color: '#FF8A1F', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}
           >
-            ← Back
+            Back
           </button>
           <button
             onClick={onSignOut}
             style={{
               background: 'none', border: '1px solid var(--border)',
               borderRadius: '0.4rem', color: 'var(--muted)',
-              fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer',
+              fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer',
               padding: '0.3rem 0.65rem', transition: 'border-color 0.15s, color 0.15s',
             }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = '#ef4444'; e.currentTarget.style.color = '#ef4444' }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = '#FF5C7A'; e.currentTarget.style.color = '#FF5C7A' }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--muted)' }}
           >
             Sign out
@@ -560,11 +560,11 @@ export default function UserProfile({ user, onClose, onSignOut }) {
             <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
               <div style={{
                 width: 72, height: 72, borderRadius: '50%',
-                background: '#C8102E',
+                background: '#FF8A1F',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '1.75rem', fontWeight: 900, color: '#fff',
+                fontSize: '1.75rem', fontWeight: 900, color: '#0A0F2C',
                 margin: '0 auto 0.875rem',
-                boxShadow: '0 0 24px #C8102E44',
+                boxShadow: '0 0 24px #FF8A1F44',
               }}>
                 {initial}
               </div>
@@ -575,9 +575,9 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                     value={nameInput}
                     onChange={e => setNameInput(e.target.value)}
                     autoFocus
-                    style={{ padding: '0.4rem 0.75rem', background: 'var(--bg)', border: '1px solid #C8102E', borderRadius: '0.4rem', color: 'var(--text)', fontSize: '1rem', fontWeight: 700, textAlign: 'center' }}
+                    style={{ padding: '0.4rem 0.75rem', background: 'var(--bg)', border: '1px solid #FF8A1F', borderRadius: '0.4rem', color: 'var(--text)', fontSize: '1rem', fontWeight: 700, textAlign: 'center' }}
                   />
-                  <button onClick={saveName} style={{ background: '#C8102E', border: 'none', borderRadius: '0.4rem', color: '#fff', fontWeight: 800, padding: '0.4rem 0.75rem', cursor: 'pointer' }}>✓</button>
+                  <button onClick={saveName} style={{ background: '#FF8A1F', border: 'none', borderRadius: '0.4rem', color: '#0A0F2C', fontWeight: 800, padding: '0.4rem 0.75rem', cursor: 'pointer' }}>✓</button>
                   <button onClick={() => setEditingName(false)} style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.4rem', color: 'var(--muted)', padding: '0.4rem 0.75rem', cursor: 'pointer' }}>✕</button>
                 </div>
               ) : (
@@ -587,13 +587,13 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                   </div>
                   <button
                     onClick={() => setEditingName(true)}
-                    style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.75rem' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.78rem' }}
                     title="Edit name"
                   >✏️</button>
                 </div>
               )}
-              <div style={{ fontSize: '0.72rem', color: 'var(--muted)', marginTop: '0.2rem' }}>{user?.email}</div>
-              <div style={{ fontSize: '0.62rem', color: 'var(--muted)', marginTop: '0.15rem' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.2rem' }}>{user?.email}</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.15rem' }}>
                 Manager since {new Date(user?.created_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
               </div>
             </div>
@@ -601,9 +601,9 @@ export default function UserProfile({ user, onClose, onSignOut }) {
             {/* ── Mode filter pills ────────────────────────────────────────── */}
             <div style={{ display: 'flex', gap: '0.4rem', justifyContent: 'center', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
               {[
-                { key: 'ipl',    label: '🏏 IPL',    color: '#C8102E' },
-                { key: 'odi-wc', label: '🌍 ODI WC', color: '#3b82f6' },
-                { key: 't20-wc', label: '⚡ T20 WC', color: '#f59e0b' },
+                { key: 'ipl',    label: 'IPL',    color: '#FF8A1F' },
+                { key: 'odi-wc', label: 'ODI WC', color: '#3b82f6' },
+                { key: 't20-wc', label: 'T20 WC', color: '#FFD23F' },
               ].map(({ key, label, color }) => {
                 const active = modeFilter === key
                 return (
@@ -631,18 +631,18 @@ export default function UserProfile({ user, onClose, onSignOut }) {
               <SectionHeader title="Career Overview" icon="📊" />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
                 <StatCard label="Seasons" value={totalSeasons} />
-                <StatCard label="All-Time Wins" value={totalWins} color="#C8102E" />
-                <StatCard label="Win Rate" value={`${overallWinPct}%`} color={overallWinPct >= 60 ? '#f59e0b' : 'var(--text)'} />
+                <StatCard label="All-Time Wins" value={totalWins} color="#FF8A1F" />
+                <StatCard label="Win Rate" value={`${overallWinPct}%`} color={overallWinPct >= 60 ? '#FFD23F' : 'var(--text)'} />
                 <StatCard
                   label="Best Season"
                   value={`${bestSeasonWins}W`}
-                  color="#f59e0b"
+                  color="#FFD23F"
                   sub="wins in one run"
                 />
                 <StatCard
                   label="Titles"
                   value={titlesTotal || '—'}
-                  color={titlesTotal > 0 ? '#f59e0b' : 'var(--muted)'}
+                  color={titlesTotal > 0 ? '#FFD23F' : 'var(--muted)'}
                   sub={
                     iplTitles > 0 && wcTitles > 0 ? `${iplTitles} IPL · ${wcTitles} WC`
                     : iplTitles > 0 ? `${iplTitles} IPL 🏏`
@@ -653,7 +653,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                 <StatCard
                   label="Perfect"
                   value={perfectSeasons || '—'}
-                  color={perfectSeasons > 0 ? '#f59e0b' : 'var(--muted)'}
+                  color={perfectSeasons > 0 ? '#FFD23F' : 'var(--muted)'}
                   sub="zero-loss seasons"
                 />
               </div>
@@ -668,7 +668,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                   value={loginStreak}
                   label="day streak"
                   desc="Consecutive days opening the app"
-                  color={loginStreak >= 7 ? '#f59e0b' : loginStreak >= 3 ? '#fb923c' : 'var(--text)'}
+                  color={loginStreak >= 7 ? '#FFD23F' : loginStreak >= 3 ? '#fb923c' : 'var(--text)'}
                 />
                 {modeFilter && modeFilter !== 'ipl' ? (
                   <HighlightCard
@@ -676,7 +676,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                     value={wcChampions}
                     label="champion"
                     desc={`${modeFilter === 'odi-wc' ? 'ODI' : 'T20'} WC titles won`}
-                    color={wcChampions > 0 ? '#f59e0b' : 'var(--muted)'}
+                    color={wcChampions > 0 ? '#FFD23F' : 'var(--muted)'}
                   />
                 ) : (
                   <HighlightCard
@@ -684,7 +684,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                     value={playoffApps}
                     label="playoff runs"
                     desc="IPL playoff appearances (last 20)"
-                    color={playoffApps >= 5 ? '#f59e0b' : '#C8102E'}
+                    color={playoffApps >= 5 ? '#FFD23F' : '#FF8A1F'}
                   />
                 )}
                 <HighlightCard
@@ -692,14 +692,14 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                   value={bestSeasonWins}
                   label="best season"
                   desc="Most wins in a single season"
-                  color={bestSeasonWins >= 12 ? '#f59e0b' : 'var(--text)'}
+                  color={bestSeasonWins >= 12 ? '#FFD23F' : 'var(--text)'}
                 />
                 <HighlightCard
                   icon="✨"
                   value={perfectSeasons}
                   label="perfect seasons"
                   desc="Completed without a single loss"
-                  color={perfectSeasons > 0 ? '#f59e0b' : 'var(--muted)'}
+                  color={perfectSeasons > 0 ? '#FFD23F' : 'var(--muted)'}
                 />
               </div>
             </div>
@@ -721,7 +721,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                   />
                 ))}
               </div>
-              <div style={{ fontSize: '0.62rem', color: 'var(--muted)', marginTop: '0.5rem', textAlign: 'center' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.5rem', textAlign: 'center' }}>
                 {totalSeasons} season{totalSeasons !== 1 ? 's' : ''} played
                 {MILESTONES.find(m => m.count > totalSeasons) &&
                   ` · ${MILESTONES.find(m => m.count > totalSeasons).count - totalSeasons} more for next badge`}
@@ -743,7 +743,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
             <div style={{ marginBottom: '1.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem', marginTop: '0.25rem', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.9rem' }}>🏅</span>
-                <div style={{ fontSize: '0.62rem', fontWeight: 900, color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 900, color: 'var(--text-dim)', textTransform: 'none', letterSpacing: 0 }}>
                   Medals Won · {earnedAwards.length} / {AWARDS.length}
                 </div>
                 <div style={{ flex: 1, height: 1, background: 'var(--border)', marginLeft: '0.25rem' }} />
@@ -756,7 +756,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                         style={{
                           background: 'none', border: '1px solid var(--border)',
                           borderRadius: '0.4rem', color: 'var(--muted)',
-                          fontSize: '0.7rem', fontWeight: 700, cursor: sharingWa ? 'default' : 'pointer',
+                          fontSize: '0.78rem', fontWeight: 700, cursor: sharingWa ? 'default' : 'pointer',
                           padding: '0.3rem 0.65rem', opacity: sharingWa ? 0.6 : 1,
                           transition: 'color 0.15s, border-color 0.15s',
                         }}
@@ -770,7 +770,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                       style={{
                         background: 'none', border: '1px solid var(--border)',
                         borderRadius: '0.4rem', color: 'var(--muted)',
-                        fontSize: '0.7rem', fontWeight: 700, cursor: savingImg ? 'default' : 'pointer',
+                        fontSize: '0.78rem', fontWeight: 700, cursor: savingImg ? 'default' : 'pointer',
                         padding: '0.3rem 0.65rem', opacity: savingImg ? 0.6 : 1,
                         transition: 'color 0.15s, border-color 0.15s',
                       }}
@@ -796,7 +796,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
               )}
               {lockedAwards.length > 0 && earnedAwards.length > 0 && (
                 <details style={{ marginTop: '0.625rem' }}>
-                  <summary style={{ fontSize: '0.65rem', color: 'var(--muted)', cursor: 'pointer', fontWeight: 600, padding: '0.25rem 0', userSelect: 'none' }}>
+                  <summary style={{ fontSize: '0.78rem', color: 'var(--muted)', cursor: 'pointer', fontWeight: 600, padding: '0.25rem 0', userSelect: 'none' }}>
                     +{lockedAwards.length} locked {lockedAwards.length === 1 ? 'medal' : 'medals'} to discover
                   </summary>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.4rem', marginTop: '0.4rem' }}>
@@ -835,22 +835,22 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                         display: 'flex', alignItems: 'center', gap: '0.75rem',
                         padding: '0.625rem 0.875rem',
                         background: 'var(--card)', borderRadius: '0.625rem',
-                        border: `1px solid ${leading ? '#C8102E44' : behind ? '#ef444433' : 'var(--border)'}`,
+                        border: `1px solid ${leading ? '#FF8A1F44' : behind ? '#FF5C7A33' : 'var(--border)'}`,
                       }}>
                         <div style={{ fontSize: '0.9rem', flexShrink: 0 }}>⚔️</div>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text)' }}>{r.name}</div>
-                          <div style={{ fontSize: '0.65rem', color: 'var(--muted)', marginTop: '0.1rem' }}>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.1rem' }}>
                             {total} match{total !== 1 ? 'es' : ''} · {winPct}% win rate
                           </div>
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
                           <div style={{ fontSize: '0.9rem', fontWeight: 900, lineHeight: 1 }}>
-                            <span style={{ color: '#C8102E' }}>{r.wins}W</span>
+                            <span style={{ color: '#FF8A1F' }}>{r.wins}W</span>
                             <span style={{ color: 'var(--text-dim)', margin: '0 0.2rem' }}>–</span>
-                            <span style={{ color: '#ef4444' }}>{r.losses}L</span>
+                            <span style={{ color: '#FF5C7A' }}>{r.losses}L</span>
                           </div>
-                          <div style={{ fontSize: '0.65rem', fontWeight: 700, marginTop: '0.2rem', color: leading ? '#22c55e' : behind ? '#ef4444' : 'var(--muted)' }}>
+                          <div style={{ fontSize: '0.78rem', fontWeight: 700, marginTop: '0.2rem', color: leading ? '#B8F23C' : behind ? '#FF5C7A' : 'var(--muted)' }}>
                             {leading ? 'You lead' : behind ? 'They lead' : 'Even'}
                           </div>
                         </div>

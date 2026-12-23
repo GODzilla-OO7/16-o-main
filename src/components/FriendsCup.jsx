@@ -41,14 +41,14 @@ function weekKey() {
 // ─── Shared UI bits ───────────────────────────────────────────────────────────
 
 const Card = ({ children, style }) => (
-  <div style={{ background: 'rgba(8,8,14,0.72)', border: '1.5px solid rgba(255,255,255,0.11)', borderRadius: '1rem', padding: '1.25rem', ...style }}>
+  <div style={{ background: 'rgba(18,26,69,0.72)', border: '1.5px solid rgba(255,255,255,0.11)', borderRadius: '1rem', padding: '1.25rem', ...style }}>
     {children}
   </div>
 )
 
 const PrimaryBtn = ({ onClick, disabled, children, style }) => (
   <button onClick={onClick} disabled={disabled} style={{
-    padding: '0.75rem 1.5rem', background: disabled ? 'rgba(255,255,255,0.07)' : 'linear-gradient(135deg,#C8102E,#9b0e24)',
+    padding: '0.75rem 1.5rem', background: disabled ? 'rgba(255,255,255,0.07)' : 'linear-gradient(135deg,#FF8A1F,#9b0e24)',
     color: disabled ? 'rgba(255,255,255,0.3)' : '#fff', border: 'none', borderRadius: '0.625rem',
     fontSize: '0.9rem', fontWeight: 800, cursor: disabled ? 'default' : 'pointer', ...style,
   }}>{children}</button>
@@ -328,8 +328,8 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
     <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: isMobile ? '1.25rem 1rem' : '2rem 1.5rem' }}>
       <div style={{ width: '100%', maxWidth: 540 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
-          <button onClick={onHome} style={{ background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.35)', color: '#C8102E', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}>← Home</button>
-          <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>👥 Friends Cup</div>
+          <button onClick={onHome} style={{ background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)', color: '#FF8A1F', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}>Back</button>
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>Friends Cup</div>
         </div>
         {content}
       </div>
@@ -339,31 +339,31 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
   // ── Entry ────────────────────────────────────────────────────────────────────
   if (phase === 'entry') return wrap(<>
     <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-      <div style={{ fontSize: isMobile ? '1.8rem' : '2.2rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.35rem' }}>👥 Friends Cup</div>
-      <div style={{ fontSize: '0.82rem', color: '#64748b' }}>Private cup with your mates. Everyone sims their own season — highest W-L wins.</div>
+      <div style={{ fontSize: isMobile ? '1.8rem' : '2.2rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.35rem' }}>Friends Cup</div>
+      <div style={{ fontSize: '0.82rem', color: '#A9B3E3' }}>Private cup with your mates. Everyone sims their own season — highest W-L wins.</div>
     </div>
 
     <Card style={{ marginBottom: '1rem' }}>
-      <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>Your name</div>
+      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.5rem' }}>Your name</div>
       <input value={nameInput} onChange={e => setNameInput(e.target.value)} placeholder="e.g. Aryaman" maxLength={24}
         style={{ width: '100%', padding: '0.625rem 0.75rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '0.5rem', color: 'var(--text)', fontSize: '0.9rem', fontWeight: 700, outline: 'none', boxSizing: 'border-box' }} />
     </Card>
 
     <Card style={{ marginBottom: '0.75rem' }}>
-      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.25rem' }}>🏠 Create a room</div>
-      <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '0.75rem' }}>Share the 6-letter code with friends.</div>
+      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.25rem' }}>Create a room</div>
+      <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginBottom: '0.75rem' }}>Share the 6-letter code with friends.</div>
       <PrimaryBtn onClick={handleCreateClick} disabled={!nameInput.trim()} style={{ width: '100%' }}>
-        Set Rules & Create →
+        Set Rules & Create
       </PrimaryBtn>
     </Card>
 
     <Card>
-      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.5rem' }}>🔗 Join a room</div>
+      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.5rem' }}>Join a room</div>
       <input value={joinInput} onChange={e => { setJoinInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')); setJoinError('') }}
         placeholder="6-letter code" maxLength={6}
-        style={{ width: '100%', padding: '0.625rem 0.75rem', background: 'rgba(255,255,255,0.05)', border: `1px solid ${joinError ? '#ef4444' : 'rgba(255,255,255,0.12)'}`, borderRadius: '0.5rem', color: 'var(--text)', fontSize: '0.9rem', fontWeight: 700, outline: 'none', boxSizing: 'border-box', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.5rem' }} />
-      {joinError && <div style={{ fontSize: '0.72rem', color: '#ef4444', marginBottom: '0.5rem' }}>{joinError}</div>}
-      <PrimaryBtn onClick={handleJoin} disabled={!nameInput.trim() || joinInput.length < 6} style={{ width: '100%' }}>Join Room →</PrimaryBtn>
+        style={{ width: '100%', padding: '0.625rem 0.75rem', background: 'rgba(255,255,255,0.05)', border: `1px solid ${joinError ? '#FF5C7A' : 'rgba(255,255,255,0.12)'}`, borderRadius: '0.5rem', color: 'var(--text)', fontSize: '0.9rem', fontWeight: 700, outline: 'none', boxSizing: 'border-box', letterSpacing: 0, textTransform: 'none', marginBottom: '0.5rem' }} />
+      {joinError && <div style={{ fontSize: '0.78rem', color: '#FF5C7A', marginBottom: '0.5rem' }}>{joinError}</div>}
+      <PrimaryBtn onClick={handleJoin} disabled={!nameInput.trim() || joinInput.length < 6} style={{ width: '100%' }}>Join Room</PrimaryBtn>
     </Card>
   </>)
 
@@ -373,10 +373,10 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
       onConfirm={handleSettingsConfirm}
       onBack={() => { setPhase('entry'); setCreateError('') }}
       compact
-      saveLabel={isCreating ? 'Creating…' : 'Create Room →'}
+      saveLabel={isCreating ? 'Creating…' : 'Create Room'}
     />
     {createError && (
-      <div style={{ marginTop: '0.75rem', padding: '0.6rem 0.875rem', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: '0.5rem', fontSize: '0.78rem', color: '#ef4444', fontWeight: 700 }}>
+      <div style={{ marginTop: '0.75rem', padding: '0.6rem 0.875rem', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', borderRadius: '0.5rem', fontSize: '0.78rem', color: '#FF5C7A', fontWeight: 700 }}>
         ⚠️ {createError}
       </div>
     )}
@@ -391,11 +391,11 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
 
     return wrap(<>
       <Card style={{ textAlign: 'center', marginBottom: '1rem' }}>
-        <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.25rem' }}>Room Code</div>
-        <div style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--text)', letterSpacing: '0.18em', marginBottom: '0.25rem' }}>{roomCode}</div>
+        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.25rem' }}>Room Code</div>
+        <div style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--text)', letterSpacing: 0, marginBottom: '0.25rem' }}>{roomCode}</div>
         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap' }}>
           <button onClick={() => { try { navigator.clipboard.writeText(`https://16zero.in/#fcup=${roomCode}`) } catch {} }}
-            style={{ fontSize: '0.72rem', color: '#6366f1', background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem' }}>
+            style={{ fontSize: '0.78rem', color: '#6366f1', background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem' }}>
             📋 Copy Link
           </button>
           <button onClick={() => {
@@ -403,7 +403,7 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
             const shareUrl = `https://16zero.in/#fcup=${roomCode}`
             const text = `Join ${hostName}'s Friends Cup 🏏\n${shareUrl}`
             window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank')
-          }} style={{ fontSize: '0.72rem', color: '#22c55e', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem' }}>
+          }} style={{ fontSize: '0.78rem', color: '#B8F23C', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem' }}>
             💬 Share on WhatsApp
           </button>
         </div>
@@ -411,15 +411,15 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
 
       {/* Leaderboard */}
       <Card style={{ marginBottom: '1rem' }}>
-        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.625rem' }}>
-          📊 Standings ({players.length} player{players.length !== 1 ? 's' : ''})
+        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.625rem' }}>
+          Standings ({players.length} player{players.length !== 1 ? 's' : ''})
         </div>
         {players.length === 0 ? (
-          <div style={{ fontSize: '0.78rem', color: '#475569', textAlign: 'center', padding: '0.875rem' }}>Waiting for players…</div>
+          <div style={{ fontSize: '0.78rem', color: '#A3AEE0', textAlign: 'center', padding: '0.875rem' }}>Waiting for players…</div>
         ) : (
           <>
             {/* Column header */}
-            <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 32px 32px 32px 42px', gap: '0.2rem', padding: '0 0.5rem 0.35rem', fontSize: '0.58rem', fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 32px 32px 32px 42px', gap: '0.2rem', padding: '0 0.5rem 0.35rem', fontSize: '0.78rem', fontWeight: 800, color: '#A3AEE0', textTransform: 'none', letterSpacing: 0 }}>
               <div>#</div><div>Player</div>
               <div style={{ textAlign: 'center' }}>P</div>
               <div style={{ textAlign: 'center' }}>W</div>
@@ -441,11 +441,11 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
                   <div key={p.player_id} style={{
                     display: 'grid', gridTemplateColumns: '24px 1fr 32px 32px 32px 42px', gap: '0.2rem',
                     alignItems: 'center', padding: '0.4rem 0.5rem', marginBottom: '0.2rem',
-                    background: isMe ? 'rgba(200,16,46,0.08)' : idx === 0 && pts > 0 ? 'rgba(245,158,11,0.06)' : 'rgba(255,255,255,0.03)',
-                    border: `1px solid ${isMe ? 'rgba(200,16,46,0.25)' : 'rgba(255,255,255,0.07)'}`,
+                    background: isMe ? 'rgba(255,138,31,0.08)' : idx === 0 && pts > 0 ? 'rgba(255,210,63,0.06)' : 'rgba(255,255,255,0.03)',
+                    border: `1px solid ${isMe ? 'rgba(255,138,31,0.25)' : 'rgba(255,255,255,0.07)'}`,
                     borderRadius: '0.5rem', fontSize: '0.78rem',
                   }}>
-                    <div style={{ fontWeight: 800, color: idx === 0 && pts > 0 ? '#f59e0b' : idx < 4 ? '#22c55e' : '#64748b', textAlign: 'center' }}>
+                    <div style={{ fontWeight: 800, color: idx === 0 && pts > 0 ? '#FFD23F' : idx < 4 ? '#B8F23C' : '#A9B3E3', textAlign: 'center' }}>
                       {idx < 4 ? `Q${idx + 1}` : idx + 1}
                     </div>
                     <div style={{ minWidth: 0 }}>
@@ -453,13 +453,13 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
                         {p.display_name}{isMe ? ' ★' : ''}
                       </div>
                       {(p.stage_reached || p.ipl_outcome) && (
-                        <div style={{ fontSize: '0.65rem', color: '#64748b' }}>{stageLabel(p)}</div>
+                        <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>{stageLabel(p)}</div>
                       )}
                     </div>
-                    <div style={{ textAlign: 'center', color: '#64748b' }}>{played || '–'}</div>
-                    <div style={{ textAlign: 'center', color: '#22c55e', fontWeight: 700 }}>{p.wins ?? 0}</div>
-                    <div style={{ textAlign: 'center', color: '#ef4444', fontWeight: 700 }}>{p.losses ?? 0}</div>
-                    <div style={{ textAlign: 'center', color: '#f59e0b', fontWeight: 900 }}>{pts}</div>
+                    <div style={{ textAlign: 'center', color: '#A9B3E3' }}>{played || '–'}</div>
+                    <div style={{ textAlign: 'center', color: '#B8F23C', fontWeight: 700 }}>{p.wins ?? 0}</div>
+                    <div style={{ textAlign: 'center', color: '#FF5C7A', fontWeight: 700 }}>{p.losses ?? 0}</div>
+                    <div style={{ textAlign: 'center', color: '#FFD23F', fontWeight: 900 }}>{pts}</div>
                   </div>
                 )
               })}
@@ -470,19 +470,19 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
       {/* Playoff bracket if ≥ 4 results in */}
       {bracket && anyResults && (
         <Card style={{ marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#f59e0b', marginBottom: '0.75rem' }}>🏆 Playoff Bracket</div>
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#FFD23F', marginBottom: '0.75rem' }}>🏆 Playoff Bracket</div>
           {[
             { label: 'Semi-Final 1', m: bracket.semi1 },
             { label: 'Semi-Final 2', m: bracket.semi2 },
             { label: 'Final',        m: bracket.final  },
           ].map(({ label, m }) => m.b ? (
             <div key={label} style={{ marginBottom: '0.625rem' }}>
-              <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>{label}</div>
+              <div style={{ fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700, textTransform: 'none', letterSpacing: 0, marginBottom: '0.2rem' }}>{label}</div>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.8rem' }}>
-                <span style={{ fontWeight: 800, color: m.winner.player_id === m.a.player_id ? '#22c55e' : 'var(--text)' }}>{m.a.display_name}</span>
-                <span style={{ color: '#475569' }}>vs</span>
-                <span style={{ fontWeight: 800, color: m.winner.player_id === m.b.player_id ? '#22c55e' : 'var(--text)' }}>{m.b.display_name}</span>
-                <span style={{ marginLeft: 'auto', color: '#f59e0b', fontSize: '0.72rem', fontWeight: 800 }}>→ {m.winner.display_name}</span>
+                <span style={{ fontWeight: 800, color: m.winner.player_id === m.a.player_id ? '#B8F23C' : 'var(--text)' }}>{m.a.display_name}</span>
+                <span style={{ color: '#A3AEE0' }}>vs</span>
+                <span style={{ fontWeight: 800, color: m.winner.player_id === m.b.player_id ? '#B8F23C' : 'var(--text)' }}>{m.b.display_name}</span>
+                <span style={{ marginLeft: 'auto', color: '#FFD23F', fontSize: '0.78rem', fontWeight: 800 }}>→ {m.winner.display_name}</span>
               </div>
             </div>
           ) : null)}
@@ -502,7 +502,7 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
           return (
             <Card style={{ marginBottom: '0.625rem', background: 'rgba(34,197,94,0.07)', borderColor: 'rgba(34,197,94,0.3)' }}>
               <div style={{ textAlign: 'center', marginBottom: '0.75rem' }}>
-                <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#22c55e', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.25rem' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#B8F23C', textTransform: 'none', letterSpacing: 0, marginBottom: '0.25rem' }}>
                   ⏱ Next Season Starting
                 </div>
                 {countdown !== null && countdown > 0 ? (
@@ -510,18 +510,18 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
                     {countdown}s
                   </div>
                 ) : (
-                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#22c55e' }}>Starting…</div>
+                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#B8F23C' }}>Starting…</div>
                 )}
-                <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.3rem' }}>
+                <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginTop: '0.3rem' }}>
                   {readyPlayers.length} / {players.length} ready
                 </div>
               </div>
               {!iAmReady ? (
-                <PrimaryBtn onClick={handleMarkReady} style={{ width: '100%', marginBottom: '0.5rem', background: 'linear-gradient(135deg,#22c55e,#15803d)' }}>
+                <PrimaryBtn onClick={handleMarkReady} style={{ width: '100%', marginBottom: '0.5rem', background: 'linear-gradient(135deg,#B8F23C,#15803d)' }}>
                   ✓ I'm Ready!
                 </PrimaryBtn>
               ) : (
-                <div style={{ textAlign: 'center', fontSize: '0.82rem', color: '#22c55e', fontWeight: 800, marginBottom: '0.5rem' }}>
+                <div style={{ textAlign: 'center', fontSize: '0.82rem', color: '#B8F23C', fontWeight: 800, marginBottom: '0.5rem' }}>
                   ✓ You're in for next season
                 </div>
               )}
@@ -538,7 +538,7 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
         if (!haveResult) {
           return (
             <PrimaryBtn onClick={handlePlaySeason} style={{ width: '100%', marginBottom: '0.5rem' }}>
-              🏏 Play My Season →
+              Play My Season
             </PrimaryBtn>
           )
         }
@@ -546,15 +546,15 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
         // Already played: show result + next-season option
         return (
           <>
-            <div style={{ padding: '0.75rem', background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '0.625rem', textAlign: 'center', marginBottom: '0.625rem', fontSize: '0.82rem', color: '#22c55e', fontWeight: 800 }}>
+            <div style={{ padding: '0.75rem', background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '0.625rem', textAlign: 'center', marginBottom: '0.625rem', fontSize: '0.82rem', color: '#B8F23C', fontWeight: 800 }}>
               ✓ Season submitted · {stageLabel(myResult)}
             </div>
             {amHost ? (
               <PrimaryBtn onClick={handleInitNextSeason} style={{ width: '100%', marginBottom: '0.5rem' }}>
-                ⏱ Start Next Season (20s timer) →
+                ⏱ Start Next Season (20s timer)
               </PrimaryBtn>
             ) : (
-              <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#475569', marginBottom: '0.5rem' }}>
+              <div style={{ textAlign: 'center', fontSize: '0.78rem', color: '#A3AEE0', marginBottom: '0.5rem' }}>
                 Waiting for host to start next season…
               </div>
             )}

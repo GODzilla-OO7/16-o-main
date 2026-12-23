@@ -89,7 +89,7 @@ export const timingWindow = (skill, ease = 1) => (.030 + .024 * skill / 100) * e
 // Contact. err < 0 early, > 0 late. Returns the launch or a miss.
 export function strike(d, inp, { skill = 75, ease = 1, offSide = 1, power = 1, fever = false }) {
   const tc = timeAtZ(d, CREASE_Z - .42), b = ballAt(d, tc), off = b.x * offSide
-  const shot = pickShot(inp, b, d.kind), fit = suits(shot, b.y, off, inp.aim), w = timingWindow(skill, ease) * (shot === 'block' ? 2.4 : 1) * (fever ? 1.35 : 1)
+  const shot = pickShot(inp, b, d.kind), fit = Math.min(1, suits(shot, b.y, off, inp.aim) + (inp.heli && b.y < .3 ? .4 : 0) + .08), w = timingWindow(skill, ease) * (shot === 'block' ? 2.4 : 1) * (fever ? 1.35 : 1)
   const e = inp.err / w, ae = Math.abs(e), q = clamp(1.12 - Math.max(0, ae - .75) * .30, 0, 1) * (.45 + .55 * fit)
   const label = ae < 1 ? 'PERFECT' : ae < 2.1 ? (e < 0 ? 'EARLY' : 'LATE') : e < 0 ? 'TOO EARLY' : 'TOO LATE'
   const base = { shot, fit, tc, contact: b, label, q, perfect: ae < 1 && fit > .72, err: inp.err }
@@ -102,7 +102,7 @@ export function strike(d, inp, { skill = 75, ease = 1, offSide = 1, power = 1, f
   const pw = (.72 + .28 * skill / 100) * power * (fever ? 1.06 : 1)
   if (inp.loft) {
     const el = clamp(33 + gauss() * 4 + e * -3.2 + Math.max(0, ae - 1) * (R() < .5 ? 9 : -8), 10, 68), hard = ['loft', 'slog', 'pull'].includes(shot) ? 1 : .9
-    return { ...base, ev: (20.6 + 14.2 * q + (base.perfect ? 1.6 : 0)) * pw * hard, az, el }
+    return { ...base, ev: (18.7 + 13.2 * q + (base.perfect ? 1.2 : 0) + gauss() * 1.9) * pw * hard, az, el }
   }
   const pop = ae > 1.5 && R() < .04 + .07 * ae ? 10 + R() * 26 : 0
   return { ...base, ev: (9 + 23 * q) * pw * (shot === 'dab' ? .62 : 1), az, el: pop || (-7 + 5 * R() + (1 - q) * 3) }
@@ -116,8 +116,8 @@ export const FIELDS = {
   defend:  [['point', 84, 28], ['cover', 40, 29], ['midwicket', -44, 28], ['fine leg', -142, 58], ['long-on', -17, 62], ['long-off', 17, 62], ['deep midwicket', -64, 62], ['deep cover', 62, 62], ['deep third', 142, 60]],
 }
 export function dirOf(aim, offSide) { const a = rad(aim); return [Math.sin(a) * offSide, -Math.cos(a)] }
-export function fieldPositions(name, offSide) {
-  const out = FIELDS[name].map(([n, a, r]) => { const [x, z] = dirOf(a, offSide); return { name: n, x: x * r, z: CREASE_Z * (1 - r / 90) + z * r } })
+export function fieldPositions(name, offSide, shuffle = 0) {
+  const out = FIELDS[name].map(([n, a0, r]) => { const a = a0 + (n === 'slip' ? 0 : gauss() * shuffle); const [x, z] = dirOf(a, offSide); return { name: n, x: x * r, z: CREASE_Z * (1 - r / 90) + z * r } })
     .map(p => { const r = Math.hypot(p.x, p.z); return r > ROPE - 3.5 ? { ...p, x: p.x * (ROPE - 3.5) / r, z: p.z * (ROPE - 3.5) / r } : p })
   return out
 }

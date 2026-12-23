@@ -22,7 +22,7 @@ const tex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = T
 export class World {
   constructor(canvas, { quality = 'high' } = {}) {
     this.q = quality; const low = quality === 'low'
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.dpr = Math.min(window.devicePixelRatio || 1, low ? 1.4 : 2.5); this.r.setPixelRatio(this.dpr)
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(42, 1, .1, 900); this.u = { t: { value: 0 }, hype: { value: .15 }, wave: { value: 0 } }; this.fx = []; this.shake = 0
   }

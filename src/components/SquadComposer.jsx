@@ -2,12 +2,12 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import ConfirmLeaveModal from './ConfirmLeaveModal.jsx'
 
 const ROLE_DEFS = [
-  { key: 'opener',        label: 'Openers',       short: 'OPR', icon: '🏏', color: '#f59e0b',  min: 1, max: 4 },
+  { key: 'opener',        label: 'Openers',       short: 'OPR', icon: '🏏', color: '#FFD23F',  min: 1, max: 4 },
   { key: 'top-order',     label: 'Top Order',      short: 'TOP', icon: '🏏', color: '#fbbf24',  min: 0, max: 4 },
   { key: 'middle-order',  label: 'Middle Order',   short: 'MID', icon: '🏏', color: '#fb923c',  min: 0, max: 4 },
   { key: 'wicket-keeper', label: 'Wicket-keeper',  short: 'WK',  icon: '🧤', color: '#a78bfa',  min: 1, max: 4 },
   { key: 'all-rounder',   label: 'All-rounders',   short: 'AR',  icon: '⚡', color: '#34d399',  min: 0, max: 4 },
-  { key: 'pace-bowler',   label: 'Pace Bowlers',   short: 'PAC', icon: '💨', color: '#ef4444',  min: 0, max: 5 },
+  { key: 'pace-bowler',   label: 'Pace Bowlers',   short: 'PAC', icon: '💨', color: '#FF5C7A',  min: 0, max: 5 },
   { key: 'spin-bowler',   label: 'Spin Bowlers',   short: 'SPN', icon: '🌀', color: '#a855f7',  min: 0, max: 5 },
 ]
 
@@ -19,15 +19,15 @@ const DEFAULT = {
 
 const PRESETS = [
   {
-    label: 'Balanced', icon: '⚖️', color: '#C8102E',
+    label: 'Balanced', icon: '⚖️', color: '#FF8A1F',
     comp: { opener: 2, 'top-order': 2, 'middle-order': 1, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 2, 'spin-bowler': 1 },
   },
   {
-    label: 'Batting Heavy', icon: '💥', color: '#f59e0b',
+    label: 'Batting Heavy', icon: '💥', color: '#FFD23F',
     comp: { opener: 2, 'top-order': 2, 'middle-order': 2, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 1, 'spin-bowler': 1 },
   },
   {
-    label: 'Pace Atk', icon: '💨', color: '#ef4444',
+    label: 'Pace Atk', icon: '💨', color: '#FF5C7A',
     comp: { opener: 2, 'top-order': 1, 'middle-order': 1, 'wicket-keeper': 1, 'all-rounder': 2, 'pace-bowler': 3, 'spin-bowler': 1 },
   },
   {
@@ -101,10 +101,10 @@ function RoleSlider({ def, value, onDrag, isMobile }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <span style={{ fontSize: isMobile ? '1.1rem' : '0.95rem', lineHeight: 1 }}>{def.icon}</span>
-          <span style={{ fontSize: isMobile ? '0.88rem' : '0.8rem', fontWeight: 700, color: value > 0 ? 'var(--text)' : '#64748b' }}>{def.label}</span>
+          <span style={{ fontSize: isMobile ? '0.88rem' : '0.8rem', fontWeight: 700, color: value > 0 ? 'var(--text)' : '#A9B3E3' }}>{def.label}</span>
           {def.min > 0 && (
             <span style={{
-              fontSize: '0.52rem', fontWeight: 800, color: def.color,
+              fontSize: '0.78rem', fontWeight: 800, color: def.color,
               background: def.color + '22', border: `1px solid ${def.color}44`,
               borderRadius: '999px', padding: '0.1rem 0.35rem',
             }}>min {def.min}</span>
@@ -123,7 +123,7 @@ function RoleSlider({ def, value, onDrag, isMobile }) {
           ))}
           <span style={{
             marginLeft: 6, fontSize: isMobile ? '1.2rem' : '1rem', fontWeight: 900, minWidth: 18, textAlign: 'center',
-            color: value > 0 ? def.color : '#475569',
+            color: value > 0 ? def.color : '#A3AEE0',
           }}>{value}</span>
         </div>
       </div>
@@ -171,11 +171,11 @@ function RoleSlider({ def, value, onDrag, isMobile }) {
       </div>
 
       <div style={{ position: 'relative', marginTop: '0.3rem', height: 10 }}>
-        <span style={{ position: 'absolute', left: 0, fontSize: '0.52rem', color: value === 0 ? def.color : '#475569', fontWeight: value === 0 ? 900 : 400 }}>0</span>
+        <span style={{ position: 'absolute', left: 0, fontSize: '0.78rem', color: value === 0 ? def.color : '#A3AEE0', fontWeight: value === 0 ? 900 : 400 }}>0</span>
         <span style={{
           position: 'absolute', right: 0,
-          fontSize: '0.52rem',
-          color: value === def.max ? def.color : '#475569',
+          fontSize: '0.78rem',
+          color: value === def.max ? def.color : '#A3AEE0',
           fontWeight: value === def.max ? 900 : 400,
         }}>{def.max}</span>
       </div>
@@ -186,7 +186,7 @@ function RoleSlider({ def, value, onDrag, isMobile }) {
 function CompositionBar({ comp }) {
   return (
     <div>
-      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.4rem' }}>
+      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.4rem' }}>
         Composition
       </div>
       <div style={{ display: 'flex', height: 22, borderRadius: 5, overflow: 'hidden', border: '1px solid var(--border)' }}>
@@ -199,7 +199,7 @@ function CompositionBar({ comp }) {
               width: `${pct}%`, background: def.color,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'width 0.25s ease',
-              fontSize: '0.58rem', fontWeight: 900, color: '#0a0f1a',
+              fontSize: '0.78rem', fontWeight: 900, color: '#0a0f1a',
               overflow: 'hidden', whiteSpace: 'nowrap',
             }}>
               {count >= 2 ? def.short : ''}
@@ -214,7 +214,7 @@ function CompositionBar({ comp }) {
           return (
             <div key={def.key} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
               <div style={{ width: 7, height: 7, borderRadius: 2, background: def.color }} />
-              <span style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 600 }}>{count} {def.short}</span>
+              <span style={{ fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 600 }}>{count} {def.short}</span>
             </div>
           )
         })}
@@ -307,7 +307,7 @@ function FormationPreview({ comp, circleSize = 44 }) {
           position: 'absolute', bottom: '8%', right: '8%',
           background: 'rgba(0,0,0,0.6)', borderRadius: 4, padding: '0.15rem 0.4rem',
         }}>
-          <span style={{ fontSize: '0.6rem', color: '#ffffff99', fontWeight: 700 }}>{11 - players.length} left</span>
+          <span style={{ fontSize: '0.78rem', color: '#ffffff99', fontWeight: 700 }}>{11 - players.length} left</span>
         </div>
       )}
     </div>
@@ -368,27 +368,27 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
       {isMobile && (
         <button onClick={handleBack} style={{
           padding: '0.3rem 0.65rem',
-          background: 'rgba(200,16,46,0.12)',
-          border: '1px solid rgba(200,16,46,0.35)', borderRadius: '0.4rem',
-          color: '#C8102E', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
+          background: 'rgba(255,138,31,0.12)',
+          border: '1px solid rgba(255,138,31,0.35)', borderRadius: '0.4rem',
+          color: '#FF8A1F', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
           whiteSpace: 'nowrap', touchAction: 'manipulation', letterSpacing: '0.02em',
-        }}>← Back</button>
+        }}>Back</button>
       )}
       <button
         onClick={() => isValid && onDone(comp)}
         disabled={!isValid}
         style={{
           flex: 1, padding: isMobile ? '0.85rem 1rem' : '0.75rem 1rem',
-          background: isValid ? '#C8102E' : 'var(--border2)',
+          background: isValid ? '#FF8A1F' : 'var(--border2)',
           border: 'none', borderRadius: '0.5rem',
-          color: isValid ? '#ffffff' : '#475569',
+          color: isValid ? '#ffffff' : '#A3AEE0',
           fontSize: isMobile ? '0.95rem' : '0.9rem', fontWeight: 800,
           cursor: isValid ? 'pointer' : 'not-allowed',
-          boxShadow: isValid ? '0 4px 20px rgba(200,16,46,0.4)' : 'none',
+          boxShadow: isValid ? '0 4px 20px rgba(255,138,31,0.4)' : 'none',
           transition: 'all 0.2s', touchAction: 'manipulation',
         }}
       >
-        {total < 11 ? `${11 - total} more to assign` : total > 11 ? 'Too many' : isValid ? 'Start Draft →' : 'Need 2+ bowlers'}
+        {total < 11 ? `${11 - total} more to assign` : total > 11 ? 'Too many' : isValid ? 'Start Draft' : 'Need 2+ bowlers'}
       </button>
     </div>
   )
@@ -414,10 +414,10 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
         {/* Back button — top left */}
         <button onClick={handleBack} style={{
           position: 'absolute', top: '1rem', left: '1rem', zIndex: 10,
-          background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.35)',
-          color: '#C8102E', borderRadius: '0.4rem', fontSize: '0.8rem',
+          background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)',
+          color: '#FF8A1F', borderRadius: '0.4rem', fontSize: '0.8rem',
           cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em',
-        }}>← Back</button>
+        }}>Back</button>
         {showConfirm && (
           <ConfirmLeaveModal
             message="Your composition changes will be lost. Are you sure you want to go back?"
@@ -430,15 +430,15 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
         <div style={{ textAlign: 'center' }}>
           <div style={{
             display: 'inline-block', padding: '0.2rem 0.75rem',
-            background: 'rgba(200,16,46,0.15)', border: '1px solid rgba(200,16,46,0.35)',
-            borderRadius: '999px', color: '#C8102E',
-            fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.1em',
-            textTransform: 'uppercase', marginBottom: '0.4rem',
+            background: 'rgba(255,138,31,0.15)', border: '1px solid rgba(255,138,31,0.35)',
+            borderRadius: '999px', color: '#FF8A1F',
+            fontSize: '0.78rem', fontWeight: 700, letterSpacing: 0,
+            textTransform: 'none', marginBottom: '0.4rem',
           }}>Build Your XI</div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#fff', margin: '0 0 0.25rem', letterSpacing: '0.01em' }}>
             Choose Composition
           </h2>
-          <p style={{ color: '#64748b', fontSize: '0.78rem', margin: 0 }}>Drag sliders · Total = 11 · Min 1 opener, 1 keeper</p>
+          <p style={{ color: '#A9B3E3', fontSize: '0.78rem', margin: 0 }}>Drag sliders · Total = 11 · Min 1 opener, 1 keeper</p>
         </div>
 
         {/* Presets */}
@@ -448,7 +448,7 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
               padding: '0.5rem 0.875rem',
               background: activePreset === i ? p.color + '22' : 'var(--card)',
               border: `1.5px solid ${activePreset === i ? p.color : 'var(--border)'}`,
-              borderRadius: '999px', color: activePreset === i ? p.color : '#64748b',
+              borderRadius: '999px', color: activePreset === i ? p.color : '#A9B3E3',
               fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
               display: 'flex', alignItems: 'center', gap: '0.3rem',
               touchAction: 'manipulation',
@@ -460,11 +460,11 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
 
         {/* Sliders card */}
         <div style={{
-          background: 'var(--bg)', border: '1.5px solid rgba(200,16,46,0.4)',
+          background: 'var(--bg)', border: '1.5px solid rgba(255,138,31,0.4)',
           borderRadius: '1rem', padding: '1.1rem 1.25rem',
-          boxShadow: '0 0 24px rgba(200,16,46,0.06)',
+          boxShadow: '0 0 24px rgba(255,138,31,0.06)',
         }}>
-          <div style={{ fontSize: '0.6rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.875rem' }}>
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.875rem' }}>
             Role Sliders
           </div>
           {ROLE_DEFS.map(def => (
@@ -474,20 +474,20 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
             paddingTop: '0.75rem', borderTop: '1px solid var(--border)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
-            <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Total</span>
+            <span style={{ fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700, textTransform: 'none' }}>Total</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               {total !== 11 && (
-                <span style={{ fontSize: '0.72rem', color: total < 11 ? '#f59e0b' : '#ef4444', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.78rem', color: total < 11 ? '#FFD23F' : '#FF5C7A', fontWeight: 700 }}>
                   {total < 11 ? `${11 - total} more` : `${total - 11} too many`}
                 </span>
               )}
-              <span style={{ fontSize: '1.6rem', fontWeight: 900, color: total === 11 ? '#C8102E' : total > 11 ? '#ef4444' : '#f59e0b' }}>
+              <span style={{ fontSize: '1.6rem', fontWeight: 900, color: total === 11 ? '#FF8A1F' : total > 11 ? '#FF5C7A' : '#FFD23F' }}>
                 {total}/11
               </span>
             </div>
           </div>
           {!isValid && total === 11 && (
-            <div style={{ marginTop: '0.4rem', fontSize: '0.78rem', color: '#ef4444', fontWeight: 700 }}>
+            <div style={{ marginTop: '0.4rem', fontSize: '0.78rem', color: '#FF5C7A', fontWeight: 700 }}>
               ⚠️ Need at least 2 bowlers
             </div>
           )}
@@ -496,11 +496,11 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
 
         {/* Formation */}
         <div style={{
-          background: 'var(--bg)', border: '1.5px solid rgba(200,16,46,0.4)',
+          background: 'var(--bg)', border: '1.5px solid rgba(255,138,31,0.4)',
           borderRadius: '1rem', padding: '0.875rem',
-          boxShadow: '0 0 24px rgba(200,16,46,0.06)',
+          boxShadow: '0 0 24px rgba(255,138,31,0.06)',
         }}>
-          <div style={{ fontSize: '0.6rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.6rem' }}>
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.6rem' }}>
             Formation
           </div>
           <div style={{ height: 260 }}>
@@ -510,9 +510,9 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
 
         {/* Breakdown */}
         <div style={{
-          background: 'var(--bg)', border: '1.5px solid rgba(200,16,46,0.4)',
+          background: 'var(--bg)', border: '1.5px solid rgba(255,138,31,0.4)',
           borderRadius: '1rem', padding: '0.875rem',
-          boxShadow: '0 0 24px rgba(200,16,46,0.06)',
+          boxShadow: '0 0 24px rgba(255,138,31,0.06)',
         }}>
           <CompositionBar comp={comp} />
         </div>
@@ -544,10 +544,10 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
       {/* Back button — top left absolute */}
       <button onClick={handleBack} style={{
         position: 'absolute', top: '1.25rem', left: '1.5rem', zIndex: 10,
-        background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.35)',
-        color: '#C8102E', borderRadius: '0.4rem', fontSize: '0.85rem',
+        background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)',
+        color: '#FF8A1F', borderRadius: '0.4rem', fontSize: '0.85rem',
         cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em',
-      }}>← Back</button>
+      }}>Back</button>
 
       {showConfirm && (
         <ConfirmLeaveModal
@@ -562,15 +562,15 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
       <div style={{ textAlign: 'center', flexShrink: 0 }}>
         <div style={{
           display: 'inline-block', padding: '0.2rem 0.85rem',
-          background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.3)',
-          borderRadius: '999px', color: '#C8102E',
-          fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.1em',
-          textTransform: 'uppercase', marginBottom: '0.35rem',
+          background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.3)',
+          borderRadius: '999px', color: '#FF8A1F',
+          fontSize: '0.78rem', fontWeight: 700, letterSpacing: 0,
+          textTransform: 'none', marginBottom: '0.35rem',
         }}>Build Your XI</div>
         <h2 style={{ fontSize: '1.6rem', fontWeight: 600, color: '#fff', margin: '0 0 0.2rem', letterSpacing: '0.01em' }}>
           Choose Your Composition
         </h2>
-        <p style={{ color: '#64748b', fontSize: '0.78rem', margin: 0 }}>
+        <p style={{ color: '#A9B3E3', fontSize: '0.78rem', margin: 0 }}>
           Drag the sliders · Must total exactly 11 · Min 1 opener, 1 keeper
         </p>
       </div>
@@ -593,15 +593,15 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
               display: 'flex', flexDirection: 'column', gap: '0.45rem',
               justifyContent: 'center',
             }}>
-              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.15rem', textAlign: 'center' }}>Presets</div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.15rem', textAlign: 'center' }}>Presets</div>
               {PRESETS.map((p, i) => (
                 <button key={p.label} onClick={() => applyPreset(p, i)} style={{
                   padding: '0.4rem 0.4rem',
                   background: activePreset === i ? p.color + '22' : 'var(--bg)',
-                  border: `1.5px solid ${activePreset === i ? p.color : 'rgba(200,16,46,0.3)'}`,
+                  border: `1.5px solid ${activePreset === i ? p.color : 'rgba(255,138,31,0.3)'}`,
                   borderRadius: '0.75rem',
-                  color: activePreset === i ? p.color : '#64748b',
-                  fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer',
+                  color: activePreset === i ? p.color : '#A9B3E3',
+                  fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer',
                   display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem',
                   width: '100%', transition: 'all 0.15s',
                   lineHeight: 1.2,
@@ -615,13 +615,13 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
             {/* Slider card */}
             <div style={{
               flex: 1, minHeight: 0,
-              background: 'var(--bg)', border: '1.5px solid rgba(200,16,46,0.45)',
+              background: 'var(--bg)', border: '1.5px solid rgba(255,138,31,0.45)',
               borderRadius: '1.5rem', padding: '1.5rem 1.75rem',
               display: 'flex', flexDirection: 'column',
               overflow: 'hidden',
-              boxShadow: '0 0 32px rgba(200,16,46,0.08)',
+              boxShadow: '0 0 32px rgba(255,138,31,0.08)',
             }}>
-              <div style={{ fontSize: '0.6rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '0.75rem', flexShrink: 0 }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.75rem', flexShrink: 0 }}>
                 Role Sliders
               </div>
 
@@ -635,20 +635,20 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
               {/* Total + button */}
               <div style={{ flexShrink: 0, paddingTop: '0.75rem', borderTop: '1px solid var(--border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Total</span>
+                  <span style={{ fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700, textTransform: 'none', letterSpacing: 0 }}>Total</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                     {total !== 11 && (
-                      <span style={{ fontSize: '0.72rem', color: total < 11 ? '#f59e0b' : '#ef4444', fontWeight: 700 }}>
+                      <span style={{ fontSize: '0.78rem', color: total < 11 ? '#FFD23F' : '#FF5C7A', fontWeight: 700 }}>
                         {total < 11 ? `${11 - total} more to add` : `${total - 11} too many`}
                       </span>
                     )}
-                    <span style={{ fontSize: '1.6rem', fontWeight: 900, color: total === 11 ? '#C8102E' : total > 11 ? '#ef4444' : '#f59e0b' }}>
+                    <span style={{ fontSize: '1.6rem', fontWeight: 900, color: total === 11 ? '#FF8A1F' : total > 11 ? '#FF5C7A' : '#FFD23F' }}>
                       {total}/11
                     </span>
                   </div>
                 </div>
                 {!isValid && total === 11 && (
-                  <div style={{ marginTop: '0.4rem', fontSize: '0.75rem', color: '#ef4444', fontWeight: 700 }}>
+                  <div style={{ marginTop: '0.4rem', fontSize: '0.78rem', color: '#FF5C7A', fontWeight: 700 }}>
                     ⚠️ Need at least 2 bowlers (pace or spin)
                   </div>
                 )}
@@ -666,12 +666,12 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
             {/* Formation card — takes most of the height */}
             <div style={{
               flex: 1, minHeight: 0,
-              background: 'var(--bg)', border: '1.5px solid rgba(200,16,46,0.45)',
+              background: 'var(--bg)', border: '1.5px solid rgba(255,138,31,0.45)',
               borderRadius: '1.5rem', padding: '1.25rem',
               display: 'flex', flexDirection: 'column',
-              boxShadow: '0 0 32px rgba(200,16,46,0.08)',
+              boxShadow: '0 0 32px rgba(255,138,31,0.08)',
             }}>
-              <div style={{ fontSize: '0.6rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '0.75rem', flexShrink: 0 }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.75rem', flexShrink: 0 }}>
                 Formation
               </div>
               <div style={{ flex: 1, minHeight: 0 }}>
@@ -682,9 +682,9 @@ export default function SquadComposer({ onDone, onBack, onHome }) {
             {/* Composition breakdown */}
             <div style={{
               flexShrink: 0,
-              background: 'var(--bg)', border: '1.5px solid rgba(200,16,46,0.45)',
+              background: 'var(--bg)', border: '1.5px solid rgba(255,138,31,0.45)',
               borderRadius: '1.5rem', padding: '1.1rem 1.35rem',
-              boxShadow: '0 0 32px rgba(200,16,46,0.08)',
+              boxShadow: '0 0 32px rgba(255,138,31,0.08)',
             }}>
               <CompositionBar comp={comp} />
             </div>

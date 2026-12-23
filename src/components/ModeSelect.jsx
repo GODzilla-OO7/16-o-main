@@ -34,9 +34,10 @@ export default function ModeSelect({
   onSelect, onSeason, onH2H, onDailyChallenge, onWeeklyCup, onFriendsCup, onLiveCup,
   user, onSignIn, onGoogleSignIn, onAccount, onMedals,
   newAwards = [], streak = 0, streakBonus = 0,
-  onPlayNow, savedSeason = null, onLocker,
+  onStory, onPlayNow, savedSeason = null, onLocker,
 }) {
   const [totalPlays, setTotalPlays] = useState(null)
+  const [run] = useState(() => { try { const r = JSON.parse(localStorage.getItem('story_v1')); return r?.xi?.length ? r : null } catch { return null } })
   const [showHowToPlay, setShowHowToPlay] = useState(false)
 
   useEffect(() => {
@@ -85,9 +86,13 @@ export default function ModeSelect({
           )}
           <div className="hm-cta">
             {onPlayNow && (
-              <button className="sx sx-btn hm-play" onClick={onPlayNow}>
-                <Icon name="play" /><span>PLAY NOW</span>
-              </button>
+              <>
+                <button className="sx sx-btn hm-play" onClick={onStory}>
+                  <Icon name="play" /><span>{run ? 'Continue' : 'Play the story'}</span>
+                </button>
+                <p className="hm-hook">{run ? `You are ${run.ch}-0 with ${run.lives} rewind${run.lives === 1 ? '' : 's'} left` : 'Save a bankrupt club. Win 16 in a row. Nobody ever has.'}</p>
+                <button className="sx sx-btn quiet" onClick={onPlayNow}><Icon name="bolt" /><span>Quick match</span></button>
+              </>
             )}
             {onSeason && (savedSeason ? (
               <button className="sx hm-cont" onClick={onSeason} data-testid="season-mode">

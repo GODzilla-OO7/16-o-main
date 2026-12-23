@@ -2,13 +2,13 @@
  * H2H Draft Screen — snake and live auction modes.
  *
  * AUCTION FLOW:
- *  1. Host spins a random player → posts current_pick = player, auction_bid = { phase:'interest', ... }
+ *  1. Host spins a random player posts current_pick = player, auction_bid = { phase:'interest', ... }
  *  2. Both players see the player card and vote Yes / No
  *  3. Host resolves once both votes are in:
- *     - Both No  → skip player, spin next
- *     - One Yes  → that player gets the player at base price
- *     - Both Yes → move to bidding phase (countdown, each bids ≥ base price)
- *  4. Host resolves auction: highest bid wins; tie → host wins
+ *     - Both No  skip player, spin next
+ *     - One Yes  that player gets the player at base price
+ *     - Both Yes move to bidding phase (countdown, each bids ≥ base price)
+ *  4. Host resolves auction: highest bid wins; tie host wins
  *
  * auction_bid schema stored in Supabase:
  *  { phase: 'interest'|'bidding',
@@ -135,11 +135,11 @@ function basePrice(overall) {
 
 function roleColor(role) {
   const map = {
-    'opener': '#f59e0b', 'top-order': '#f59e0b',
-    'middle-order': '#22c55e', 'wicket-keeper': '#a78bfa',
-    'all-rounder': '#C8102E', 'pace-bowler': '#ef4444', 'spin-bowler': '#f97316',
+    'opener': '#FFD23F', 'top-order': '#FFD23F',
+    'middle-order': '#B8F23C', 'wicket-keeper': '#a78bfa',
+    'all-rounder': '#FF8A1F', 'pace-bowler': '#FF5C7A', 'spin-bowler': '#f97316',
   }
-  return map[role] ?? '#64748b'
+  return map[role] ?? '#A9B3E3'
 }
 
 // Snake turn order: A B B A A B B A …
@@ -228,7 +228,7 @@ function XIPanel({ name, team, isMe, comp, budget, ratingType = 'overall' }) {
   return (
     <div style={{
       background: 'var(--card2)',
-      border: `1px solid ${isMe ? '#C8102E44' : 'var(--card-border)'}`,
+      border: `1px solid ${isMe ? '#FF8A1F44' : 'var(--card-border)'}`,
       borderRadius: '0.75rem', overflow: 'hidden',
       position: 'sticky', top: '4.5rem',
     }}
@@ -237,24 +237,24 @@ function XIPanel({ name, team, isMe, comp, budget, ratingType = 'overall' }) {
       {/* Header */}
       <div style={{ padding: '0.5rem 0.75rem', borderBottom: '1px solid var(--border2)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 900, color: isMe ? '#C8102E' : '#64748b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 110 }}>{name}</div>
-          <div style={{ display: 'flex', gap: '0.4rem', fontSize: '0.6rem', flexShrink: 0 }}>
-            {budget != null && <span style={{ color: (budget < 5) ? '#ef4444' : '#22c55e', fontWeight: 800 }}>₹{budget}cr</span>}
-            <span style={{ color: oc >= 4 ? '#ef4444' : '#475569', fontWeight: 700 }}>🌍{oc}/4</span>
+          <div style={{ fontSize: '0.78rem', fontWeight: 900, color: isMe ? '#FF8A1F' : '#A9B3E3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 110 }}>{name}</div>
+          <div style={{ display: 'flex', gap: '0.4rem', fontSize: '0.78rem', flexShrink: 0 }}>
+            {budget != null && <span style={{ color: (budget < 5) ? '#FF5C7A' : '#B8F23C', fontWeight: 800 }}>₹{budget}cr</span>}
+            <span style={{ color: oc >= 4 ? '#FF5C7A' : '#A3AEE0', fontWeight: 700 }}>🌍{oc}/4</span>
           </div>
         </div>
-        <div style={{ fontSize: '0.6rem', color: '#64748b', marginTop: '0.1rem' }}>{team.length}/11 players</div>
+        <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginTop: '0.1rem' }}>{team.length}/11 players</div>
       </div>
       {/* Overseas slots */}
       <div style={{ padding: '0.3rem 0.75rem', borderBottom: '1px solid var(--border2)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-        <span style={{ fontSize: '0.5rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: '0.25rem' }}>✈️ OS</span>
+        <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginRight: '0.25rem' }}>✈️ OS</span>
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} style={{ width: 10, height: 10, borderRadius: '50%', background: i < oc ? '#C8102E' : 'var(--border2)', border: `1.5px solid ${i < oc ? '#C8102E' : 'var(--border)'}` }} />
+          <div key={i} style={{ width: 10, height: 10, borderRadius: '50%', background: i < oc ? '#FF8A1F' : 'var(--border2)', border: `1.5px solid ${i < oc ? '#FF8A1F' : 'var(--border)'}` }} />
         ))}
-        <span style={{ fontSize: '0.6rem', color: oc >= 4 ? '#ef4444' : '#475569', fontWeight: 700, marginLeft: '0.15rem' }}>{oc}/4</span>
+        <span style={{ fontSize: '0.78rem', color: oc >= 4 ? '#FF5C7A' : '#A3AEE0', fontWeight: 700, marginLeft: '0.15rem' }}>{oc}/4</span>
       </div>
       {/* Slots */}
-      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', padding: '0.25rem 0.75rem', borderBottom: '1px solid var(--border2)' }}>Your XI</div>
+      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#A9B3E3', padding: '0.25rem 0.75rem', borderBottom: '1px solid var(--border2)' }}>Your XI</div>
       {slots.map(({ label, role, player }, i) => (
         <div key={i} style={{
           display: 'flex', alignItems: 'center', gap: '0.35rem',
@@ -264,19 +264,19 @@ function XIPanel({ name, team, isMe, comp, budget, ratingType = 'overall' }) {
           minHeight: 26,
         }}>
           <span style={{
-            fontSize: '0.48rem', fontWeight: 800, color: player ? roleColor(role) : 'var(--muted)',
-            width: 28, flexShrink: 0, textTransform: 'uppercase', letterSpacing: '0.03em',
+            fontSize: '0.78rem', fontWeight: 800, color: player ? roleColor(role) : 'var(--muted)',
+            width: 28, flexShrink: 0, textTransform: 'none', letterSpacing: '0.03em',
             background: player ? roleColor(role) + '22' : 'transparent',
             padding: '0.1rem 0.2rem', borderRadius: 3,
           }}>{label}</span>
           {player ? (
             <>
-              <span style={{ fontSize: '0.66rem', fontWeight: 600, color: 'var(--text)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{player.name}</span>
-              <span style={{ fontSize: '0.58rem', fontWeight: 900, color: '#f59e0b', flexShrink: 0 }}>{displayOverall(player, ratingType)}</span>
-              {player.nationality !== 'India' && <span style={{ fontSize: '0.46rem', color: '#C8102E', fontWeight: 800, flexShrink: 0 }}>OS</span>}
+              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{player.name}</span>
+              <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#FFD23F', flexShrink: 0 }}>{displayOverall(player, ratingType)}</span>
+              {player.nationality !== 'India' && <span style={{ fontSize: '0.78rem', color: '#FF8A1F', fontWeight: 800, flexShrink: 0 }}>OS</span>}
             </>
           ) : (
-            <span style={{ fontSize: '0.6rem', color: 'var(--border)', fontStyle: 'italic' }}>—</span>
+            <span style={{ fontSize: '0.78rem', color: 'var(--border)', fontStyle: 'italic' }}>—</span>
           )}
         </div>
       ))}
@@ -989,15 +989,15 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
     if (isSnake || !isHost || !room.current_pick) return
     const bid = room.auction_bid
     if (!bid) return
-    // Open phase, both passed with no bid: resolve immediately → skip (noBid=true).
-    // Open phase, both passed but one had a bid: resolve immediately → bid wins.
+    // Open phase, both passed with no bid: resolve immediately skip (noBid=true).
+    // Open phase, both passed but one had a bid: resolve immediately bid wins.
     // Single pass in open phase: do NOT resolve early. The other player still has
     // remaining countdown time to bid. Timer expiry calls resolveAuction naturally.
     if (bid.phase === 'open' && bid.host_folded && bid.guest_folded) {
       const t = setTimeout(() => resolveAuctionRef.current?.(), 200)
       return () => clearTimeout(t)
     }
-    // War phase: non-bidder folded → award to bidder immediately
+    // War phase: non-bidder folded award to bidder immediately
     if (bid.phase === 'war' && bid.current_bidder_id) {
       const bidderIsHost   = bid.current_bidder_id === room.host_id
       const opponentFolded = bidderIsHost ? bid.guest_folded : bid.host_folded
@@ -1065,9 +1065,9 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
         <button
           onClick={onBack}
           title="Back to home"
-          style={{ background: 'none', border: '1px solid var(--border)', borderRadius: '0.375rem', color: '#64748b', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', padding: '0.6rem 1rem', flexShrink: 0, transition: 'border-color 0.15s, color 0.15s', minHeight: 44 }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = '#ef4444'; e.currentTarget.style.color = '#ef4444' }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = '#64748b' }}
+          style={{ background: 'none', border: '1px solid var(--border)', borderRadius: '0.375rem', color: '#A9B3E3', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', padding: '0.6rem 1rem', flexShrink: 0, transition: 'border-color 0.15s, color 0.15s', minHeight: 44 }}
+          onMouseEnter={e => { e.currentTarget.style.borderColor = '#FF5C7A'; e.currentTarget.style.color = '#FF5C7A' }}
+          onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = '#A9B3E3' }}
         >
           ← Exit
         </button>
@@ -1075,7 +1075,7 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
           {isSnake ? `🐍 Snake Draft — Pick ${(room.pick_number ?? 0) + 1}/22` : `🔨 Live Auction — ${myTeam.length}/11 players`}
         </div>
         {!isSnake && (
-          <div style={{ fontSize: '0.82rem', fontWeight: 800, color: (myBudget ?? 80) < 5 ? '#ef4444' : '#22c55e', flexShrink: 0 }}>
+          <div style={{ fontSize: '0.82rem', fontWeight: 800, color: (myBudget ?? 80) < 5 ? '#FF5C7A' : '#B8F23C', flexShrink: 0 }}>
             ₹{myBudget ?? 80}cr left
           </div>
         )}
@@ -1092,12 +1092,12 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
           {/* ── SNAKE UI ── */}
           {isSnake && (
             <>
-              <div style={{ marginBottom: '0.875rem', padding: '0.6rem 1rem', borderRadius: '0.5rem', background: snakeMyTurn ? '#0d1a0d' : 'var(--card)', border: `1px solid ${snakeMyTurn ? '#22c55e44' : 'var(--border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontWeight: 800, fontSize: '0.88rem', color: snakeMyTurn ? '#22c55e' : '#64748b' }}>
+              <div style={{ marginBottom: '0.875rem', padding: '0.6rem 1rem', borderRadius: '0.5rem', background: snakeMyTurn ? '#0d1a0d' : 'var(--card)', border: `1px solid ${snakeMyTurn ? '#B8F23C44' : 'var(--border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontWeight: 800, fontSize: '0.88rem', color: snakeMyTurn ? '#B8F23C' : '#A9B3E3' }}>
                   {snakeMyTurn ? '✅ Your pick' : currentEntry ? `⏳ ${oppName}'s pick` : '⏳ Spinning…'}
                 </span>
                 {currentEntry && turnTimeLeft != null && (
-                  <span style={{ fontWeight: 900, fontSize: '1.1rem', color: turnTimeLeft <= 5 ? '#ef4444' : turnTimeLeft <= 10 ? '#f59e0b' : '#64748b', minWidth: 36, textAlign: 'right' }}>
+                  <span style={{ fontWeight: 900, fontSize: '1.1rem', color: turnTimeLeft <= 5 ? '#FF5C7A' : turnTimeLeft <= 10 ? '#FFD23F' : '#A9B3E3', minWidth: 36, textAlign: 'right' }}>
                     {turnTimeLeft}s
                   </span>
                 )}
@@ -1105,7 +1105,7 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
 
               {(spinning || cycleEntry) && !currentEntry && (
                 <div style={{ padding: '1.25rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.875rem', textAlign: 'center', marginBottom: '0.875rem' }}>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: cycleEntry?.color ?? '#C8102E' }}>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: cycleEntry?.color ?? '#FF8A1F' }}>
                     {cycleEntry?.teamName ?? '—'}
                   </div>
                 </div>
@@ -1116,12 +1116,12 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                   <div style={{ padding: '0.75rem 1.1rem', background: currentEntry.color + '18', border: `1px solid ${currentEntry.color}44`, borderRadius: '0.75rem 0.75rem 0 0', display: 'flex', alignItems: 'center' }}>
                     <div style={{ fontWeight: 900, fontSize: '1rem', color: '#fff' }}>
                       {currentEntry.teamName}
-                      <span style={{ marginLeft: '0.5rem', fontSize: '0.75rem', opacity: 0.7 }}>{currentEntry.season}</span>
+                      <span style={{ marginLeft: '0.5rem', fontSize: '0.78rem', opacity: 0.7 }}>{currentEntry.season}</span>
                     </div>
                   </div>
                   <div style={{ background: 'var(--card)', border: `1px solid ${currentEntry.color}22`, borderTop: 'none', borderRadius: '0 0 0.75rem 0.75rem', overflow: 'hidden' }}>
                     {snakePlayers.length === 0 ? (
-                      <div style={{ padding: '1rem', textAlign: 'center', color: '#475569', fontSize: '0.85rem' }}>
+                      <div style={{ padding: '1rem', textAlign: 'center', color: '#A3AEE0', fontSize: '0.85rem' }}>
                         {currentEntry.players.filter(p => !allPickedSet.has(p.name)).length === 0
                           ? 'All players from this squad already taken'
                           : 'No players in this squad fit your composition slots'}
@@ -1142,9 +1142,9 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                       >
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text)' }}>{p.name}</div>
-                          <div style={{ fontSize: '0.65rem', color: '#64748b' }}>{p.nationality} · {p.role}</div>
+                          <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>{p.nationality} · {p.role}</div>
                         </div>
-                        <div style={{ fontSize: '0.95rem', fontWeight: 900, color: '#f59e0b', flexShrink: 0 }}>
+                        <div style={{ fontSize: '0.95rem', fontWeight: 900, color: '#FFD23F', flexShrink: 0 }}>
                           {displayOverall(p, ratingType)}
                         </div>
                         {snakeMyTurn && <div style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>→</div>}
@@ -1161,17 +1161,17 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
             <>
               {/* Room settings badge */}
               <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.625rem', flexWrap: 'wrap' }}>
-                <div style={{ padding: '0.3rem 0.65rem', background: ratingType === 'prime' ? '#a855f722' : '#C8102E22', border: `1px solid ${ratingType === 'prime' ? '#a855f755' : '#C8102E55'}`, borderRadius: '999px', fontSize: '0.65rem', fontWeight: 800, color: ratingType === 'prime' ? '#a855f7' : '#C8102E', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                <div style={{ padding: '0.3rem 0.65rem', background: ratingType === 'prime' ? '#a855f722' : '#FF8A1F22', border: `1px solid ${ratingType === 'prime' ? '#a855f755' : '#FF8A1F55'}`, borderRadius: '999px', fontSize: '0.78rem', fontWeight: 800, color: ratingType === 'prime' ? '#a855f7' : '#FF8A1F', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                   {ratingType === 'prime' ? '⚡' : '🏏'} {ratingType === 'prime' ? 'Prime Ratings' : 'Season Ratings'}
                 </div>
-                <div style={{ padding: '0.3rem 0.65rem', background: '#f59e0b18', border: '1px solid #f59e0b44', borderRadius: '999px', fontSize: '0.65rem', fontWeight: 800, color: '#f59e0b', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                <div style={{ padding: '0.3rem 0.65rem', background: '#FFD23F18', border: '1px solid #FFD23F44', borderRadius: '999px', fontSize: '0.78rem', fontWeight: 800, color: '#FFD23F', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                   📅 {seasonRange.min}–{seasonRange.max}
                 </div>
               </div>
 
               {/* Waiting for next player */}
               {!currentPlayer && (
-                <div style={{ padding: '2rem', textAlign: 'center', color: '#475569', fontSize: '0.9rem', fontWeight: 600 }}>
+                <div style={{ padding: '2rem', textAlign: 'center', color: '#A3AEE0', fontSize: '0.9rem', fontWeight: 600 }}>
                   ⏳ Waiting for next player…
                 </div>
               )}
@@ -1185,16 +1185,16 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: '1.3rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.2rem' }}>{currentPlayer.name}</div>
                       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                        <span style={{ fontSize: '0.7rem', fontWeight: 700, color: roleColor(currentPlayer.role), background: roleColor(currentPlayer.role) + '22', padding: '0.15rem 0.5rem', borderRadius: '999px' }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: roleColor(currentPlayer.role), background: roleColor(currentPlayer.role) + '22', padding: '0.15rem 0.5rem', borderRadius: '999px' }}>
                           {currentPlayer.role}
                         </span>
-                        <span style={{ fontSize: '0.7rem', color: '#64748b' }}>{currentPlayer.nationality}</span>
-                        <span style={{ fontSize: '0.7rem', color: '#64748b' }}>{currentPlayer.teamName} · {currentPlayer.season}</span>
+                        <span style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>{currentPlayer.nationality}</span>
+                        <span style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>{currentPlayer.teamName} · {currentPlayer.season}</span>
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontSize: '2rem', fontWeight: 900, color: '#f59e0b', lineHeight: 1 }}>{displayOverall(currentPlayer, ratingType)}</div>
-                      <div style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 700 }}>RATING</div>
+                      <div style={{ fontSize: '2rem', fontWeight: 900, color: '#FFD23F', lineHeight: 1 }}>{displayOverall(currentPlayer, ratingType)}</div>
+                      <div style={{ fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700 }}>RATING</div>
                     </div>
                   </div>
 
@@ -1229,29 +1229,29 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                         {/* Base price + timer */}
                         <div style={{ padding: '0.6rem 1.25rem', borderBottom: '1px solid var(--border2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                           <div>
-                            <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 700 }}>Base </span>
-                            <span style={{ fontSize: '1rem', fontWeight: 900, color: '#22c55e' }}>₹{bp}cr</span>
+                            <span style={{ fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700 }}>Base </span>
+                            <span style={{ fontSize: '1rem', fontWeight: 900, color: '#B8F23C' }}>₹{bp}cr</span>
                             {currentBid && (
-                              <span style={{ marginLeft: '0.75rem', fontSize: '0.72rem', color: '#64748b' }}>
-                                Current: <span style={{ color: '#f59e0b', fontWeight: 900 }}>₹{currentBid}cr</span>
+                              <span style={{ marginLeft: '0.75rem', fontSize: '0.78rem', color: '#A9B3E3' }}>
+                                Current: <span style={{ color: '#FFD23F', fontWeight: 900 }}>₹{currentBid}cr</span>
                               </span>
                             )}
                           </div>
                           {countdown != null && (
-                            <span style={{ fontSize: '1.4rem', fontWeight: 900, color: countdown <= 4 ? '#ef4444' : countdown <= 8 ? '#f59e0b' : '#64748b', minWidth: 48, textAlign: 'right' }}>
+                            <span style={{ fontSize: '1.4rem', fontWeight: 900, color: countdown <= 4 ? '#FF5C7A' : countdown <= 8 ? '#FFD23F' : '#A9B3E3', minWidth: 48, textAlign: 'right' }}>
                               {countdown}s
                             </span>
                           )}
                         </div>
 
                         {/* Status bar */}
-                        <div style={{ padding: '0.5rem 1.25rem', borderBottom: '1px solid var(--border2)', fontSize: '0.75rem', fontWeight: 700, color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div style={{ padding: '0.5rem 1.25rem', borderBottom: '1px solid var(--border2)', fontSize: '0.78rem', fontWeight: 700, color: '#A9B3E3', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                           <span>
                             {auctionPhase === 'open' && !currentBid && '🔔 Open — place the first bid or pass'}
                             {auctionPhase === 'war' && iAmBidder && `⏳ Your bid of ₹${currentBid}cr — waiting for ${oppName}…`}
                             {auctionPhase === 'war' && !iAmBidder && currentBid && `🔥 ${oppName} bid ₹${currentBid}cr — ${iHaveEverBid ? 'counter or stand' : 'counter or pass'}`}
                           </span>
-                          {oppHasFolded && <span style={{ color: '#ef4444', fontSize: '0.68rem' }}>{oppName} passed</span>}
+                          {oppHasFolded && <span style={{ color: '#FF5C7A', fontSize: '0.78rem' }}>{oppName} passed</span>}
                         </div>
 
                         {/* Bid actions */}
@@ -1261,11 +1261,11 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                             // Driven by countdown (= room.auction_bid.bid_deadline from DB),
                             // so it resets automatically the moment applyRoomUpdate fires
                             // with a new player or null pick. Cannot get permanently stuck.
-                            <div style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 700, textAlign: 'center', padding: '0.75rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.5rem' }}>
+                            <div style={{ fontSize: '0.8rem', color: '#C3CBF2', fontWeight: 700, textAlign: 'center', padding: '0.75rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.5rem' }}>
                               ⏳ Resolving auction…
                             </div>
                           ) : autoBlocked ? (
-                            <div style={{ fontSize: '0.75rem', color: '#f59e0b', fontWeight: 700, textAlign: 'center', padding: '0.6rem', background: '#1a0d00', border: '1px solid #f59e0b33', borderRadius: '0.5rem' }}>
+                            <div style={{ fontSize: '0.78rem', color: '#FFD23F', fontWeight: 700, textAlign: 'center', padding: '0.6rem', background: '#1a0d00', border: '1px solid #FFD23F33', borderRadius: '0.5rem' }}>
                               {teamFull        ? '⚠️ Squad full — auto-passed'
                               : cantAfford     ? `⚠️ Can't afford ₹${minNextBid}cr — auto-passed`
                               : overseasBlocked ? '⚠️ Overseas limit reached — auto-passed'
@@ -1273,17 +1273,17 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                               :                  '⚠️ Composition full for this role — auto-passed'}
                             </div>
                           ) : iHaveFolded ? (
-                            <div style={{ fontSize: '0.75rem', color: '#ef4444', fontWeight: 700, textAlign: 'center', padding: '0.6rem', background: '#1a0d0d', border: '1px solid #ef444433', borderRadius: '0.5rem' }}>
+                            <div style={{ fontSize: '0.78rem', color: '#FF5C7A', fontWeight: 700, textAlign: 'center', padding: '0.6rem', background: '#1a0d0d', border: '1px solid #FF5C7A33', borderRadius: '0.5rem' }}>
                               {iAmBidder && currentBid
                                 ? `⏸️ Bid standing — ₹${currentBid}cr`
                                 : '⏸️ You passed'}
                             </div>
                           ) : iAmBidder && auctionPhase === 'war' ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                              <div style={{ fontSize: '0.75rem', color: '#C8102E', fontWeight: 700, textAlign: 'center', padding: '0.5rem', background: '#0d1020', border: '1px solid #C8102E33', borderRadius: '0.4rem' }}>
+                              <div style={{ fontSize: '0.78rem', color: '#FF8A1F', fontWeight: 700, textAlign: 'center', padding: '0.5rem', background: '#0d1020', border: '1px solid #FF8A1F33', borderRadius: '0.4rem' }}>
                                 ✅ You bid ₹{currentBid}cr — waiting for {oppName}
                               </div>
-                              <button onClick={foldBid} style={{ width: '100%', padding: '0.5rem', background: '#1a0d0d', border: '1px solid #ef444444', borderRadius: '0.4rem', color: '#ef4444', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}>
+                              <button onClick={foldBid} style={{ width: '100%', padding: '0.5rem', background: '#1a0d0d', border: '1px solid #FF5C7A44', borderRadius: '0.4rem', color: '#FF5C7A', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}>
                                 ⏸️ Stand — lock bid at ₹{currentBid}cr
                               </button>
                             </div>
@@ -1295,12 +1295,12 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                                 disabled={!canBid}
                                 style={{
                                   width: '100%', padding: '0.75rem', marginBottom: '0.5rem',
-                                  background: canBid ? '#C8102E' : 'var(--border2)',
-                                  color: canBid ? '#fff' : '#475569',
+                                  background: canBid ? '#FF8A1F' : 'var(--border2)',
+                                  color: canBid ? '#fff' : '#A3AEE0',
                                   border: 'none', borderRadius: '0.5rem',
                                   fontSize: '0.9rem', fontWeight: 900,
                                   cursor: canBid ? 'pointer' : 'not-allowed',
-                                  boxShadow: canBid ? '0 4px 16px rgba(200,16,46,0.35)' : 'none',
+                                  boxShadow: canBid ? '0 4px 16px rgba(255,138,31,0.35)' : 'none',
                                   transition: 'all 0.12s',
                                 }}
                               >
@@ -1310,7 +1310,7 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                               {/* Stand / Pass button — label depends on whether user has bid before */}
                               <button
                                 onClick={foldBid}
-                                style={{ width: '100%', padding: '0.6rem', background: '#1a0d0d', border: '1px solid #ef444444', borderRadius: '0.4rem', color: '#ef4444', fontSize: '0.82rem', fontWeight: 800, cursor: 'pointer' }}
+                                style={{ width: '100%', padding: '0.6rem', background: '#1a0d0d', border: '1px solid #FF5C7A44', borderRadius: '0.4rem', color: '#FF5C7A', fontSize: '0.82rem', fontWeight: 800, cursor: 'pointer' }}
                               >
                                 {iHaveEverBid ? "⏸️ Stand — don't counter" : '⏸️ Pass — skip this player'}
                               </button>
@@ -1329,9 +1329,9 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                                       disabled={!canBid || !affordable}
                                       style={{
                                         padding: '0.65rem 0.25rem', fontWeight: 900, fontSize: '0.78rem',
-                                        background: (!canBid || !affordable) ? 'var(--border2)' : 'linear-gradient(135deg, #22c55e22, #22c55e11)',
-                                        color: (!canBid || !affordable) ? '#475569' : '#22c55e',
-                                        border: `1px solid ${(!canBid || !affordable) ? 'var(--border)' : '#22c55e55'}`,
+                                        background: (!canBid || !affordable) ? 'var(--border2)' : 'linear-gradient(135deg, #B8F23C22, #B8F23C11)',
+                                        color: (!canBid || !affordable) ? '#A3AEE0' : '#B8F23C',
+                                        border: `1px solid ${(!canBid || !affordable) ? 'var(--border)' : '#B8F23C55'}`,
                                         borderRadius: '0.4rem', cursor: (!canBid || !affordable) ? 'not-allowed' : 'pointer',
                                         transition: 'all 0.12s',
                                       }}
@@ -1346,7 +1346,7 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                               {!showManualBid ? (
                                 <button
                                   onClick={() => setShowManualBid(true)}
-                                  style={{ width: '100%', padding: '0.5rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.4rem', color: '#94a3b8', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', marginBottom: '0.5rem' }}
+                                  style={{ width: '100%', padding: '0.5rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.4rem', color: '#C3CBF2', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', marginBottom: '0.5rem' }}
                                 >
                                   ✏️ Manual Bid
                                 </button>
@@ -1363,18 +1363,18 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
                                   <button
                                     onClick={() => { const v = parseFloat(manualBidVal); if (!isNaN(v) && v >= minNextBid) placeBid(v) }}
                                     disabled={!manualBidVal || parseFloat(manualBidVal) < minNextBid || parseFloat(manualBidVal) > (myBudget ?? 0)}
-                                    style={{ padding: '0.5rem 0.875rem', background: '#C8102E', color: '#fff', border: 'none', borderRadius: '0.4rem', fontWeight: 800, cursor: 'pointer', fontSize: '0.82rem', whiteSpace: 'nowrap' }}
+                                    style={{ padding: '0.5rem 0.875rem', background: '#FF8A1F', color: '#0A0F2C', border: 'none', borderRadius: '0.4rem', fontWeight: 800, cursor: 'pointer', fontSize: '0.82rem', whiteSpace: 'nowrap' }}
                                   >
                                     Bid
                                   </button>
-                                  <button onClick={() => { setShowManualBid(false); setManualBidVal('') }} style={{ padding: '0.5rem 0.5rem', background: 'none', border: '1px solid var(--border)', borderRadius: '0.4rem', color: '#64748b', cursor: 'pointer', fontSize: '0.75rem' }}>✕</button>
+                                  <button onClick={() => { setShowManualBid(false); setManualBidVal('') }} style={{ padding: '0.5rem 0.5rem', background: 'none', border: '1px solid var(--border)', borderRadius: '0.4rem', color: '#A9B3E3', cursor: 'pointer', fontSize: '0.78rem' }}>✕</button>
                                 </div>
                               )}
 
                               {/* Stand / Pass button — when a bid exists and it's opponent's turn */}
                               <button
                                 onClick={foldBid}
-                                style={{ width: '100%', padding: '0.6rem', background: '#1a0d0d', border: '1px solid #ef444444', borderRadius: '0.4rem', color: '#ef4444', fontSize: '0.82rem', fontWeight: 800, cursor: 'pointer' }}
+                                style={{ width: '100%', padding: '0.6rem', background: '#1a0d0d', border: '1px solid #FF5C7A44', borderRadius: '0.4rem', color: '#FF5C7A', fontSize: '0.82rem', fontWeight: 800, cursor: 'pointer' }}
                               >
                                 {iHaveEverBid
                                   ? '⏸️ Stand — done bidding'
@@ -1391,7 +1391,7 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
 
               {/* Last result banner */}
               {lastResult && (
-                <div style={{ marginTop: '0.75rem', padding: '0.6rem 1rem', borderRadius: '0.5rem', fontSize: '0.8rem', fontWeight: 700, animation: 'fade-in 0.3s ease both', background: lastResult.skipped ? 'var(--card)' : '#0d1a0d', border: `1px solid ${lastResult.skipped ? 'var(--border)' : '#22c55e44'}`, color: lastResult.skipped ? '#475569' : '#86efac' }}>
+                <div style={{ marginTop: '0.75rem', padding: '0.6rem 1rem', borderRadius: '0.5rem', fontSize: '0.8rem', fontWeight: 700, animation: 'fade-in 0.3s ease both', background: lastResult.skipped ? 'var(--card)' : '#0d1a0d', border: `1px solid ${lastResult.skipped ? 'var(--border)' : '#B8F23C44'}`, color: lastResult.skipped ? '#A3AEE0' : '#86efac' }}>
                   {lastResult.skipped
                     ? `⏭ ${lastResult.player.name} — skipped`
                     : `✅ ${lastResult.winner} got ${lastResult.player.name} for ₹${lastResult.price}cr`}
@@ -1400,7 +1400,7 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
 
               {/* Skip banner — shown briefly when a player is ineligible for all teams */}
               {skipBanner && (
-                <div style={{ marginTop: '0.5rem', padding: '0.5rem 1rem', borderRadius: '0.5rem', fontSize: '0.75rem', fontWeight: 700, animation: 'fade-in 0.2s ease both', background: 'var(--card)', border: '1px solid var(--border)', color: '#64748b' }}>
+                <div style={{ marginTop: '0.5rem', padding: '0.5rem 1rem', borderRadius: '0.5rem', fontSize: '0.78rem', fontWeight: 700, animation: 'fade-in 0.2s ease both', background: 'var(--card)', border: '1px solid var(--border)', color: '#A9B3E3' }}>
                   ⏭ {skipBanner}
                 </div>
               )}
@@ -1417,15 +1417,15 @@ export default function H2HDraft({ room: initialRoom, uid, onDone, onBack, onIni
 
 function TeamColumn({ name, team, budget, highlight }) {
   return (
-    <div style={{ background: 'var(--card)', border: `1px solid ${highlight ? '#C8102E44' : 'var(--border)'}`, borderRadius: '0.75rem', overflow: 'hidden' }}>
+    <div style={{ background: 'var(--card)', border: `1px solid ${highlight ? '#FF8A1F44' : 'var(--border)'}`, borderRadius: '0.75rem', overflow: 'hidden' }}>
       <div style={{ padding: '0.5rem 0.75rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: highlight ? '#C8102E' : '#64748b' }}>{name} ({team.length}/11)</div>
-        {budget != null && <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#22c55e' }}>₹{budget}cr</div>}
+        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: highlight ? '#FF8A1F' : '#A9B3E3' }}>{name} ({team.length}/11)</div>
+        {budget != null && <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#B8F23C' }}>₹{budget}cr</div>}
       </div>
       {team.map((p, i) => (
         <div key={p.id ?? p.name ?? i} style={{ padding: '0.3rem 0.75rem', borderBottom: i < team.length - 1 ? '1px solid var(--border2)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
-          <div style={{ fontSize: '0.65rem', fontWeight: 900, color: '#f59e0b', flexShrink: 0 }}>{scaleDisplay(p.overall)}</div>
+          <div style={{ fontSize: '0.78rem', color: '#C3CBF2', fontWeight: 600, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+          <div style={{ fontSize: '0.78rem', fontWeight: 900, color: '#FFD23F', flexShrink: 0 }}>{scaleDisplay(p.overall)}</div>
         </div>
       ))}
     </div>
@@ -1460,12 +1460,12 @@ function DraftDone({ room, uid, onDone, onInitSharedLeague, onSharedLeague }) {
         <div style={{ textAlign: 'center', padding: '2rem' }}>
           <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🏏</div>
           <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.5rem' }}>Draft Complete!</div>
-          <div style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '2rem' }}>Both squads are set. The IPL season begins now.</div>
+          <div style={{ fontSize: '0.85rem', color: '#A9B3E3', marginBottom: '2rem' }}>Both squads are set. The IPL season begins now.</div>
           <button
             onClick={() => onDone(room)}
-            style={{ padding: '0.875rem 2rem', background: 'linear-gradient(135deg, #f59e0b, #d97706)', color: 'var(--bg)', border: 'none', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: 'pointer' }}
+            style={{ padding: '0.875rem 2rem', background: 'linear-gradient(135deg, #FFD23F, #d97706)', color: 'var(--bg)', border: 'none', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: 'pointer' }}
           >
-            🏏 Start Season →
+            Start Season
           </button>
         </div>
       </div>
@@ -1478,10 +1478,10 @@ function DraftDone({ room, uid, onDone, onInitSharedLeague, onSharedLeague }) {
       <div style={{ textAlign: 'center', padding: '2rem', maxWidth: 360 }}>
         <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🏟️</div>
         <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.5rem' }}>Draft Complete!</div>
-        <div style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '0.5rem', lineHeight: 1.6 }}>
+        <div style={{ fontSize: '0.82rem', color: '#A9B3E3', marginBottom: '0.5rem', lineHeight: 1.6 }}>
           Both squads locked in. You're about to compete in the same IPL together — one league, one trophy.
         </div>
-        <div style={{ fontSize: '0.78rem', color: '#f59e0b', fontWeight: 700, marginBottom: '2rem' }}>
+        <div style={{ fontSize: '0.78rem', color: '#FFD23F', fontWeight: 700, marginBottom: '2rem' }}>
           Your teams will clash head-to-head mid-season.
         </div>
 
@@ -1493,12 +1493,12 @@ function DraftDone({ room, uid, onDone, onInitSharedLeague, onSharedLeague }) {
               // transition handled by parent watching tournament field
             }}
             disabled={loading}
-            style={{ padding: '0.875rem 2rem', background: loading ? 'var(--border2)' : 'linear-gradient(135deg, #f59e0b, #d97706)', color: loading ? '#64748b' : 'var(--bg)', border: 'none', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: loading ? 'wait' : 'pointer', width: '100%' }}
+            style={{ padding: '0.875rem 2rem', background: loading ? 'var(--border2)' : 'linear-gradient(135deg, #FFD23F, #d97706)', color: loading ? '#A9B3E3' : 'var(--bg)', border: 'none', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: loading ? 'wait' : 'pointer', width: '100%' }}
           >
-            {loading ? '⏳ Setting up league…' : '🏟️ Start Shared League →'}
+            {loading ? '⏳ Setting up league…' : '🏟️ Start Shared League'}
           </button>
         ) : (
-          <div style={{ padding: '1rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.75rem', color: '#64748b', fontSize: '0.88rem', fontWeight: 600 }}>
+          <div style={{ padding: '1rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.75rem', color: '#A9B3E3', fontSize: '0.88rem', fontWeight: 600 }}>
             ⏳ Waiting for host to start the league…
           </div>
         )}

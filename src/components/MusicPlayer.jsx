@@ -77,7 +77,7 @@ export default function MusicPlayer() {
   return (
     <div
       ref={panelRef}
-      style={{
+      className="music-fab" style={{
         position: 'fixed', bottom: '1.25rem', right: '1.25rem',
         zIndex: 8000,
         display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem',

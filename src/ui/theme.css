@@ -176,3 +176,12 @@ button:focus-visible, [role='button']:focus-visible, input:focus-visible { outli
 .pc-plate b { display: block; font: italic 900 1.7rem/1 var(--display); margin-bottom: .35rem; } .pc-plate span { font-size: 1rem; opacity: .85; }
 .pc-plate.big { background: linear-gradient(100deg, var(--saffron), #ffb347); color: var(--ink); padding-block: 1.9rem; } .pc-plate.big b { font-size: 2.6rem; }
 .pc-plate:hover { filter: brightness(1.08); } .pc-plate:active { translate: 0 3px; }
+
+/* ── Older screens share the same voice: display type, bevelled primary actions, readable fields ── */
+#root [style*="font-weight: 900"]:not(i) { font-family: var(--display); font-style: italic; letter-spacing: 0 !important; }
+#root button[style*="background: rgb(255, 138, 31)"]:not(:disabled) { background: linear-gradient(180deg, #FFA545, #FF8A1F 55%, #F57606) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 0 #A84700 !important; color: var(--ink) !important; font-family: var(--display) !important; font-style: italic; font-weight: 900 !important; font-size: max(1.15rem, 1em) !important; min-height: 48px; transition: transform .12s; }
+#root button[style*="background: rgb(255, 138, 31)"]:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #A84700 !important; }
+#root button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#root input:not([type=range]):not([type=checkbox]) { background: #0D1338 !important; border: 2px solid #37448F !important; color: var(--flood) !important; border-radius: 5px !important; min-height: 48px; font-size: 1rem !important; }
+#root input:not([type=range]):not([type=checkbox]):focus { border-color: var(--saffron) !important; }
+#root input::placeholder { color: #8793CC; opacity: 1; }

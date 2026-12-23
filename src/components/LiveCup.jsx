@@ -70,7 +70,7 @@ function leagueMatchCount(mode) {
 function Card({ children, style }) {
   return (
     <div style={{
-      background: 'rgba(8,8,14,0.72)',
+      background: 'rgba(18,26,69,0.72)',
       border: '1.5px solid rgba(255,255,255,0.11)',
       borderRadius: '1rem',
       padding: '1.25rem',
@@ -81,7 +81,7 @@ function Card({ children, style }) {
   )
 }
 
-function Pill({ children, color = '#C8102E' }) {
+function Pill({ children, color = '#FF8A1F' }) {
   return (
     <span style={{
       display: 'inline-block',
@@ -89,11 +89,11 @@ function Pill({ children, color = '#C8102E' }) {
       background: `${color}22`,
       border: `1px solid ${color}55`,
       borderRadius: '999px',
-      fontSize: '0.62rem',
+      fontSize: '0.78rem',
       fontWeight: 800,
       color,
-      letterSpacing: '0.08em',
-      textTransform: 'uppercase',
+      letterSpacing: 0,
+      textTransform: 'none',
     }}>
       {children}
     </span>
@@ -107,7 +107,7 @@ function PrimaryBtn({ onClick, disabled, children, style }) {
       disabled={disabled}
       style={{
         padding: '0.75rem 1.5rem',
-        background: disabled ? 'rgba(255,255,255,0.07)' : 'linear-gradient(135deg,#C8102E,#9b0e24)',
+        background: disabled ? 'rgba(255,255,255,0.07)' : 'linear-gradient(135deg,#FF8A1F,#9b0e24)',
         color: disabled ? 'rgba(255,255,255,0.3)' : '#fff',
         border: 'none',
         borderRadius: '0.625rem',
@@ -150,15 +150,15 @@ function PlayerRow({ player, isMe }) {
     <div style={{
       display: 'flex', alignItems: 'center', gap: '0.75rem',
       padding: '0.6rem 0.875rem',
-      background: isMe ? 'rgba(200,16,46,0.08)' : 'rgba(255,255,255,0.03)',
-      border: `1px solid ${isMe ? 'rgba(200,16,46,0.25)' : 'rgba(255,255,255,0.07)'}`,
+      background: isMe ? 'rgba(255,138,31,0.08)' : 'rgba(255,255,255,0.03)',
+      border: `1px solid ${isMe ? 'rgba(255,138,31,0.25)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius: '0.625rem',
       marginBottom: '0.4rem',
     }}>
       <div style={{
         width: 10, height: 10, borderRadius: '50%',
-        background: ready ? '#22c55e' : '#475569',
-        boxShadow: ready ? '0 0 6px #22c55e88' : 'none',
+        background: ready ? '#B8F23C' : '#A3AEE0',
+        boxShadow: ready ? '0 0 6px #B8F23C88' : 'none',
         flexShrink: 0,
       }} />
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -166,12 +166,12 @@ function PlayerRow({ player, isMe }) {
           {player.display_name}{isMe ? ' (you)' : ''}
         </div>
         {player.team_name && (
-          <div style={{ fontSize: '0.68rem', color: '#64748b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: '0.78rem', color: '#A9B3E3', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {player.team_name}
           </div>
         )}
       </div>
-      <div style={{ fontSize: '0.7rem', color: ready ? '#22c55e' : '#475569', fontWeight: 800, flexShrink: 0 }}>
+      <div style={{ fontSize: '0.78rem', color: ready ? '#B8F23C' : '#A3AEE0', fontWeight: 800, flexShrink: 0 }}>
         {ready ? '✓ Ready' : 'Drafting…'}
       </div>
     </div>
@@ -191,23 +191,23 @@ function TableRow({ rank, player, isMe }) {
       gap: '0.25rem',
       alignItems: 'center',
       padding: '0.45rem 0.625rem',
-      background: isMe ? 'rgba(200,16,46,0.08)' : (rank <= 4 ? 'rgba(34,197,94,0.04)' : 'transparent'),
-      border: `1px solid ${isMe ? 'rgba(200,16,46,0.25)' : 'transparent'}`,
+      background: isMe ? 'rgba(255,138,31,0.08)' : (rank <= 4 ? 'rgba(34,197,94,0.04)' : 'transparent'),
+      border: `1px solid ${isMe ? 'rgba(255,138,31,0.25)' : 'transparent'}`,
       borderRadius: '0.5rem',
       marginBottom: '0.2rem',
       fontSize: '0.78rem',
     }}>
-      <div style={{ color: rank <= 4 ? '#22c55e' : '#64748b', fontWeight: 800, textAlign: 'center' }}>
+      <div style={{ color: rank <= 4 ? '#B8F23C' : '#A9B3E3', fontWeight: 800, textAlign: 'center' }}>
         {rank <= 4 ? `Q${rank}` : rank}
       </div>
       <div style={{ fontWeight: 800, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {player.display_name}{isMe ? ' ★' : ''}
-        {player.team_name ? <span style={{ color: '#64748b', fontWeight: 600 }}> · {player.team_name}</span> : null}
+        {player.team_name ? <span style={{ color: '#A9B3E3', fontWeight: 600 }}> · {player.team_name}</span> : null}
       </div>
-      <div style={{ textAlign: 'center', color: '#64748b' }}>{played}</div>
-      <div style={{ textAlign: 'center', color: '#22c55e', fontWeight: 700 }}>{won}</div>
-      <div style={{ textAlign: 'center', color: '#ef4444', fontWeight: 700 }}>{lost}</div>
-      <div style={{ textAlign: 'center', color: '#f59e0b', fontWeight: 800 }}>{pts}</div>
+      <div style={{ textAlign: 'center', color: '#A9B3E3' }}>{played}</div>
+      <div style={{ textAlign: 'center', color: '#B8F23C', fontWeight: 700 }}>{won}</div>
+      <div style={{ textAlign: 'center', color: '#FF5C7A', fontWeight: 700 }}>{lost}</div>
+      <div style={{ textAlign: 'center', color: '#FFD23F', fontWeight: 800 }}>{pts}</div>
     </div>
   )
 }
@@ -594,7 +594,7 @@ export default function LiveCup({
       await sb.from('live_cup_fixtures').insert(allFixtures)
     }
 
-    // Update room status → playing
+    // Update room status playing
     await sb.from('live_cup_rooms').update({ status: 'playing', started_at: new Date().toISOString() }).eq('id', room.id)
   }
 
@@ -655,12 +655,12 @@ export default function LiveCup({
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
           <button
             onClick={onHome}
-            style={{ background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.35)', color: '#C8102E', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}
+            style={{ background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)', color: '#FF8A1F', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}
           >
-            🏠 Home
+            Home
           </button>
-          <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-            ⚡ Live Friends Cup
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>
+            Live Friends Cup
           </div>
         </div>
         {content}
@@ -674,16 +674,16 @@ export default function LiveCup({
       <>
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
           <div style={{ fontSize: isMobile ? '1.8rem' : '2.2rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.35rem' }}>
-            ⚡ Live Friends Cup
+            Live Friends Cup
           </div>
-          <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+          <div style={{ fontSize: '0.82rem', color: '#A9B3E3' }}>
             Draft your squad live with friends. Same fixtures, shared table, one champion.
           </div>
         </div>
 
         {/* Name input */}
         <Card style={{ marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.5rem' }}>
             Your display name
           </div>
           <input
@@ -704,21 +704,21 @@ export default function LiveCup({
 
         {/* Create */}
         <Card style={{ marginBottom: '0.75rem' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.375rem' }}>
-            🏠 Create a room
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.375rem' }}>
+            Create a room
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '0.875rem' }}>
+          <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginBottom: '0.875rem' }}>
             Get a 6-letter code to share with friends. You pick the mode.
           </div>
           <PrimaryBtn onClick={handleCreate} disabled={!nameInput.trim() || isCreating} style={{ width: '100%' }}>
-            {isCreating ? 'Creating…' : 'Create Room →'}
+            {isCreating ? 'Creating…' : 'Create Room'}
           </PrimaryBtn>
         </Card>
 
         {/* Join */}
         <Card>
-          <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.375rem' }}>
-            🔗 Join a room
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.375rem' }}>
+            Join a room
           </div>
           <input
             value={joinCode}
@@ -728,16 +728,16 @@ export default function LiveCup({
             style={{
               width: '100%', padding: '0.625rem 0.75rem',
               background: 'rgba(255,255,255,0.05)',
-              border: `1px solid ${joinError ? '#ef4444' : 'rgba(255,255,255,0.12)'}`,
+              border: `1px solid ${joinError ? '#FF5C7A' : 'rgba(255,255,255,0.12)'}`,
               borderRadius: '0.5rem',
               color: 'var(--text)', fontSize: '0.9rem', fontWeight: 700,
-              outline: 'none', boxSizing: 'border-box', letterSpacing: '0.15em',
-              textTransform: 'uppercase', marginBottom: '0.5rem',
+              outline: 'none', boxSizing: 'border-box', letterSpacing: 0,
+              textTransform: 'none', marginBottom: '0.5rem',
             }}
           />
-          {joinError && <div style={{ fontSize: '0.72rem', color: '#ef4444', marginBottom: '0.5rem' }}>{joinError}</div>}
+          {joinError && <div style={{ fontSize: '0.78rem', color: '#FF5C7A', marginBottom: '0.5rem' }}>{joinError}</div>}
           <PrimaryBtn onClick={handleJoin} disabled={!nameInput.trim() || joinCode.length < 6} style={{ width: '100%' }}>
-            Join Room →
+            Join Room
           </PrimaryBtn>
         </Card>
       </>
@@ -757,17 +757,17 @@ export default function LiveCup({
       <>
         {/* Room header */}
         <Card style={{ marginBottom: '1rem', textAlign: 'center' }}>
-          <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.25rem' }}>
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.25rem' }}>
             Room Code
           </div>
-          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--text)', letterSpacing: '0.18em', marginBottom: '0.25rem' }}>
+          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--text)', letterSpacing: 0, marginBottom: '0.25rem' }}>
             {room?.code}
           </div>
           <button
             onClick={() => {
               try { navigator.clipboard.writeText(shareLink) } catch {}
             }}
-            style={{ fontSize: '0.72rem', color: '#6366f1', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}
+            style={{ fontSize: '0.78rem', color: '#6366f1', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}
           >
             📋 Copy invite link
           </button>
@@ -776,9 +776,9 @@ export default function LiveCup({
         {/* Settings panel: host configures, others see read-only mode */}
         {amHost ? (
           <Card style={{ marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.75rem' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.75rem' }}>
               Room Settings — only you see this
-              {settingsSaved && <span style={{ color: '#22c55e', marginLeft: '0.5rem', textTransform: 'none', fontWeight: 700 }}>✓ Saved</span>}
+              {settingsSaved && <span style={{ color: '#B8F23C', marginLeft: '0.5rem', textTransform: 'none', fontWeight: 700 }}>✓ Saved</span>}
             </div>
             <CupSettingsScreen
               initialMode={room?.mode ?? 'ipl'}
@@ -789,9 +789,9 @@ export default function LiveCup({
           </Card>
         ) : room?.mode ? (
           <Card style={{ marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.25rem' }}>Mode</div>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.25rem' }}>Mode</div>
             <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text)' }}>
-              {room.mode === 'ipl' ? '🏏 IPL' : room.mode === 't20-wc' ? '⚡ T20 WC' : '🌍 ODI WC'}
+              {room.mode === 'ipl' ? 'IPL' : room.mode === 't20-wc' ? 'T20 WC' : 'ODI WC'}
             </div>
           </Card>
         ) : null}
@@ -799,7 +799,7 @@ export default function LiveCup({
         {/* Team name */}
         {!myPlayer?.ready && (
           <Card style={{ marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.62rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.5rem' }}>
               Your team name (optional)
             </div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -825,15 +825,15 @@ export default function LiveCup({
         {/* Player list */}
         <Card style={{ marginBottom: '1rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.625rem' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text)' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text)' }}>
               Players ({players.length}/10)
             </div>
-            <Pill color={readyCount === players.length && players.length > 0 ? '#22c55e' : '#f59e0b'}>
+            <Pill color={readyCount === players.length && players.length > 0 ? '#B8F23C' : '#FFD23F'}>
               {readyCount}/{players.length} ready
             </Pill>
           </div>
           {players.length === 0 ? (
-            <div style={{ fontSize: '0.78rem', color: '#475569', textAlign: 'center', padding: '0.875rem' }}>
+            <div style={{ fontSize: '0.78rem', color: '#A3AEE0', textAlign: 'center', padding: '0.875rem' }}>
               Waiting for players to join…
             </div>
           ) : (
@@ -846,12 +846,12 @@ export default function LiveCup({
         {/* Draft button (available for anyone who hasn't drafted yet) */}
         {!myPlayer?.ready && phase !== 'drafting-wait' && (
           <PrimaryBtn onClick={handleStartDraft} style={{ width: '100%', marginBottom: '0.625rem' }}>
-            🏏 Draft My Team →
+            Draft My Team
           </PrimaryBtn>
         )}
 
         {phase === 'drafting-wait' && (
-          <Card style={{ textAlign: 'center', marginBottom: '1rem', background: 'rgba(200,16,46,0.08)', borderColor: 'rgba(200,16,46,0.3)' }}>
+          <Card style={{ textAlign: 'center', marginBottom: '1rem', background: 'rgba(255,138,31,0.08)', borderColor: 'rgba(255,138,31,0.3)' }}>
             <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#ff4d6d' }}>
               Complete the draft to mark yourself ready ✓
             </div>
@@ -860,7 +860,7 @@ export default function LiveCup({
 
         {myPlayer?.ready && (
           <Card style={{ textAlign: 'center', marginBottom: '1rem', background: 'rgba(34,197,94,0.07)', borderColor: 'rgba(34,197,94,0.3)' }}>
-            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#22c55e' }}>
+            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#B8F23C' }}>
               ✓ Team drafted! Waiting for others…
             </div>
           </Card>
@@ -874,13 +874,13 @@ export default function LiveCup({
             style={{ width: '100%' }}
           >
             {allReady
-              ? `🚀 Start Season (${players.length} players) →`
+              ? `🚀 Start Season (${players.length} players)`
               : `Waiting for all players to draft… (${readyCount}/${players.length})`}
           </PrimaryBtn>
         )}
 
         {!amHost && (
-          <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#475569', marginTop: '0.375rem' }}>
+          <div style={{ textAlign: 'center', fontSize: '0.78rem', color: '#A3AEE0', marginTop: '0.375rem' }}>
             Waiting for host to start the season…
           </div>
         )}
@@ -897,7 +897,7 @@ export default function LiveCup({
     return wrap(
       <>
         <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.875rem' }}>
-          📊 Live Standings
+          Live Standings
         </div>
 
         {/* Table header */}
@@ -906,11 +906,11 @@ export default function LiveCup({
           gridTemplateColumns: '28px 1fr 36px 36px 36px 48px',
           gap: '0.25rem',
           padding: '0.25rem 0.625rem',
-          fontSize: '0.62rem',
+          fontSize: '0.78rem',
           fontWeight: 800,
-          color: '#475569',
-          textTransform: 'uppercase',
-          letterSpacing: '0.08em',
+          color: '#A3AEE0',
+          textTransform: 'none',
+          letterSpacing: 0,
           marginBottom: '0.25rem',
         }}>
           <div>#</div>
@@ -932,12 +932,12 @@ export default function LiveCup({
             onClick={() => setPhase('playing')}
             style={{ width: '100%', marginTop: '1rem' }}
           >
-            Back to My Season →
+            Back to My Season
           </PrimaryBtn>
         )}
 
         {myDone && (
-          <div style={{ textAlign: 'center', fontSize: '0.78rem', color: '#64748b', marginTop: '1rem' }}>
+          <div style={{ textAlign: 'center', fontSize: '0.78rem', color: '#A9B3E3', marginTop: '1rem' }}>
             Waiting for other players to finish their season…
           </div>
         )}

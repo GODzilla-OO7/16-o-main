@@ -19,7 +19,7 @@ function pickFromPool(pool, count = 3) {
 const EVENT_DEFS = {
 
   'half-century': {
-    icon: '🏏', badge: 'FIFTY ALERT', accentColor: '#f59e0b',
+    icon: '🏏', badge: 'FIFTY ALERT', accentColor: '#FFD23F',
     headline: (p) => `${p} on 49 — one more!`,
     subline:  (p, opp) => `vs ${opp} · Middle overs, team needs this fifty to keep the innings alive`,
     choiceCount: 3,
@@ -37,7 +37,7 @@ const EVENT_DEFS = {
   },
 
   'century': {
-    icon: '💯', badge: 'CENTURY BALL', accentColor: '#f59e0b',
+    icon: '💯', badge: 'CENTURY BALL', accentColor: '#FFD23F',
     headline: (p) => `${p} on 99 — the hundred!`,
     subline:  (p, opp) => `vs ${opp} · Team is building a big score — this ton could win the match`,
     choiceCount: 3,
@@ -55,7 +55,7 @@ const EVENT_DEFS = {
   },
 
   '150': {
-    icon: '🔥', badge: 'RARE MOMENT', accentColor: '#ef4444',
+    icon: '🔥', badge: 'RARE MOMENT', accentColor: '#FF5C7A',
     headline: (p) => `${p} on 149 — extraordinary!`,
     subline:  (p, opp) => `vs ${opp} · Dominating the attack — a 150 would be a career-defining knock`,
     choiceCount: 2,
@@ -86,7 +86,7 @@ const EVENT_DEFS = {
   },
 
   'hat-trick': {
-    icon: '🎳', badge: 'HAT-TRICK BALL', accentColor: '#ef4444',
+    icon: '🎳', badge: 'HAT-TRICK BALL', accentColor: '#FF5C7A',
     headline: (p) => `Hat-trick ball — ${p}!`,
     subline:  (p, opp) => `vs ${opp} · Two wickets in two balls — one more ends the innings`,
     choiceCount: 3,
@@ -104,7 +104,7 @@ const EVENT_DEFS = {
   },
 
   'catch': {
-    icon: '🙌', badge: 'CAUGHT IN THE FIELD', accentColor: '#22c55e',
+    icon: '🙌', badge: 'CAUGHT IN THE FIELD', accentColor: '#B8F23C',
     headline: (p) => `Catch! Sharp chance — ${p}!`,
     subline:  (p, opp) => `vs ${opp} · Edge flying low — take it, the batter's gone`,
     choiceCount: 3,
@@ -121,7 +121,7 @@ const EVENT_DEFS = {
   },
 
   'run-out': {
-    icon: '🏃', badge: 'RUN OUT CHANCE', accentColor: '#C8102E',
+    icon: '🏃', badge: 'RUN OUT CHANCE', accentColor: '#FF8A1F',
     headline: (p) => `Run out! ${p} — pick your end!`,
     subline:  (p, opp) => `vs ${opp} · Batter stranded mid-pitch — direct hit wins the wicket`,
     choiceCount: 2,
@@ -138,7 +138,7 @@ const EVENT_DEFS = {
   },
 
   'drs': {
-    icon: '📺', badge: 'DRS REVIEW', accentColor: '#94a3b8',
+    icon: '📺', badge: 'DRS REVIEW', accentColor: '#C3CBF2',
     headline: (p) => `OUT given — DRS or walk?`,
     subline:  (p, opp) => `vs ${opp} · Umpire raised the finger — ball-tracking will decide ${p}'s fate`,
     choiceCount: 2,
@@ -171,7 +171,7 @@ const EVENT_DEFS = {
   },
 
   'no-ball': {
-    icon: '⚠️', badge: 'NO-BALL CALL', accentColor: '#f59e0b',
+    icon: '⚠️', badge: 'NO-BALL CALL', accentColor: '#FFD23F',
     headline: (p) => `No-ball? ${p}'s foot is close!`,
     subline:  (p, opp) => `vs ${opp} · Square leg checking replays — free hit on the line`,
     choiceCount: 3,
@@ -206,7 +206,7 @@ const EVENT_DEFS = {
   },
 
   'powerplay': {
-    icon: '⚡', badge: 'POWERPLAY TIME', accentColor: '#C8102E',
+    icon: '⚡', badge: 'POWERPLAY TIME', accentColor: '#FF8A1F',
     headline: (p) => `Powerplay — ${p} opens up!`,
     subline:  (p, opp) => `vs ${opp} · Fielding circle on — first 6 overs set the total`,
     choiceCount: 3,
@@ -241,7 +241,7 @@ const EVENT_DEFS = {
   },
 
   'free-hit': {
-    icon: '🆓', badge: 'FREE HIT!', accentColor: '#22c55e',
+    icon: '🆓', badge: 'FREE HIT!', accentColor: '#B8F23C',
     headline: (p) => `FREE HIT — swing it, ${p}!`,
     subline:  (p, opp) => `vs ${opp} · No wicket possible — field is scrambled, boundary on`,
     choiceCount: 3,
@@ -259,7 +259,7 @@ const EVENT_DEFS = {
   },
 
   'lbw': {
-    icon: '☝️', badge: 'LBW APPEAL!', accentColor: '#ef4444',
+    icon: '☝️', badge: 'LBW APPEAL!', accentColor: '#FF5C7A',
     headline: (p) => `HUGE appeal! ${p} raps them on the pad!`,
     subline:  (p, opp) => `vs ${opp} · Straight one, full length — finger going up?`,
     choiceCount: 3,
@@ -328,7 +328,7 @@ const EVENT_DEFS = {
   },
 
   'review-batting': {
-    icon: '📺', badge: 'CAPTAIN\'S REVIEW', accentColor: '#94a3b8',
+    icon: '📺', badge: 'CAPTAIN\'S REVIEW', accentColor: '#C3CBF2',
     headline: (p) => `Out given! Captain — review it?`,
     subline:  (p, opp) => `vs ${opp} · Looked like an inside edge — ball tracking might save ${p}`,
     choiceCount: 2,
@@ -344,7 +344,7 @@ const EVENT_DEFS = {
   },
 
   'dropped-catch-op': {
-    icon: '🙌', badge: 'CRUCIAL CATCH', accentColor: '#22c55e',
+    icon: '🙌', badge: 'CRUCIAL CATCH', accentColor: '#B8F23C',
     headline: (p) => `Top edge! ${p} — under it!`,
     subline:  (p, opp) => `vs ${opp} · Off a slog — high and far, can they get there?`,
     choiceCount: 3,
@@ -374,18 +374,18 @@ function getOutcomeText(def, event, choice, success) {
 
 function CountdownBar({ seconds, total }) {
   const pct = (seconds / total) * 100
-  const color = pct > 50 ? '#22c55e' : pct > 25 ? '#f59e0b' : '#ef4444'
+  const color = pct > 50 ? '#B8F23C' : pct > 25 ? '#FFD23F' : '#FF5C7A'
   return (
     <div style={{ marginBottom: '1.25rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-        <span style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <span style={{ fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700, textTransform: 'none', letterSpacing: 0 }}>
           ⏱ React fast
         </span>
         <span style={{ fontSize: '1rem', fontWeight: 900, color, fontVariantNumeric: 'tabular-nums', transition: 'color 0.3s' }}>
           {seconds}s
         </span>
       </div>
-      <div style={{ height: 6, background: '#1e293b', borderRadius: 3, overflow: 'hidden' }}>
+      <div style={{ height: 6, background: '#26337F', borderRadius: 3, overflow: 'hidden' }}>
         <div style={{
           height: '100%', background: color, borderRadius: 3,
           width: `${pct}%`,
@@ -454,7 +454,7 @@ export default function MatchEvent({ event, opponent, onContinue }) {
     }}>
       <div style={{
         width: '100%', maxWidth: 440,
-        background: '#1a0508', border: `1px solid ${accentColor}44`,
+        background: '#1B2768', border: `1px solid ${accentColor}44`,
         borderRadius: '1.25rem', padding: '1.75rem',
         boxShadow: `0 0 60px ${accentColor}20`,
         animation: 'fade-in-up 0.3s ease both',
@@ -469,7 +469,7 @@ export default function MatchEvent({ event, opponent, onContinue }) {
                 display: 'inline-block', padding: '0.2rem 0.75rem',
                 background: `${accentColor}22`, border: `1px solid ${accentColor}55`,
                 borderRadius: '999px', color: accentColor,
-                fontSize: '0.65rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase',
+                fontSize: '0.78rem', fontWeight: 800, letterSpacing: 0, textTransform: 'none',
                 marginBottom: '0.6rem',
               }}>
                 {def.badge}
@@ -477,7 +477,7 @@ export default function MatchEvent({ event, opponent, onContinue }) {
               <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#f1f5f9', lineHeight: 1.25 }}>
                 {def.headline(event.playerName, opponent)}
               </div>
-              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.3rem' }}>
+              <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginTop: '0.3rem' }}>
                 {def.subline(event.playerName, opponent)}
               </div>
             </div>
@@ -494,18 +494,18 @@ export default function MatchEvent({ event, opponent, onContinue }) {
                   style={{
                     display: 'flex', alignItems: 'center', gap: '0.875rem',
                     padding: '0.8rem 1rem',
-                    background: '#060818', border: '1px solid #1a2550',
+                    background: '#0D1338', border: '1px solid #37448F',
                     borderRadius: '0.625rem', cursor: 'pointer',
                     textAlign: 'left', width: '100%',
                     transition: 'border-color 0.12s, background 0.12s',
                   }}
                   onMouseEnter={e => { e.currentTarget.style.borderColor = accentColor; e.currentTarget.style.background = `${accentColor}0f` }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a2550'; e.currentTarget.style.background = '#060818' }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = '#37448F'; e.currentTarget.style.background = '#0D1338' }}
                 >
                   <span style={{ fontSize: '1.35rem', flexShrink: 0 }}>{c.icon}</span>
                   <div>
                     <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#f1f5f9' }}>{c.label}</div>
-                    <div style={{ fontSize: '0.7rem', color: '#475569' }}>{c.desc}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#A3AEE0' }}>{c.desc}</div>
                   </div>
                 </button>
               ))}
@@ -519,34 +519,34 @@ export default function MatchEvent({ event, opponent, onContinue }) {
               {isTimeout ? '⏰' : success ? '🎉' : '😔'}
             </div>
             {isTimeout && (
-              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#ef4444', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '0.5rem' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#FF5C7A', textTransform: 'none', letterSpacing: 0, marginBottom: '0.5rem' }}>
                 Time's up!
               </div>
             )}
             <div style={{
               fontSize: '1.05rem', fontWeight: 800,
-              color: success ? accentColor : '#ef4444',
+              color: success ? accentColor : '#FF5C7A',
               lineHeight: 1.45, marginBottom: '0.75rem',
               animation: 'fade-in-up 0.35s ease both',
             }}>
               {outcomeText}
             </div>
             {chosen && (
-              <div style={{ fontSize: '0.75rem', color: '#475569', marginBottom: '1.25rem' }}>
-                You chose: <span style={{ color: '#94a3b8', fontWeight: 700 }}>{chosen.label}</span>
+              <div style={{ fontSize: '0.78rem', color: '#A3AEE0', marginBottom: '1.25rem' }}>
+                You chose: <span style={{ color: '#C3CBF2', fontWeight: 700 }}>{chosen.label}</span>
               </div>
             )}
             <button
               onClick={() => onContinue(success, chosen?.label ?? 'timeout')}
               style={{
                 padding: '0.75rem 2rem',
-                background: '#C8102E',
+                background: '#FF8A1F',
                 border: 'none', borderRadius: '0.625rem',
-                color: '#fff', fontSize: '0.92rem', fontWeight: 800,
-                cursor: 'pointer', boxShadow: '0 4px 16px rgba(200,16,46,0.3)',
+                color: '#0A0F2C', fontSize: '0.92rem', fontWeight: 800,
+                cursor: 'pointer', boxShadow: '0 4px 16px rgba(255,138,31,0.3)',
               }}
             >
-              Continue →
+              Continue
             </button>
           </div>
         )}

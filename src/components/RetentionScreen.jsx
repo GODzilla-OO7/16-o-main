@@ -11,9 +11,9 @@ function retentionCost(overall) {
 }
 
 const ROLE_COLOR = {
-  'opener': '#f59e0b', 'top-order': '#fbbf24', 'middle-order': '#fb923c',
+  'opener': '#FFD23F', 'top-order': '#fbbf24', 'middle-order': '#fb923c',
   'wicket-keeper': '#a78bfa', 'all-rounder': '#34d399',
-  'pace-bowler': '#ef4444', 'spin-bowler': '#a855f7',
+  'pace-bowler': '#FF5C7A', 'spin-bowler': '#a855f7',
 }
 const ROLE_SHORT = {
   'opener': 'OPR', 'top-order': 'TOP', 'middle-order': 'MID',
@@ -23,7 +23,7 @@ const ROLE_SHORT = {
 
 function PlayerCard({ player, selected, canSelect, onToggle }) {
   const cost  = retentionCost(player.overall)
-  const color = ROLE_COLOR[player.role] || '#64748b'
+  const color = ROLE_COLOR[player.role] || '#A9B3E3'
   const short = ROLE_SHORT[player.role] || '?'
   const dim   = !selected && !canSelect
 
@@ -46,14 +46,14 @@ function PlayerCard({ player, selected, canSelect, onToggle }) {
         width: 30, height: 30, borderRadius: '50%', flexShrink: 0,
         background: color + '22', border: `1.5px solid ${color}55`,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: '0.48rem', fontWeight: 900, color,
+        fontSize: '0.78rem', fontWeight: 900, color,
       }}>{short}</div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {player.name}
         </div>
-        <div style={{ fontSize: '0.6rem', color: '#64748b' }}>
+        <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
           {player.nationality}
         </div>
       </div>
@@ -62,7 +62,7 @@ function PlayerCard({ player, selected, canSelect, onToggle }) {
         <div style={{ fontSize: '0.95rem', fontWeight: 900, color: selected ? color : 'var(--text)', lineHeight: 1 }}>
           {player.overall}
         </div>
-        <div style={{ fontSize: '0.58rem', color: selected ? color : '#64748b', fontWeight: 700 }}>
+        <div style={{ fontSize: '0.78rem', color: selected ? color : '#A9B3E3', fontWeight: 700 }}>
           ₹{cost}cr
         </div>
       </div>
@@ -74,7 +74,7 @@ function PlayerCard({ player, selected, canSelect, onToggle }) {
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         transition: 'all 0.15s',
       }}>
-        {selected && <span style={{ fontSize: '0.62rem', color: '#fff', fontWeight: 900 }}>✓</span>}
+        {selected && <span style={{ fontSize: '0.78rem', color: '#fff', fontWeight: 900 }}>✓</span>}
       </div>
     </div>
   )
@@ -113,15 +113,15 @@ export default function RetentionScreen({ team, prevBudgetLeftover, seasonNumber
       <div style={{ textAlign: 'center', flexShrink: 0 }}>
         <div style={{
           display: 'inline-block', padding: '0.2rem 0.85rem',
-          background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.3)',
-          borderRadius: '999px', color: '#C8102E',
-          fontSize: '0.64rem', fontWeight: 700, letterSpacing: '0.1em',
-          textTransform: 'uppercase', marginBottom: '0.35rem',
+          background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.3)',
+          borderRadius: '999px', color: '#FF8A1F',
+          fontSize: '0.78rem', fontWeight: 700, letterSpacing: 0,
+          textTransform: 'none', marginBottom: '0.35rem',
         }}>Season {seasonNumber} Retention Window</div>
         <h2 style={{ fontSize: '1.7rem', fontWeight: 400, color: 'var(--text)', margin: '0 0 0.2rem', letterSpacing: '-0.03em' }}>
           Who Do You Keep?
         </h2>
-        <p style={{ color: '#64748b', fontSize: '0.78rem', margin: 0 }}>
+        <p style={{ color: '#A9B3E3', fontSize: '0.78rem', margin: 0 }}>
           Retain up to <strong style={{ color: 'var(--text)' }}>3 players</strong> · costs come off your Season {seasonNumber} auction budget
         </p>
       </div>
@@ -143,19 +143,19 @@ export default function RetentionScreen({ team, prevBudgetLeftover, seasonNumber
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             marginBottom: '0.75rem', flexShrink: 0,
           }}>
-            <span style={{ fontSize: '0.6rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>
               Your XI — tap to retain
             </span>
             <div style={{ display: 'flex', gap: '0.3rem', alignItems: 'center' }}>
               {Array.from({ length: MAX_RETAIN }).map((_, i) => (
                 <div key={i} style={{
                   width: 9, height: 9, borderRadius: '50%',
-                  background: i < selected.size ? '#C8102E' : 'var(--border2)',
-                  border: `1.5px solid ${i < selected.size ? '#C8102E' : 'var(--border)'}`,
+                  background: i < selected.size ? '#FF8A1F' : 'var(--border2)',
+                  border: `1.5px solid ${i < selected.size ? '#FF8A1F' : 'var(--border)'}`,
                   transition: 'all 0.15s',
                 }} />
               ))}
-              <span style={{ fontSize: '0.68rem', color: '#64748b', marginLeft: '0.2rem', fontWeight: 700 }}>
+              <span style={{ fontSize: '0.78rem', color: '#A9B3E3', marginLeft: '0.2rem', fontWeight: 700 }}>
                 {selected.size}/{MAX_RETAIN}
               </span>
             </div>
@@ -183,26 +183,26 @@ export default function RetentionScreen({ team, prevBudgetLeftover, seasonNumber
             borderRadius: '1.25rem', padding: '1rem 1.2rem',
             flexShrink: 0,
           }}>
-            <div style={{ fontSize: '0.58rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.75rem' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.75rem' }}>
               Season {seasonNumber} Auction Budget
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                <span style={{ color: '#64748b' }}>Base pot</span>
+                <span style={{ color: '#A9B3E3' }}>Base pot</span>
                 <span style={{ fontWeight: 700, color: 'var(--text)' }}>₹{SEASON_BASE}cr</span>
               </div>
               {leftover > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                  <span style={{ color: '#22c55e' }}>+ Leftover (S{seasonNumber - 1})</span>
-                  <span style={{ fontWeight: 700, color: '#22c55e' }}>+₹{leftover}cr</span>
+                  <span style={{ color: '#B8F23C' }}>+ Leftover (S{seasonNumber - 1})</span>
+                  <span style={{ fontWeight: 700, color: '#B8F23C' }}>+₹{leftover}cr</span>
                 </div>
               )}
               {retained.map(p => (
                 <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                  <span style={{ color: '#ef4444', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '70%' }}>
+                  <span style={{ color: '#FF5C7A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '70%' }}>
                     − {p.name.split(' ')[0]}
                   </span>
-                  <span style={{ fontWeight: 700, color: '#ef4444', flexShrink: 0 }}>−₹{retentionCost(p.overall)}cr</span>
+                  <span style={{ fontWeight: 700, color: '#FF5C7A', flexShrink: 0 }}>−₹{retentionCost(p.overall)}cr</span>
                 </div>
               ))}
               <div style={{ height: 1, background: 'var(--border)', margin: '0.15rem 0' }} />
@@ -210,7 +210,7 @@ export default function RetentionScreen({ team, prevBudgetLeftover, seasonNumber
                 <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text)' }}>Available</span>
                 <span style={{
                   fontSize: '1.5rem', fontWeight: 900,
-                  color: newBudget >= 60 ? '#22c55e' : newBudget >= 30 ? '#f59e0b' : '#ef4444',
+                  color: newBudget >= 60 ? '#B8F23C' : newBudget >= 30 ? '#FFD23F' : '#FF5C7A',
                 }}>₹{newBudget}cr</span>
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function RetentionScreen({ team, prevBudgetLeftover, seasonNumber
             borderRadius: '1.25rem', padding: '0.875rem 1rem',
             flexShrink: 0,
           }}>
-            <div style={{ fontSize: '0.58rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.6rem' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.6rem' }}>
               Retention Costs
             </div>
             {[
@@ -231,8 +231,8 @@ export default function RetentionScreen({ team, prevBudgetLeftover, seasonNumber
               { label: 'Rating 75–79', cost: 12 },
               { label: 'Below 75', cost: 10 },
             ].map(row => (
-              <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: '0.25rem' }}>
-                <span style={{ color: '#64748b' }}>{row.label}</span>
+              <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: '0.25rem' }}>
+                <span style={{ color: '#A9B3E3' }}>{row.label}</span>
                 <span style={{ fontWeight: 800, color: 'var(--text)' }}>₹{row.cost}cr</span>
               </div>
             ))}
@@ -246,19 +246,19 @@ export default function RetentionScreen({ team, prevBudgetLeftover, seasonNumber
             onClick={() => onConfirm({ retained, releasedIds, newBudget })}
             style={{
               width: '100%', padding: '0.9rem',
-              background: '#C8102E',
-              color: '#fff', border: 'none', borderRadius: '0.875rem',
+              background: '#FF8A1F',
+              color: '#0A0F2C', border: 'none', borderRadius: '0.875rem',
               fontSize: '0.95rem', fontWeight: 900, cursor: 'pointer',
-              boxShadow: '0 4px 24px rgba(200,16,46,0.4)',
+              boxShadow: '0 4px 24px rgba(255,138,31,0.4)',
               flexShrink: 0,
             }}
           >
             {selected.size === 0
-              ? `Release All · Enter Auction →`
-              : `Keep ${selected.size} · Fill ${slotsLeft} Slots →`}
+              ? `Release All · Enter Auction`
+              : `Keep ${selected.size} · Fill ${slotsLeft} Slots`}
           </button>
           {selected.size > 0 && (
-            <p style={{ textAlign: 'center', color: '#64748b', fontSize: '0.68rem', margin: '0.25rem 0 0' }}>
+            <p style={{ textAlign: 'center', color: '#A9B3E3', fontSize: '0.78rem', margin: '0.25rem 0 0' }}>
               Released players cannot be re-drafted in Season {seasonNumber}
             </p>
           )}
