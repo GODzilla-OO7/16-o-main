@@ -41,7 +41,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
         d.teams({ bat: { kit, players: userXI }, bowl: { kit: okit, players: oppXI }, userBats: true, field: 'balanced' }); d.setup({ striker: userXI[0].name, nonStriker: userXI[1].name, bowler: [...oppXI].sort((a, b) => b.bowling - a.bowling)[0].name }); d.cam = 'orbit'; d.cut = true
         audio.startMatch(); audio.setIntensity(.25); audio.setCrowd(.35); let t0 = performance.now(), slow = 0, n = 0
         const loop = t => { if (!live) return; raf = requestAnimationFrame(loop); const raw = (t - t0) / 1000; t0 = t; const dt = Math.min(.05, raw); if (g.paused) return; d.update(dt * g.speed); w.u.hype.value += ((g.hype ?? .15) - w.u.hype.value) * Math.min(1, dt * 2.5); if (g.hype > .15) g.hype -= dt * .22; w.render(dt); j.frame(dt)
-          if (++n > 20) { slow += (raw - slow) * .06; if (n % 45 === 0) { if (slow > .029 && w.dpr > .8) { w.dpr = Math.max(.8, w.dpr * .84); w.r.setPixelRatio(w.dpr); w.size(innerWidth, innerHeight) } else if (slow > .045 && w.r.shadowMap.enabled && w.dpr <= .8) { w.sun.castShadow = false } } } }
+          if (++n > 20) { slow += (raw - slow) * .06; if (n % 45 === 0) { if (slow > .030 && w.dpr <= 1.25 && w.comp && !w.plain) { w.plain = true; slow = .02 } else if (slow > .029 && w.dpr > .8) { w.dpr = Math.max(.8, w.dpr * .84); w.r.setPixelRatio(w.dpr); w.size(innerWidth, innerHeight) } else if (slow > .045 && w.r.shadowMap.enabled && w.dpr <= .8) { w.sun.castShadow = false } } } }
         raf = requestAnimationFrame(loop); if (import.meta.env.DEV) window.__m3 = g; patch({ phase: 'toss' })
       } catch (e) { console.error(e); if (live) patch({ phase: 'error', err: String(e?.message || e) }) }
     })()

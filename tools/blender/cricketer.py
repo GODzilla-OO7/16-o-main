@@ -211,7 +211,7 @@ def collar():
     c = loop.mean(0); t = np.arctan2(loop[:, 0], loop[:, 2] - c[2]); o = np.argsort(t); q = np.linspace(.10, 2 * np.pi - .10, 45); q = (q + np.pi) % (2 * np.pi) - np.pi
     P0 = np.stack([np.interp(q, np.concatenate([t[o] - 2 * np.pi, t[o], t[o] + 2 * np.pi]), np.tile(loop[o][:, i], 3)) for i in range(3)], 1)
     n = P0 - c; n[:, 1] = 0; n /= np.linalg.norm(n, axis=1, keepdims=True); fr = np.clip(np.cos(q), 0, 1)[:, None]; P = []
-    for dr, dy in [(.000, -.012), (-.002, .012), (.000, .027), (.005, .030), (.010, .024), (.016, .006), (.021, -.006), (.018, -.009)]:
+    for dr, dy in [(.004, -.034), (.000, .012), (.000, .027), (.005, .030), (.010, .024), (.016, .006), (.021, -.006), (.018, -.009)]:
         out = max(0, dr) / .03; P.append(P0 + n * (dr + .002) + np.array([0, 1, 0]) * (dy - .020 * fr ** 6 * out) + n * .006 * fr * out)
     v, f = grid(np.array(P)); return v, f, nearest_w(v)
 cv, cf, cw = collar()
@@ -251,10 +251,10 @@ rec = lambda p: hairline(p) - .030 * ss(.0, .06, p[:, 2]) * (1 - .55 * np.exp(-(
 top_ = lambda v: ss(1.76, 1.82, v[:, 1]); fr_ = lambda v: ss(.0, .10, v[:, 2])
 HAIR = {}
 HAIR['buzz'] = shell(hairline, lambda v, k: .0025 + 0 * k, 'x', 'hair')
-HAIR['short'] = shell(hairline, lambda v, k: .006 + .010 * top_(v) + .004 * nz(v, 55), 'x', 'hair')
+HAIR['short'] = shell(hairline, lambda v, k: .009 + .009 * top_(v) + .003 * nz(v, 55), 'x', 'hair')
 HAIR['receding'] = shell(rec, lambda v, k: .004 + .005 * top_(v) + .003 * nz(v, 55), 'x', 'hair')
-HAIR['side'] = shell(hairline, lambda v, k: .006 + .020 * top_(v) * ss(-.045, .02, v[:, 0]) - .006 * np.exp(-((v[:, 0] + .038) / .006) ** 2) * top_(v) + .003 * nz(v * [1, 1, .3], 90), 'x', 'hair')
-HAIR['quiff'] = shell(hairline, lambda v, k: .005 + (.020 + .026 * fr_(v)) * top_(v) + .006 * nz(v * [1.6, .5, .5], 60), 'x', 'hair')
+HAIR['side'] = shell(hairline, lambda v, k: .009 + .018 * top_(v) * ss(-.045, .02, v[:, 0]) - .006 * np.exp(-((v[:, 0] + .038) / .006) ** 2) * top_(v) + .003 * nz(v * [1, 1, .3], 90), 'x', 'hair')
+HAIR['quiff'] = shell(hairline, lambda v, k: .010 + (.018 + .026 * fr_(v)) * top_(v) + .006 * nz(v * [1.6, .5, .5], 60), 'x', 'hair')
 HAIR['curly'] = shell(hairline, lambda v, k: .014 + .012 * top_(v) + .012 * np.abs(nz(v, 75)), 'x', 'hair', 1)
 HAIR['afro'] = shell(hairline, lambda v, k: .036 + .016 * top_(v) + .008 * nz(v, 60), 'x', 'hair', 1)
 moh = lambda p: np.minimum(hairline(p), .022 - np.abs(p[:, 0])) ; HAIR['mohawk'] = add(shell(moh, lambda v, k: .030 + .006 * nz(v, 70), 'x', 'hair', 1), [(lambda q: (q.V, q.F, q.W, 'h'))(shell(hairline, lambda v, k: .0025 + 0 * k, 'x', 'hair'))], 'mohawk')
@@ -393,8 +393,8 @@ def glove(name, off, keeper=False):
         if not keeper: d += .010 * tip * np.abs(np.sin(q / .0165 * np.pi)) * (np.sign(back) * .5 + .5) + .006 * (1 - tip) * (np.sign(back) * .5 + .5)
         v = v + n * d[:, None]; v = smooth(v, f, 2 if not keeper else 8, .4); c = ['glove2' if (tip[g].mean() > .5 and np.sin(q[g].mean() / .033 * np.pi) > .55) else 'glove' for g in f]
         parts.append((v, f, w, 'glove')); el = side('lowerarm', s); d2 = (el - wr) / np.linalg.norm(el - wr); a = np.cross(d2, [0, 0, 1.]); a /= np.linalg.norm(a); b = np.cross(d2, a); g = []
-        for t, r in ((-.012, .037), (.0, .043), (.03, .047 if not keeper else .058), (.062, .050 if not keeper else .066), (.066, .044)): g.append([wr + d2 * t + r * (a * math.cos(x) * 1.0 + b * math.sin(x)) for x in np.linspace(0, 2 * np.pi, 18, endpoint=False)])
-        gv, gf = grid(np.array(g), True); gw = only(len(gv), {'hand' + sd: .55, 'lowerarm' + sd: .45}); parts.append((gv, gf, gw, 'glove2'))
+        for t, r in ((-.030, .036), (-.012, .043), (.012, .045 if not keeper else .054), (.034, .045 if not keeper else .060), (.037, .034)): g.append([wr + d2 * t + r * (a * math.cos(x) * 1.0 + b * math.sin(x)) for x in np.linspace(0, 2 * np.pi, 18, endpoint=False)])
+        gv, gf = grid(np.array(g), True); gw = only(len(gv), {'hand' + sd: 1.} if not keeper else {'hand' + sd: .7, 'lowerarm' + sd: .3}); parts.append((gv, gf, gw, 'glove2'))
     v, f, w, c = merge(parts); p = cells(v, f, w, c, name)
     return p
 

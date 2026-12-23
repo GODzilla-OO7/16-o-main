@@ -7,7 +7,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b)
 const UMP = { c1: '#fff', c2: '#c33' }
 export class Director {
   constructor(world, { audio, on = {}, flightScale = .62, helmet = true } = {}) { Object.assign(this, { w: world, a: audio, on, flightScale, helmet }); this.pool = new Map(); this.T = -9; this.mode = 'idle'; this.cp = V(0, 5, 24); this.cl = V(0, 1, 0); this.cut = true; this.ev = []; this.trail = []; this.idleT = 0; this.fov = 42; this.tmp = V() }
-  actor(name, role, kit, opt = {}) { const k = role + (opt.lo ? 'L' : '') + name + kit.c1 + (opt.mirror ? 'm' : ''); let a = this.pool.get(k); if (!a) { const low = this.w.q === 'low'; a = new Actor({ look: lookFor(name), kit, role, name, helmet: this.helmet, tex: opt.lo || low ? 512 : 1024, shadow: !(low && opt.lo), ...opt }); a.name = name; this.pool.set(k, a); this.w.scene.add(a.root) } a.used = true; a.root.visible = true; return a }
+  actor(name, role, kit, opt = {}) { const k = role + (opt.lo ? 'L' : '') + name + kit.c1 + (opt.mirror ? 'm' : ''); let a = this.pool.get(k); if (!a) { const low = this.w.q === 'low'; a = new Actor({ look: lookFor(name), kit, role, name, helmet: this.helmet, tex: low ? (opt.lo ? 512 : 1024) : (opt.lo || role === 'ump' ? 1024 : 2048), shadow: !(low && opt.lo), ...opt }); a.name = name; this.pool.set(k, a); this.w.scene.add(a.root) } a.used = true; a.root.visible = true; return a }
   teams({ bat, bowl, field = 'balanced', userBats }) { Object.assign(this, { bat, bowl, fieldName: field, userBats }) }
   /** Put everybody in place for the next ball. */
   setup({ striker, nonStriker, bowler, cut = true }) {

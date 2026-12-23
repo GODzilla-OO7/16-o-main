@@ -11,13 +11,16 @@ export function loadCast() {
     const n = new DataView(u.buffer, u.byteOffset).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), base = u.slice(4 + n).buffer
     D = { H, a: (T, [o, c]) => new T(base, o, c) }; setMasks(m, ao)
     for (const k in H.clips) { const c = H.clips[k]; c.Q = D.a(Int16Array, c.q); c.QS = D.a(Int16Array, c.qs); c.R = D.a(Int16Array, c.root); if (c.bat) c.B = D.a(Int16Array, c.bat); c.name = k }
-    const normal = new THREE.Texture(nm); normal.anisotropy = 4; normal.needsUpdate = true
+    const normal = new THREE.Texture(nm); normal.anisotropy = 8; normal.needsUpdate = true
     const rc = document.createElement('canvas'); rc.width = rc.height = 128; const g = rc.getContext('2d'), G = v => `rgb(0,${Math.round(v * 255)},0)`; g.fillStyle = G(.78); g.fillRect(0, 0, 128, 128); g.fillStyle = G(.70); g.fillRect(64, 64, 54, 64)
     ;[.55, .7, .5, .7, .8, .7, .8, .5, .12, .22, .3, .55, .6, .6, .6, .8].forEach((v, i) => { g.fillStyle = G(v); g.fillRect(118 + 5.1 * (i >> 3), 64 + 8 * (i % 8), 5.2, 8) }); const rough = new THREE.CanvasTexture(rc)
-    shared = { normal, rough, bat: buildBat() }; return D
+    shared = { normal, rough, bat: buildBat(), weave: weave() }; return D
   })()
 }
 export const clipInfo = n => D.H.clips[n]
+// Jersey knit (red) and skin pores (green), tiled.
+function weave() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createImageData(128, 128); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const i = (y * 128 + x) * 4, k = Math.abs(Math.sin((x + (Math.floor(y / 8) % 2) * 4) * Math.PI / 8)) * Math.abs(Math.sin(y * Math.PI / 8)); d.data[i] = 70 + 185 * Math.pow(k, .5) - Math.random() * 18; d.data[i + 1] = 120 + Math.random() * 135; d.data[i + 3] = 255 } g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t }
+const blob = () => shared.blob ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,.62)'); q.addColorStop(.5, 'rgba(0,0,0,.26)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return { m: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), g: new THREE.PlaneGeometry(1.15, .95).rotateX(-Math.PI / 2) } })()
 const geoCache = new Map()
 function geometry(look, spec) {
   const key = look.name + spec.key; if (geoCache.has(key)) return geoCache.get(key)
@@ -48,13 +51,13 @@ function batMaterial(kit, mirror) {
 }
 // Soft rim light so players separate from the stands at night.
 export const rim = { value: new THREE.Color(.45, .6, 1) }
-function skinShader(m) { m.onBeforeCompile = s => { s.uniforms.uRim = rim; s.fragmentShader = 'uniform vec3 uRim;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'float fr = pow(1. - saturate(dot(normalize(vViewPosition), normal)), 3.2); outgoingLight += uRim * fr * (.25 + diffuseColor.rgb);\n#include <opaque_fragment>') } }
+function skinShader(m) { m.onBeforeCompile = s => { s.uniforms.uRim = rim; s.uniforms.uWv = { value: shared.weave }; s.fragmentShader = 'uniform vec3 uRim; uniform sampler2D uWv;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec2 ku=vMapUv; float cl=1.-step(.5,ku.x)*step(ku.y,.5); float face=step(.5,ku.x)*step(ku.x,.92)*step(ku.y,.5); float wv=texture2D(uWv,ku*vec2(46.,34.)).r; diffuseColor.rgb*=mix(1.,.80+.40*wv,cl); float pr=texture2D(uWv,ku*vec2(29.,31.)+.37).g; diffuseColor.rgb*=mix(1.,.93+.14*pr,face);').replace('#include <opaque_fragment>', 'float fr = pow(1. - saturate(dot(normalize(vViewPosition), normal)), 3.2); outgoingLight += uRim * fr * (.25 + diffuseColor.rgb);\n#include <opaque_fragment>') } }
 
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = new THREE.Vector3(), vb = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0)
 export class Actor {
   constructor({ look, kit, role = 'field', name = '', number, helmet = true, lo = false, tex = 1024, mirror = false, shadow = true }) {
-    this.look = look; this.role = role; this.mirror = mirror; this.s = look.scale; this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.body.scale.set(mirror ? -this.s : this.s, this.s, this.s)
-    const spec = partsFor(look, role, { helmet, lo }), atlas = paintAtlas({ look, kit, size: tex, mirror, name, number: number ?? look.number, role }), t = new THREE.CanvasTexture(atlas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4
+    this.look = look; this.role = role; this.mirror = mirror; this.s = look.scale; this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); { const b = blob(); this.sh = new THREE.Mesh(b.g, b.m); this.sh.position.y = .013; this.sh.renderOrder = 1; this.root.add(this.sh) } this.body.scale.set(mirror ? -this.s : this.s, this.s, this.s)
+    const spec = partsFor(look, role, { helmet, lo }), atlas = paintAtlas({ look, kit, size: tex, mirror, name, number: number ?? look.number, role }), t = new THREE.CanvasTexture(atlas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16
     this.mat = new THREE.MeshStandardMaterial({ map: t, normalMap: shared.normal, roughnessMap: shared.rough, roughness: 1, metalness: 0 }); this.mat.normalScale.set(mirror ? -1.1 : 1.1, 1.1); skinShader(this.mat)
     this.bones = D.H.joints.map(([n, p, x, y, z]) => { const b = new THREE.Bone(); b.name = n; b.position.set(x, y, z); b.userData.p = p; return b }); this.bones.forEach(b => { if (b.userData.p >= 0) this.bones[b.userData.p].add(b) })
     this.mesh = new THREE.SkinnedMesh(geometry(look, spec), this.mat); this.mesh.frustumCulled = false; this.mesh.castShadow = shadow; this.mesh.receiveShadow = !lo; this.mesh.add(this.bones[0]); this.body.add(this.mesh); this.bones[0].updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(this.bones), this.mesh.matrixWorld)
@@ -83,7 +86,7 @@ export class Actor {
     const pl = q => { let k = q.t1 > q.t0 ? Math.max(0, Math.min(1, (T - q.t0) / (q.t1 - q.t0))) : 1; if (q.ease) k = k * k * (3 - 2 * k); const f = q.from || q.to || [0, 0], to = q.to || f; return [f[0] + (to[0] - f[0]) * k, f[1] + (to[1] - f[1]) * k] }
     const p = pl(s); this.root.position.set(p[0], 0, p[1]); let yaw = s.yaw ?? 0
     if (i > 0 && T - s.t0 < .22) { let y0 = tr[i - 1].yaw ?? 0, d = yaw - y0; d -= Math.round(d / 6.28318) * 6.28318; yaw = y0 + d * Math.min(1, (T - s.t0) / .22) }
-    this.root.rotation.y = yaw
+    this.root.rotation.y = yaw; { const q = this.bones[0].position; this.sh.position.x = q.x * (this.mirror ? -1 : 1) * this.s; this.sh.position.z = q.z * this.s }
     // Eyes on the ball
     if (this.look3 && !s.noLook) {
       va.copy(this.look3).sub(this.root.position); let d = Math.atan2(va.x, va.z) - yaw; d -= Math.round(d / 6.28318) * 6.28318; if (this.mirror) d = -d; const want = Math.abs(d) > 2.1 ? 0 : Math.max(-1.05, Math.min(1.05, d)); this.headYaw += (want - this.headYaw) * Math.min(1, dt * 7 || 1)

@@ -30,7 +30,7 @@ for k in ('jersey', 'trousers', 'head'):
     for q in lo: lo[q].hide_render = (q != k and q in hi and False)
     bpy.ops.object.bake(type='AO', use_selected_to_active=True, cage_extrusion=.03, max_ray_distance=.07, use_clear=False)
 ao.filepath_raw = W + '/ao.png'; ao.file_format = 'PNG'; ao.save()
-Image.open(W + '/n.png').convert('RGB').save(OUT + '/kit_normal.webp', quality=88)
+nm = np.asarray(Image.open(W + '/n.png').convert('RGB')).copy(); from scipy.ndimage import binary_dilation; bad = binary_dilation(nm[..., 2] < 170, iterations=4); nm[bad] = (128, 128, 255); Image.fromarray(nm).save(OUT + '/kit_normal.webp', quality=88)
 A = Image.open(W + '/ao.png').convert('L').filter(ImageFilter.GaussianBlur(1)); A.save(OUT + '/kit_ao.webp', quality=80)
 # ── Face masks: rasterise head positions in atlas space ──
 F = 512; h = P['head']; pos = np.full((F, F, 3), np.nan)

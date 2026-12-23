@@ -2,7 +2,7 @@
 import { patternFor } from './looks.js'
 import { teamStyle } from '../ui/teams.js'
 export const KITS = [
-  { id: 'volt', name: 'Volt', price: 0, c1: '#1238d6', c2: '#ff8a1f', c3: '#ffffff', pattern: 'slash', ink: '#ffffff' },
+  { id: 'volt', name: 'Volt', price: 0, c1: '#1d46b4', c2: '#ff8a1f', c3: '#ffffff', pattern: 'slash', ink: '#ffffff' },
   { id: 'lime', name: 'Limelight', price: 0, c1: '#0f7a4f', c2: '#b8f23c', c3: '#ffffff', pattern: 'chest', ink: '#ffffff' },
   { id: 'flare', name: 'Flare', price: 400, c1: '#e8294a', c2: '#ffd23f', c3: '#ffffff', pattern: 'rays', ink: '#ffffff' },
   { id: 'midnight', name: 'Midnight', price: 700, c1: '#141a3c', c2: '#2ec5ff', c3: '#ffffff', pattern: 'shards', ink: '#ffffff' },
