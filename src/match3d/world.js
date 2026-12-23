@@ -166,5 +166,5 @@ export class World {
     if (this.shake > .001) { this.cam.position.x += (Math.random() - .5) * this.shake; this.cam.position.y += (Math.random() - .5) * this.shake; this.shake *= Math.exp(-dt * 7) }
     if (this.comp && !this.plain) this.comp.render(); else this.r.render(this.scene, this.cam)
   }
-  dispose() { this.scene.traverse(o => { o.geometry?.dispose?.(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { x.map?.dispose?.(); x.dispose() }) }); this.scene.environment?.dispose(); this.r.dispose(); this.r.forceContextLoss() }
+  dispose() { this.scene.traverse(o => { o.geometry?.dispose?.(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { x.map?.dispose?.(); x.dispose() }) }); this.scene.environment?.dispose(); this.r.dispose(); const r = this.r; setTimeout(() => { if (!r.domElement.isConnected) r.forceContextLoss() }, 60) }
 }
