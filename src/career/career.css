@@ -37,3 +37,5 @@
 .cr-epi { margin: 0; display: grid; gap: 12px; } .cr-epi dt { font: italic 900 1.25rem/1 var(--display); color: var(--gold); } .cr-epi dd { margin: 4px 0 0; color: #dfe4ff; line-height: 1.4; } .st-pick.cr-end { justify-content: flex-start; }
 @media (max-height: 700px) { .cr-news li:nth-child(n+2) { display: none; } }
 .cr-side > .sx-btn { width: calc(100% - 32px); }
+.st.cr-end svg.cr-cup { width: auto; height: 24vh; } .cr-choice .st-face { mask-image: linear-gradient(#000 72%, transparent); }
+.cr-film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; animation: cr-in 1s both; } @keyframes cr-in { 0% { opacity: 0; } } .cr-cine.film .st-say { background: linear-gradient(transparent, rgba(6, 9, 30, .92) 34%); border-top: 0; padding-top: 44px; } .cr-cine.film.shake .cr-film { animation: none !important; }
