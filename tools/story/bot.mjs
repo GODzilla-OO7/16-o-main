@@ -1,0 +1,42 @@
+// Plays whole careers without a screen: every beat, choice, week, team sheet and result, along winning, losing and mixed paths,
+// and moves old saves forward from every point of every season. Run: node tools/story/bot.mjs (bundles itself with esbuild).
+import { build } from 'esbuild'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+const R = fileURLToPath(new URL('../../src/', import.meta.url)), out = join(mkdtempSync(join(tmpdir(), 'bot-')), 'b.mjs')
+await build({ stdin: { contents: `export * from '${R}career/core.js'; export * from '${R}career/seasons.js'; export { direct, homeOf } from '${R}career/direct.js'; export { SEASONS, CAST, TROPHY, HEARTBREAK } from '${R}career/script.js'`, resolveDir: R }, bundle: true, format: 'esm', outfile: out, logLevel: 'error', loader: { '.json': 'json' } })
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }
+const G = await import(pathToFileURL(out)), { DEF, ok, say, foe, mine, moment, simulate, after, chosen, table, calendar, schedule, squad, rivals, clamp, beatsOf, seasonOf, upgrade, direct, homeOf, FULL, SEASONS, CAST } = G
+let lines = 0, bad = new Set(), used = new Set(); const fail = m => bad.add(m)
+const scene = (L, bg, c, at, x = {}) => { const S = (L || []).filter(l => ok(l[2], c)); if (L?.length && !S.length) fail(`${at}: scene has no lines on this path`); if (!S.length) return; for (const l of S) { lines++; used.add(l[1]); const t = say(l[1], c, x); if (/[{}]|undefined|NaN|null/.test(t)) fail(`${at}: "${t}"`); if (!CAST[l[0]]) fail(`${at}: speaker ${l[0]}`) } try { direct(S, bg).forEach((p, i) => { if (!p.cast[p.who]) fail(`${at} line ${i + 1}: ${p.who} is not on stage`) }) } catch (e) { fail(`${at}: ${e.message}`) } }
+const apply = (v, fx = {}) => ({ ...v, heart: clamp(v.heart + (fx.heart || 0)), fame: clamp(v.fame + (fx.fame || 0)), honour: clamp(v.honour + (fx.honour || 0)), trust: clamp(v.trust + (fx.trust || 0)), form: clamp(v.form + (fx.form || 0)), energy: clamp(v.energy + (fx.energy || 0)), flags: [...new Set([...v.flags, ...(fx.set || [])])], heads: fx.head ? [...v.heads, { s: v.season, t: say(fx.head, v) }] : v.heads })
+export function live(way, seed, from) {
+  let r = seed * 7919 + 1; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647, c0 = from || { id: `b${seed}`, p: { ...DEF, name: 'Test Player', sex: seed % 2 ? 'w' : 'm', role: ['opener', 'pace-bowler', 'all-rounder', 'spin-bowler', 'wicket-keeper'][seed % 5], nation: ['India', 'Ireland', 'England'][seed % 3] }, season: 0, beat: 0, at: 'o0', heart: 50, fame: 20, honour: 50, trust: 42, form: 50, energy: 80, flags: [], perks: [], cups: [], heads: [], log: [], w: 0, l: 0, salt: seed % 3 }
+  let c = upgrade({ ...c0 }), steps = 0; const seen = []
+  while (c.season < 10 && steps++ < 900) {
+    const L = beatsOf(c), b = L[c.beat], at = `S${c.season + 1} ${b.id}`, win = way === 'win' ? true : way === 'lose' ? false : rnd() < .5; seen.push(at)
+    if (c.log.length > 0 || seasonOf(c).comp) { const T = table(c); if (seasonOf(c).comp) { const C = seasonOf(c).comp, S = schedule(c); if (S.length !== C.rounds || S.some(t => !t || t === T.you)) fail(`${at}: bad schedule ${S}`); if (T.rows.some(x => x.p !== T.rounds)) fail(`${at}: uneven table ${T.rows.map(x => x.t + x.p)}`); if (calendar(c).some(f => !f.opp || isNaN(f.d))) fail(`${at}: calendar`) } }
+    if (b.s) scene(b.s, b.bg, c, at)
+    if (b.d) { const o = b.d.o[Math.floor(rnd() * b.d.o.length)]; say(b.d.q, c).includes('{') && fail(`${at}: question`); scene([o.say], homeOf(o.say?.[0]), c, at); c = apply(c, o.fx) }
+    if (b.week) { const n = [...b.week.acts].sort(() => rnd() - .5).slice(0, b.week.n); for (const a of n) { scene(a.s, a.bg, c, `${at}/${a.id}`); c = apply(c, a.fx) } }
+    if (b.sheet) { const sel = chosen(way === 'lose' ? { ...c, trust: rnd() * 50 } : c, b.force); c = { ...c, sel }; scene(b.s, 'dressing', c, at) }
+    const settle = l => { c = { ...c, ...after(c, l), log: [...c.log, l], lg: l.won ? 'won' : 'lost', w: c.w + (l.won ? 1 : 0), l: c.l + (l.won ? 0 : 1) } }
+    if (b.sim) for (let k = b.sim[0]; k <= b.sim[1]; k++) { const l = simulate(c, k, { id: b.id }); if (way !== 'mixed') l.won = win; if (!l.sc || l.h.runs < 0) fail(`${at}: sim`); settle(l) }
+    if (b.lg != null) { const m = { ...moment(c, b.m), t: b.m.t }; say(b.m.stake, c).includes('{') && fail(`${at}: stake`); if (!m.kind || !(m.balls > 0)) fail(`${at}: moment`); if (c.sel !== 'out') { const X = squad(m, c); if (X.length !== 11 || !X.some(p => p.id === 'hero')) fail(`${at}: squad`); if (rivals(m, c, foe(m, c)).length !== 11) fail(`${at}: rivals`) } const l = simulate(c, b.lg, { id: b.id }); if (way !== 'mixed') l.won = win; settle(l) }
+    else if (b.m) { const m = b.m, opp = foe(m, c); if (!opp || opp === mine(m, c)) fail(`${at}: opponent ${opp}`); const bg = m.village ? 'street' : 'dressing'; if (m.pre) scene(m.pre, bg, c, `${at} pre`); if (m.mid) scene(m.mid, 'stadium', { ...c, flags: rnd() < .5 ? [...c.flags, 'wasout'] : c.flags }, `${at} mid`, { made: 12 }); if (m.midD) c = apply(c, m.midD.o[Math.floor(rnd() * 3)].fx); if (!m.final) scene(win ? m.win : m.lose, win ? 'stadium' : 'rain', c, `${at} end`, { opp }); const l = { s: c.season, b: b.id, k: b.rd, team: mine(m, c), opp, won: win, nat: m.nat, h: { runs: win ? 35 : 6, wkts: 0, bat: true, out: !win } }; if (!m.half) settle(l); c = { ...c, last: win ? 'won' : 'lost', cups: m.final && win ? [...c.cups, m.final] : c.cups } }
+    if (b.loss) { scene(b.lines, 'rain', c, at); c = { ...c, last: 'lost' } }
+    let n = c.beat + 1; while (L[n]?.m?.when && !ok(L[n].m.when, c)) n++
+    if (n >= L.length) { const fin = { ...c, done: true }; if (seasonOf(c).aim) { ok(seasonOf(c).aim[1], fin); const T = table(fin); if (T.rounds !== seasonOf(c).comp.rounds) fail(`S${c.season + 1}: season ends after ${T.rounds} rounds`) } if (c.season === 9) { c = { ...c, season: 10 }; break } c = { ...c, season: c.season + 1, beat: 0, at: beatsOf(c, c.season + 1)[0].id, plain: null, sel: 'in' } } else c = { ...c, beat: n, at: L[n].id }
+  }
+  if (c.season !== 10) fail(`${way} ${seed}: stuck at season ${c.season + 1} beat ${c.at}`); return { c, seen, steps }
+}
+const t0 = Date.now(); let runs = 0; const N = +process.argv[2] || 12, tally = []
+for (const way of ['win', 'lose', 'mixed']) for (let i = 1; i <= N; i++) { const q = live(way, i); runs++; if (i === 1) tally.push(`${way}: ${q.steps} beats, ${q.c.w} won, ${q.c.l} lost`) }
+// Old saves: from every beat of every season, the next scene must be the one it was, and the career must still finish.
+let saves = 0; for (let s = 0; s < 10; s++) for (let b = 0; b < SEASONS[s].beats.length; b++) { if (SEASONS[s].beats[b].m?.when) continue; const old = { id: 'old', label: 'x', p: { ...DEF, name: 'Old Save' }, season: s, beat: b, heart: 50, fame: 20, honour: 50, flags: ['surgery', 'forgave', 'married', 'paid', 'tape', 'bet'], perks: [], cups: [], w: 3, l: 1, salt: 1, last: 'won', log: b > 3 ? [{ s, b: 3, team: 'Mumbai Indians', opp: 'Delhi Capitals', won: true, h: { runs: 20 } }] : [] }, v = upgrade(structuredClone(old)), now = beatsOf(v)[v.beat], was = SEASONS[s].beats[b]; saves++; if ((now.s || now.d || now.m || now.lines) !== (was.s || was.d || was.m || was.lines)) fail(`Old save S${s + 1} beat ${b}: opens on another scene`); if (b % 3 === 0) live('mixed', 3, v) }
+FULL.forEach((s, i) => { if (!s.comp) return; const R = G.roundsAt({ season: i, p: {} }); for (let k = 0; k < s.comp.rounds; k++) if (R[k] == null) fail(`S${i + 1}: nobody plays round ${k + 1}`); const o = s.beats.filter(b => b.o != null).map(b => b.o); if (o.join() !== SEASONS[i].beats.map((_, j) => j).join()) fail(`S${i + 1}: the story's own beats are not all there in order`); const id = s.beats.map(b => b.id); if (new Set(id).size !== id.length) fail(`S${i + 1}: repeated id`) })
+const all = new Set(); FULL.forEach(s => s.beats.forEach(b => { (b.s || []).forEach(l => all.add(l[1])); b.week?.acts.forEach(a => a.s.forEach(l => all.add(l[1]))) })); const never = [...all].filter(t => !used.has(t)); if (never.length) fail(`Never shown in ${runs} careers: ${never.map(t => t.slice(0, 50)).join(' | ')}`)
+if (bad.size) { console.error([...bad].slice(0, 40).join('\n')); console.error(`\n${bad.size} problems`); process.exit(1) }
+console.log(`${runs} careers and ${saves} old saves played through, ${lines} lines, ${Date.now() - t0} ms\n${tally.join('\n')}`)

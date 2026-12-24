@@ -30,6 +30,7 @@ export function partsFor(look, role, { helmet = true, lo = false } = {}) {
   const s = lo ? '_lo' : '', P = ['head', 'arms', 'jersey', 'trousers', 'shoes', 'collar'].map(k => k + s); P.push('eyes')
   let hatY = null; const wrap = look.hair === 'patka' || look.hair === 'turban'
   if (role === 'bat') { P.push('pads', 'gloves'); if (helmet) { P.push('helmet'); hatY = 1.74 } else if (wrap) P.push(look.hair) }
+  else if (role === 'civil') { if (wrap) P.push(look.hair) }   // story scenes: everyday clothes, nothing on the head
   else if (role === 'ump') { P.push('hat'); hatY = 1.752 }
   else {
     if (role === 'keep') P.push('pads', 'kgloves')
