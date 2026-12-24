@@ -6,10 +6,10 @@ import * as A from './ahead.js'
 import { LEAGUES, AIMS, SKILLS, TRAITS, ROLES } from './data.js'
 import { setup, simMatch, moment } from './match.js'
 import { mission } from '../story/data.js'
-import { Badge, Btn, Link, Opt, Bar, Sheet, Season, News, Inbox, Result, Ahead, Table, nth, sc, tap } from './ui.jsx'
+import { Badge, Btn, Link, Opt, Bar, Sheet, Season, News, Inbox, Result, Ahead, Next, Table, nth, sc, tap } from './ui.jsx'
 import { audio } from '../match3d/audio.js'
 const { cn, money, ovr } = W
-export const TABS = [['home', 'Home'], ['inbox', 'Inbox'], ['season', 'Season'], ['moves', 'Transfers'], ['news', 'News'], ['you', 'You']]
+export const TABS = [['home', 'Home'], ['season', 'Season'], ['match', 'Match'], ['moves', 'Transfers'], ['you', 'You']]
 const mood = v => v > 80 ? 'Very high' : v > 62 ? 'Good' : v > 42 ? 'Fair' : v > 24 ? 'Low' : 'Very low'
 
 /** An event, answered where you read it. */
@@ -87,18 +87,20 @@ export default function Player({ s, act, tab, setTab, onMatch, onEdit, onHome })
   const waiting = m => (m.k === 'ev' && s.ev?.mail === m.id) || (m.k === 'offer' && s.offers.some(o => o.id === m.offer)), openMail = id => { setMail(id); if (id) act(s => { const m = s.inbox.find(m => m.id === id); if (m) m.read = 1 }) }
   const inWk = (s.phase === 'week' || s.phase === 'playoff' || s.phase === 'nations'), last = s.h.recent[0]
   return <>
-    {tab === 'home' && <main className="hb-page pr">{note && !s.ev && s.step === 'match' && <div className="pr-note"><b>{note.t}</b> {note.say}{note.up?.length > 0 && <em>{note.up.join(', ')}</em>}{note.ovr > 0 && <em>You are now rated {note.ovr}</em>}</div>}
+    {tab === 'match' && <main className="hb-page pr">{note && !s.ev && s.step === 'match' && <div className="pr-note"><b>{note.t}</b> {note.say}{note.up?.length > 0 && <em>{note.up.join(', ')}</em>}{note.ovr > 0 && <em>You are now rated {note.ovr}</em>}</div>}
       {s.phase === 'window' && <section className="pr-now"><small>{s.week ? 'Mid-season' : `Season ${s.year}`}</small><h1>{p.c < 0 ? (s.h.hist.length ? 'You need a club' : 'Pick your first club') : 'The transfer window is open'}</h1><p>{s.offers.length ? `${s.offers.length} ${s.offers.length === 1 ? 'offer is' : 'offers are'} on the table.` : 'Nothing on the table yet.'}</p><Btn onClick={() => go('moves')}>{s.offers.length ? 'See the offers' : 'Go to transfers'}</Btn></section>}
       {inWk && <Week s={s} act={act} play={onMatch} sim={sim} note={setNote} />}{s.phase === 'review' && <Review s={s} act={act} onRetire={() => act(s => { H.retire(s) })} />}
       {s.phase === 'week' && !s.ev && <Link onClick={() => setSheet(true)}>Sim ahead</Link>}
+    </main>}
+    {tab === 'home' && <main className="hb-page pr"><Next head={s.ev ? 'A message needs your answer' : s.phase === 'window' ? p.c < 0 ? 'You need a club' : 'The transfer window is open' : s.phase === 'review' ? `Season ${s.year} is over` : s.phase === 'nations' ? `${p.nat} v ${s.nat.opp}` : `${cn(p.c)} v ${cn(H.opp(s))}`} sub={s.phase === 'week' ? `${W.day(W.dateOf(s.year, s.week))}, round ${s.week + 1} of 14` : s.ko ? s.ko.st : `Season ${s.year}`} onClick={() => go('match')} />
       {last && <p className="pr-dim">Last match: {last.won ? 'beat' : 'lost to'} {last.opp}{last.in ? `. ${[last.bat && `${last.r}${last.no ? ' not out' : ''}`, last.wk > 0 && `${last.wk} ${last.wk === 1 ? 'wicket' : 'wickets'}`].filter(Boolean).join(', ') || 'You were in the side'}, mark ${last.m?.toFixed(1)}` : '. You did not play'}.</p>}
       {s.press?.[0] && <button className="hb-tile paper pr-front" onClick={() => { go('news'); setArt(s.press[0].id) }}><h2>{s.press[0].h}</h2><p>{s.press[0].b[0]}</p></button>}
       {p.c >= 0 && <section className="hb-tile"><h2>{LEAGUES[s.clubs[p.c].lg].n}</h2><Table s={s} lg={s.clubs[p.c].lg} you={p.c} mini /></section>}</main>}
     {tab === 'inbox' && <Inbox s={s} open={mail} setOpen={openMail} waiting={waiting}>{m => m.k === 'ev' && s.ev?.mail === m.id ? <Answer s={s} act={act} E={H.E} answer={H.answer} /> : m.k === 'offer' && s.offers.some(o => o.id === m.offer) ? <Btn onClick={() => { go('moves'); setOpen(m.offer) }}>See the offer</Btn> : m.k === 'offer' ? <p className="pr-dim">This offer is closed.</p> : m.k === 'renew' ? <Btn quiet onClick={() => go('moves')}>Go to your contract</Btn> : null}</Inbox>}
     {tab === 'season' && <Season s={s} you={p.c} tab={seg} setTab={setSeg} onSimTo={s.ev ? null : run} />}
     {tab === 'moves' && <Moves s={s} act={act} open={open} setOpen={setOpen} />}{tab === 'news' && <News s={s} open={art} setOpen={setArt} />}{tab === 'you' && <You s={s} onEdit={onEdit} />}
-    {open === 'auc' && <Auction s={s} act={act} onClose={done => { setOpen(null); if (done && H.me(s).c >= 0) go('home') }} />}{open && open !== 'auc' && <Offer key={open} s={s} act={act} id={open} onClose={done => { setOpen(null); if (done) go('home') }} />}
-    {res && <Result r={res} onNext={() => { setRes(null); setNote(null) }} />}{ah && <Ahead r={ah} onNext={() => { const t = ah.to; setAh(null); setNote(null); go(t); if (t === 'inbox' && s.ev) openMail(s.ev.mail) }} />}
+    {open === 'auc' && <Auction s={s} act={act} onClose={done => { setOpen(null); if (done && H.me(s).c >= 0) go('match') }} />}{open && open !== 'auc' && <Offer key={open} s={s} act={act} id={open} onClose={done => { setOpen(null); if (done) go('match') }} />}
+    {res && <Result r={res} onNext={() => { setRes(null); setNote(null) }} />}{ah && <Ahead r={ah} onNext={() => { const t = ah.to; setAh(null); setNote(null); go(t === 'home' ? 'match' : t); if (t === 'inbox' && s.ev) openMail(s.ev.mail) }} />}
     {sheet && <Sheet title="Sim ahead" onClose={() => setSheet(false)}><p>You train sensibly and the matches are simmed. It stops if a message needs you, you get injured, or you lose your place.</p><div className="pr-opts">{[[s.week + 1, 'This week'], [Math.min(s.week + 3, s.week < 7 ? 7 : 14), 'Three weeks'], [s.week < 7 ? 7 : 14, s.week < 7 ? 'To the mid-season window' : 'To the end of the league']].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i).map(([w, n]) => <Opt key={n} t={n} onClick={() => run(w)} />)}</div></Sheet>}
   </>
 }
