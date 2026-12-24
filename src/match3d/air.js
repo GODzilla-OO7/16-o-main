@@ -43,8 +43,11 @@ export class Air {
     // Only movement is measured, in hand lengths. The hand looks shorter while it turns, so its size is held steady during a flick.
     const pts = TIPS.map(i => [L[i].x * w, L[i].y * h]), p = this.pts, fast = p && Math.max(...pts.map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]))) > size * .12; this.pts = pts
     this.size = !this.size ? size : this.size + (size - this.size) * (fast ? .02 : .25); this.tip = [1 - (pts[0][0] + pts[1][0]) / 2 / w, (pts[0][1] + pts[1][1]) / 2 / h]; this.point = [1 - L[8].x, L[8].y]; this.seen = performance.now()
+    const th = Math.atan2(-(L[17].z - L[5].z) * w, -(L[17].x - L[5].x) * w), q = this.roll ||= []; q.push([t, th]); while (t - q[0][0] > 800) q.shift()
     if (p && t - this.R.t < 180) this.R.add(t, pts.map((q, i) => [-(q[0] - p[i][0]) / this.size, -(q[1] - p[i][1]) / this.size])); else this.R.t = t // the camera sees a mirror image of you
   }
+  /** How far the wrist turned since just before t0, seen in the line of the knuckles: -1 left, 1 right. */
+  twist(t0) { const q = (this.roll || []).filter(r => r[0] > t0 - 130); let s = 0; for (let i = 1; i < q.length; i++) { const d = ((q[i][1] - q[i - 1][1]) * 57.2958 + 540) % 360 - 180; if (Math.abs(d) < 75) s += d } return -s / 70 }
   stop() { this.stream?.getTracks().forEach(t => t.stop()); this.stream = null; this.video = null }
   dispose() { this.dead = true; this.stop() }
 }

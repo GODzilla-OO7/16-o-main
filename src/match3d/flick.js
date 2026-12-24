@@ -21,7 +21,7 @@ const gy = new Gyro()   // what it learns about this phone holds for every match
 export class Flick {
   /** opt: () => ({ motion, flick, reverse }); armed: () => boolean, true only while a flick means something. */
   constructor({ onFlick, armed, opt }) {
-    Object.assign(this, { onFlick, armed, opt, motion: 'waiting', up: null, W: null, v: [0, 0], gy })
+    Object.assign(this, { onFlick, armed, opt, motion: 'waiting', up: null, W: null, v: [0, 0], gy, tw: [] })
     this.M = new Stroke((a, r, t) => this.onFlick(a, r, t, 'motion'), { on: .35, need: .5, typ: 2.4, dist: .03, hold: 70 })
     this.G = new Stroke((a, r, t) => this.onFlick(a, r, t, 'flick'), { on: 250, need: 600, typ: 2200, dist: 36, far: 130, hold: 60 })
     this.dm = e => this.shake(e); this.pm = e => this.glide(e); this.wh = e => this.wheel(e)
@@ -41,12 +41,14 @@ export class Flick {
     // Screen axes for any way of holding the phone. iPhones report acceleration the other way round.
     const r = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180, s = apple ? -1 : 1, turn = (v, k = s) => [k * (v[0] * Math.cos(r) - v[1] * Math.sin(r)), k * (v[0] * Math.sin(r) + v[1] * Math.cos(r)), k * v[2]], g = turn([G.x, G.y, G.z])
     let a = A && A.x != null ? turn([A.x, A.y, A.z]) : null; const rest = a ? g.map((v, i) => v - a[i]) : g, k = this.up ? (a ? .2 : .06) : 1; this.up = (this.up || rest).map((v, i) => v + (rest[i] - v) * k); a ||= g.map((v, i) => v - this.up[i])
-    const wd = this.gy.read(e.rotationRate, a && A ? [s * (G.x - A.x), s * (G.y - A.y), s * (G.z - A.z)] : [s * G.x, s * G.y, s * G.z], dt), w = wd ? turn(wd, 1) : [0, 0, 0]
+    const wd = this.gy.read(e.rotationRate, a && A ? [s * (G.x - A.x), s * (G.y - A.y), s * (G.z - A.z)] : [s * G.x, s * G.y, s * G.z], dt), w = wd ? turn(wd, 1) : [0, 0, 0]; if (wd) { this.tw.push([now, wd[1] * dt]); while (now - this.tw[0][0] > 700) this.tw.shift() }
     const n = Math.hypot(...this.up) || 1, u = this.up.map(v => v / n), f = Math.hypot(u[1], u[2]) || 1, lift = a[0] * u[0] + a[1] * u[1] + a[2] * u[2], ax = a[0], ay = (a[1] * u[2] - a[2] * u[1]) / f + lift * .6
     const still = Math.hypot(ax, ay) < 1.2 && Math.hypot(...w) < .6, K = Math.exp(-dt / (still ? .05 : .4)); this.v = [this.v[0] * K + ax * dt, this.v[1] * K + ay * dt]
     if (!this.armed()) { this.M.reset(); this.v = [0, 0]; return }
     const q = this.opt().sense ?? 1; this.M.add(now, (this.v[0] - (w[2] + w[1]) * .17) * q, (this.v[1] - w[0] * .17) * q, dt); this.M.idle(now)
   }
+  /** How far the wrist turned the phone, like a doorknob, since just before t0: -1 left, 1 right. */
+  twist(t0) { return -this.tw.reduce((s, [t, a]) => s + (t > t0 - 90 ? a : 0), 0) / 1.2 }
   glide(e) {
     if (e.pointerType !== 'mouse' || e.buttons || !this.opt().flick) return; const all = e.getCoalescedEvents?.(); if (all?.length > 1) return all.forEach(q => this.track(q)); this.track(e)
   }

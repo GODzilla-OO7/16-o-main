@@ -101,3 +101,5 @@ button.m3-rep { border: 0; cursor: pointer; z-index: 20; } .m3-rep small { displ
 .m3-air.bowl { left: auto; right: 14px; bottom: auto; top: calc(env(safe-area-inset-top) + 190px); } @media (max-height: 480px) { .m3-air.bowl { top: 100px; } }
 .m3-weak.spot { min-width: 220px; text-align: center; font: italic 800 1.25rem/1.2 var(--display); border-left: 0; }
 .m3-arrow { width: 150px; display: block; margin: 6px auto; } .m3-arrow circle { fill: rgba(10, 15, 44, .6); stroke: rgba(255, 255, 255, .5); stroke-width: 2; } .m3-arrow path { fill: none; stroke: var(--lime); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; animation: m3-in .2s var(--out); }
+.m3-weak.spot:empty { display: none; } .m3-ctl.bowl .sx-btn { touch-action: none; }
+.m3-weak.spot.bad { background: var(--crimson); color: #fff; }
