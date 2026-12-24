@@ -49,6 +49,7 @@ const SpinDraft = lazyScreen(() => import('./story/SpinDraft.jsx'))
 const Career = lazyScreen(() => import('./career/Career.jsx'))
 const Pro = lazyScreen(() => import('./pro/Pro.jsx'))
 const Story = lazyScreen(() => import('./story/Story.jsx'))
+const Practice = lazyScreen(() => import('./match3d/Practice.jsx'))
 const Locker = lazyScreen(() => import('./match3d/Locker.jsx'))
 
 const ROLE_FULL_LABEL = {
@@ -219,6 +220,7 @@ export default function App() {
   const [mode, setMode]             = useState(null)
   const [exhibition, setExhibition] = useState(null)  // instant 3D match, no draft
   const [showLocker, setShowLocker] = useState(false)
+  const [practice, setPractice] = useState(() => new URLSearchParams(window.location.search).has('practice'))  // 16zero.vercel.app/?practice
   const [quickDraft, setQuickDraft] = useState(false)
   const [career, setCareer] = useState(false), [pro, setPro] = useState(false)
   const [story, setStory] = useState(null)            // { xi } while the story is open
@@ -997,6 +999,7 @@ export default function App() {
   }
 
   if (quickDraft) return <SpinDraft title="Quick match" last={(() => { try { return JSON.parse(localStorage.getItem('quick_xi')) } catch { return null } })()} onBack={() => setQuickDraft(false)} onDone={startQuick} />
+  if (practice) return <Practice onClose={() => { setPractice(false); window.history.replaceState(null, '', window.location.pathname) }} />
   if (exhibition) return (
     <Match3D key={exhibition.key} {...exhibition.match} onQuit={() => setExhibition(null)} onDone={() => setExhibition(null)} />
   )

@@ -11,34 +11,31 @@ import { Burst } from '../ui/Burst.jsx'
 import { teamStyle } from '../ui/teams.js'
 import { NATIONS, IPL, OPT, HAIR_W, DEF, row, kitFor, load, store, clamp, first, ok, pick, foe, mine, say, beside, squad, rivals, live, fixtures, table, record } from './core.js'
 import { audio } from '../match3d/audio.js'
+import Face, { FixFace, warmFaces } from './Face.jsx'
+import { figure, shotOf } from './stage.js'
 import { startMusic } from '../utils/audioEngine.js'
 const Match3D = lazy(() => import('../match3d/Match3D.jsx')), Preview = lazy(() => import('./Preview.jsx')), Film = lazy(() => import('./Film.jsx')), Lot = lazy(() => import('./Lot.jsx'))
 const Tools = createContext(() => {})
 const MOOD = { street: 'warm', home: 'warm', hotel: 'warm', hospital: 'warm', dressing: 'warm', auction: 'dark', party: 'dark', press: 'dark', night: 'dark', boardroom: 'dark', court: 'dark', rain: 'dark', stadium: 'glory', gold: 'glory' }
 // ── Scenes ───────────────────────────────────────────────────────────────
-function Face({ who, c }) {
-  const R = ['dev', 'kane', 'rex', 'ricky', 'tara', 'doc'].includes(who)
-  if (who === 'n') return null
-  return <img src={who === 'me' ? c.p.face_ || '/art/cast/you.webp' : `/art/cast/${who}.webp`} alt="" className={`st-face ${R ? 'r' : ''}`} />
-}
-export function Cine({ lines, c, bg = 'stadium', head, x, live, film, onDone }) {
-  const L = useMemo(() => lines.filter(l => ok(l[2], c)), [lines]), [i, setI] = useState(0), [n, setN] = useState(0), [noFilm, setNoFilm] = useState(false), l = L[i] // eslint-disable-line react-hooks/exhaustive-deps
+export function Cine({ lines, c, bg = 'stadium', head, x, live, film, onDone, from = 0, all }) {
+  const L = useMemo(() => all ? lines : lines.filter(l => ok(l[2], c)), [lines]), [i, setI] = useState(from), [n, setN] = useState(0), [noFilm, setNoFilm] = useState(false), [up, setUp] = useState(false), l = L[i] // eslint-disable-line react-hooks/exhaustive-deps
   const text = l ? say(l[1], c, x) : '', fx = l?.[3] || ''
   useEffect(() => { if (!l) { onDone(); return } audio.play({ shake: 'stumps', flash: 'sting_wicket', heart: 'ball_bounce' }[fx] || 'ui_tap', { vol: fx ? .8 : .25 }); if (fx === 'shake') navigator.vibrate?.(60); setN(0); const t = setInterval(() => setN(v => { if (v >= text.length) clearInterval(t); return v + 2 }), 24); return () => clearInterval(t) }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (live) audio.duck(.55, 3); else audio.scene(MOOD[bg]) }, [bg]) // eslint-disable-line react-hooks/exhaustive-deps
   const menu = useContext(Tools)
   if (!l) return null
-  const next = () => n < text.length ? setN(text.length) : i + 1 < L.length ? setI(i + 1) : onDone(), [nm, rl] = CAST[l[0]]
+  const next = () => n < text.length ? setN(text.length) : i + 1 < L.length ? setI(i + 1) : onDone(), [nm, rl] = CAST[l[0]], kind = film && (film.lot ? 2 : 1), F = figure(l, kind, up && !noFilm), shot = film && shotOf(l, kind)
   return <div className={`st-scene cr-cine ${bg} ${fx} ${film ? 'film' : ''} ${live ? 'inmatch' : ''}`} key={fx && !film ? i : 'c'} role="button" tabIndex={0} onClick={next} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && next()}>
-    {film && !noFilm ? <><Suspense fallback={null}>{film.lot ? <Lot hero={film.hero} shot={l[4] || 'wide'} onFail={() => setNoFilm(true)} /> : <Film {...film} shot={l[4] || 'after'} onFail={() => setNoFilm(true)} />}</Suspense>{l[4] === '+' && <Face key={l[0]} who={l[0]} c={c} />}</> : <><div className="cr-set" aria-hidden="true"><i /><i /><i /></div><Face key={l[0]} who={l[0]} c={c} /></>}
+    {film && !noFilm ? <><Suspense fallback={null}>{film.lot ? <Lot hero={film.hero} shot={shot} onReady={() => setUp(true)} onFail={() => setNoFilm(true)} /> : <Film {...film} shot={shot} onReady={() => setUp(true)} onFail={() => setNoFilm(true)} />}</Suspense>{F.at === 'full' && <Face key={F.who} who={F.who} c={c} />}</> : <><div className="cr-set" aria-hidden="true"><i /><i /><i /></div><Face key={F.who} who={F.who} c={c} /></>}
     {head && i === 0 && <div className="st-chap"><b>{head[0]}</b><h2>{head[1]}</h2></div>}
-    <div className={`st-say ${l[0] === 'n' ? 'nar' : l[0]}`}>{nm && <b>{say(nm, c)}<small>{rl}</small></b>}<p aria-live="polite">{text.slice(0, n)}<span className="cr-ghost">{text.slice(n)}</span></p><span>Tap to continue</span></div>
+    <div className={`st-say ${l[0] === 'n' ? 'nar' : l[0]} ${F.at === 'inset' ? 'ins' : ''}`}>{F.at === 'inset' && <Face key={F.who} who={F.who} c={c} inset />}{nm && <b>{say(nm, c)}<small>{rl}</small></b>}<p aria-live="polite">{text.slice(0, n)}<span className="cr-ghost">{text.slice(n)}</span></p><span>Tap to continue</span></div>
     <div className="cr-tools" onClick={e => e.stopPropagation()}><button className="ui-link" onClick={menu}>Menu</button><button className="ui-link st-skip-b" onClick={onDone}>Skip</button></div></div>
 }
-function Choice({ d, c, onPick }) {
+export function Choice({ d, c, onPick }) {
   const [did, setDid] = useState(null), menu = useContext(Tools)
-  if (did) return <Cine lines={[did.say || ['n', 'There is no taking it back.']]} c={c} bg="night" onDone={() => onPick(did)} />
-  return <div className="st-scene cr-cine cr-choice night"><div className="cr-tools"><button className="ui-link" onClick={menu}>Menu</button></div><Face who={d.who} c={c} /><div className="cr-opts"><h2>{say(d.q, c)}</h2>{d.o.map((q, i) => <button key={q.l} className="st-opt" style={{ '--c': ['#ff8a1f', '#2ec5ff', '#b8f23c'][i] }} onClick={() => { audio.play('ui_confirm'); setDid(q) }}><b>{q.l}</b><span>{q.d}</span></button>)}<p>This will follow you.</p></div></div>
+  if (did) return <Cine lines={[did.say || ['n', 'There is no taking it back.', 0, '', 'me']]} c={c} bg="night" onDone={() => onPick(did)} />
+  return <div className="st-scene cr-cine cr-choice night"><div className="cr-tools"><button className="ui-link" onClick={menu}>Menu</button></div><Face who={d.who} c={c} /><div className="cr-opts"><Face who={d.who} c={c} inset /><h2>{say(d.q, c)}</h2>{d.o.map((q, i) => <button key={q.l} className="st-opt" style={{ '--c': ['#ff8a1f', '#2ec5ff', '#b8f23c'][i] }} onClick={() => { audio.play('ui_confirm'); setDid(q) }}><b>{q.l}</b><span>{q.d}</span></button>)}<p>This will follow you.</p></div></div>
 }
 const Cup = () => <svg viewBox="0 0 200 240" className="cr-cup" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stopColor="#8f5a00" /><stop offset=".35" stopColor="#ffd23f" /><stop offset=".55" stopColor="#fff6c9" /><stop offset="1" stopColor="#b06f00" /></linearGradient></defs><path fill="none" stroke="url(#cg)" strokeWidth="11" d="M52 48C8 40 14 108 72 116M148 48c44-8 38 60-20 68" /><path fill="url(#cg)" d="M46 26h108c0 70-18 108-44 118v28h22l12 26H56l12-26h22v-28C64 134 46 96 46 26z" /><path fill="#1b1f3f" d="M44 198h112v26H44z" /></svg>
 // ── Create a player ──────────────────────────────────────────────────────
@@ -65,6 +62,7 @@ export default function Career({ onHome }) {
   const [c, setC] = useState(() => open_(load())), [step, setStep] = useState('card'), [label, setLabel] = useState(null), [menu, setMenu] = useState(false), [saved, setSaved] = useState(false), [out, setOut] = useState(null), [key, setKey] = useState(0), midC = useRef(null)
   useEffect(() => () => { audio.scene(null); try { if (localStorage.getItem('cricket-music-muted') !== 'true') startMusic() } catch { /* fine */ } }, [])
   useEffect(() => { if (step === 'card' && c?.beat) audio.scene('warm'); if (step === 'review' || step === 'end') audio.scene('glory') }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { warmFaces() }, [])
   const S = c && SEASONS[c.season], beat = S?.beats[c.beat], put = v => setC(q => store({ ...q, ...v }))
   const apply = (v, fx) => ({ heart: clamp(v.heart + (fx.heart || 0)), fame: clamp(v.fame + (fx.fame || 0)), honour: clamp(v.honour + (fx.honour || 0)), hard: fx.hard || 0, flags: [...new Set([...v.flags, ...(fx.set || [])])], perks: fx.perk ? [...new Set([...v.perks, fx.perk])] : v.perks })
   // Move on, stepping over beats whose condition is not met.
@@ -83,7 +81,7 @@ export default function Career({ onHome }) {
   if (!c && !label) return <Start onHome={onHome} onNew={setLabel} onLoad={openCareer} />
   if (!c) return <Create onHome={() => setLabel(null)} onDone={p => { setC(store({ id: `c${Date.now()}`, label, log: [], p, season: 0, beat: 0, heart: 50, fame: 20, honour: 50, flags: [], perks: [], cups: [], w: 0, l: 0, salt: Math.floor(Math.random() * 3) })); setStep('card') }} />
   if (step === 'edit') return <Create init={c.p} onHome={() => setStep('card')} onDone={p => { put({ p }); setStep('card') }} />
-  return <Tools.Provider value={() => setMenu(true)}>{view()}{menu && <Menu c={c} inScene={step !== 'card'} onClose={() => setMenu(false)} onHub={() => { setMenu(false); setStep('card') }} onHome={onHome} onSave={() => { save(); setMenu(false) }} onLoad={openCareer} onNew={fresh} />}</Tools.Provider>
+  return <Tools.Provider value={() => setMenu(true)}>{view()}{step !== 'match' && <FixFace c={c} onFace={f => put({ p: { ...c.p, face_: f } })} />}{menu && <Menu c={c} inScene={step !== 'card'} onClose={() => setMenu(false)} onHub={() => { setMenu(false); setStep('card') }} onHome={onHome} onSave={() => { save(); setMenu(false) }} onLoad={openCareer} onNew={fresh} />}</Tools.Provider>
   function view() {
   if (step === 'end') { const e = ENDINGS[c.heart < 40 ? 'alone' : c.honour >= Math.max(c.heart, c.fame) ? 'honour' : c.heart >= c.fame ? 'family' : 'legend']; return <div className="st st-pick cr-end">{c.cups.length > 0 && <Cup />}<h2>{say(e[0], c)}</h2><p className="st-why">{say(e[1], c)}</p><p>{c.p.name}. Ten seasons, {c.w} won, {c.l} lost. {c.cups.length ? `Won: ${c.cups.join(', ')}.` : 'No trophies, and a story nobody will forget.'}</p><Bars c={c} /><h3>Every team you played for</h3><Teams c={c} /><h3>What became of them</h3><dl className="cr-epi">{EPILOGUE.filter(x => ok(x[2], c)).map(x => <div key={x[1]}><dt>{x[0]}</dt><dd>{x[1]}</dd></div>)}</dl><p>There are four endings. Your choices picked this one.</p><button className="sx sx-btn" onClick={fresh}>Live another life</button><button className="ui-link" onClick={onHome}>Home</button></div> }
   if (step === 'review') { const list = PERKS.filter(p => !c.perks.includes(p.id)).sort((a, b) => (a.id.charCodeAt(1) * (c.season + 3)) % 17 - (b.id.charCodeAt(1) * (c.season + 3)) % 17).slice(0, 3), next = v => { if (c.season === 9) return setStep('end'); put({ season: c.season + 1, beat: 0, done: false, hard: 0, ...v }); setStep('card') }
@@ -96,7 +94,7 @@ export default function Career({ onHome }) {
   if (step === 'match' && game) return <Suspense fallback={<div className="st" />}><Match3D key={key} userXI={game.userXI} oppXI={game.oppXI} userName={game.me} oppName={opp} stage={m.t} ratingType="season" story={game.story} onQuit={() => setStep('card')} onDone={o => { live.set(c, null); setOut(o); setStep('after'); put({ taught: true }) }} /></Suspense>
   if (step === 'after') { const won = out?.won, cup = m.final && won, entry = { s: c.season, b: c.beat, team: mine(m, c), opp, won: !!won, t: m.t, nat: m.nat, village: m.village, cup: m.final, h: out?.hero }, end = () => advance({ hard: 0, last: won ? 'won' : 'lost', ...(m.half ? { half: out?.hero } : { log: [...(c.log || []), entry], w: c.w + (won ? 1 : 0), l: c.l + (won ? 0 : 1) }), fame: clamp((midC.current?.fame ?? c.fame) + (won ? m.final ? 15 : 5 : -3)), cups: cup ? [...c.cups, m.final] : c.cups }, m.half ? 'play' : 'card'), v = { ...c, ...midC.current }
     const L = m.final ? (won ? TROPHY : HEARTBREAK) : (won ? m.win : m.lose); return <>{cup && <><Cup /><Burst color="#FFD23F" tier={3} y="34%" /></>}<Cine key={k} lines={L || []} c={v} bg={won ? cup ? 'gold' : 'stadium' : 'rain'} x={{ cup: m.final, opp }} onDone={end} /></> }
-  return <Cine key={k} lines={[...(m.pre || []), ['n', `${m.t}. ${mine(m, c)} against ${opp}. ${mission(m)}.`]]} c={c} bg={m.village ? 'street' : 'dressing'} head={c.beat === 0 ? null : [m.final ? `${m.final} final` : m.nat ? c.p.nation : 'League', m.t]} onDone={() => { audio.scene(null); setStep('match') }} />
+  return <Cine key={k} lines={[...(m.pre || []), ['n', `${m.t}. ${mine(m, c)} against ${opp}. ${mission(m)}.`, 0, '', 'me']]} c={c} bg={m.village ? 'street' : 'dressing'} head={c.beat === 0 ? null : [m.final ? `${m.final} final` : m.nat ? c.p.nation : 'League', m.t]} onDone={() => { audio.scene(null); setStep('match') }} />
 }
 }
 function Mid({ m, c, x, onDone }) { const [d, setD] = useState(!m.mid); return d ? m.midD ? <Choice d={m.midD} c={c} onPick={q => onDone(q.fx)} /> : null : <Cine lines={m.mid} c={c} x={x} bg="stadium" live onDone={() => m.midD ? setD(true) : onDone()} /> }

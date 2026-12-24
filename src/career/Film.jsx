@@ -6,7 +6,7 @@ import { loadCast, clearCast, Actor } from '../match3d/cast.js'
 import { lookFor } from '../match3d/looks.js'
 import { locker } from '../match3d/locker.js'
 const D = [24, -34], V = (x, y, z) => new THREE.Vector3(x, y, z), ease = k => k * k * (3 - 2 * k), cl = v => Math.max(0, Math.min(1, v))
-export default function Film({ shot, kit, foe, hero, onFail }) {
+export default function Film({ shot, kit, foe, hero, onReady, onFail }) {
   const cv = useRef(null), S = useRef({ t: 0 })
   useEffect(() => { S.current.t = 0; S.current.shot = shot; S.current.cue?.(shot) }, [shot])
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function Film({ shot, kit, foe, hero, onFail }) {
           else if (q === 'drop') { const k = t < 1.42 ? cl(t / 1.42) : 0, f = Math.max(0, t - 1.42); if (f) b.set(D[0] - .1 - f * .5, Math.max(.05, 1.75 - 4.2 * f * f), D[1] + .34 + f * .55); else b.set(D[0], 7.5 - 5.7 * k * k, D[1] + .3); P.set(D[0] - 2.1, 1.1, D[1] + 4.3); L.set(D[0], 1.35, D[1]); fov = port ? 48 : 34 }
           else { b.set(D[0] - .8, .05, D[1] + 1.1); const k = ease(cl(t / 6)); P.set(2.2, 1.35, .9 - k * .9); L.set(1.75, .85, -7); fov = port ? 52 : 38 }
           for (const a of made) a.pose(t, dt); if (q === 'look') { const n = dev.bones[dev.ix.head]; n.rotateY(Math.sin(cl((t - .8) / .7) * Math.PI / 2) * -.75) }
-          w.ball.position.copy(b); w.ball.scale.setScalar(q === 'up' || q === 'under' ? 2.4 : 1); w.cam.position.copy(P); w.cam.fov = fov; w.cam.updateProjectionMatrix(); w.cam.lookAt(L); w.u.hype.value = q === 'after' ? .1 : .7; w.focus(q === 'up' || q === 'after' ? 0 : D[0], q === 'up' || q === 'after' ? 0 : D[1]); w.render(dt)
+          w.ball.position.copy(b); w.ball.scale.setScalar(q === 'up' || q === 'under' ? 2.4 : 1); w.cam.position.copy(P); w.cam.fov = fov; w.cam.updateProjectionMatrix(); w.cam.lookAt(L); w.u.hype.value = q === 'after' ? .1 : .7; w.focus(q === 'up' || q === 'after' ? 0 : D[0], q === 'up' || q === 'after' ? 0 : D[1]); w.render(dt); if (!s.up) { s.up = true; onReady?.() }
         }; raf = requestAnimationFrame(loop)
       } catch (e) { console.error(e); if (live) onFail?.() }
     })()
