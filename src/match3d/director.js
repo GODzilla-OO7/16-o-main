@@ -31,7 +31,7 @@ export class Director {
     this.kp.track.push({ t0: this.kind === 'pace' ? d.t1 - .1 : d.t1, clip: 'k_squat', to: this.kp.track[0].to, yaw: Math.PI })
     this.u1.track.push({ t0: t0 + .4, clip: 'u_watch', to: this.u1.track[0].to, yaw: 0, fade: .4 }); this.u2.track.push({ t0: t0 + .7, clip: 'u_watch', to: this.u2.track[0].to, yaw: this.u2.track[0].yaw, fade: .4 }); this.T = t0; this.mode = 'run'; this.at(0, () => { this.b.joint('hand_r', this.tmp, 1.4); const p = S.ballAt(d, 0); this.rel = V(this.tmp.x - p.x, this.tmp.y - p.y, this.tmp.z - p.z); this.on.release?.(); this.a?.play('throw_whoosh', { vol: .4 }) })
     this.at(d.t1, () => { if (this.hit && !this.hit.miss && this.hit.tc < d.t1) return; this.a?.play('ball_bounce', { vol: .55, pan: 0 }); this.w.emit(2, 10, [d.xp, .05, d.zp], { spread: .15, up: 1, vel: .9, size: .4, life: .5, cols: ['#d8bb8a', '#b99868'] }) }); for (const k of [.06, .32]) if (this.kind === 'pace') this.at(-K.rel - k * 3, () => this.a?.play('footstep', { vol: .4 }))
-    this.tIdeal = S.timeAtZ(d, S.CREASE_Z - .42) - S.LEAD; this.tc = this.tIdeal + S.LEAD; this.autoAt = this.tc + .02
+    this.tIdeal = S.timeAtZ(d, S.CREASE_Z - .42) - S.LEAD; this.tc = this.tIdeal + S.LEAD; this.autoAt = this.tc + .02 + (this.grace || 0)
   }
   at(t, fn) { this.ev.push({ t, fn }); this.ev.sort((a, b) => a.t - b.t) }
   /** Commit a shot (or null to leave it). `hit` comes from sim.strike. */

@@ -93,3 +93,6 @@ button.m3-rep { border: 0; cursor: pointer; z-index: 20; } .m3-rep small { displ
 @media (max-height: 480px) { .m3-swipe { bottom: 4%; } .m3-swipe svg { width: 76px; } }
 
 .m3-radar span { white-space: nowrap; } .m3-ctl.bat { padding-left: 142px; box-sizing: border-box; } .m3-loft { margin-left: auto; } @media (max-width: 359px) { .m3-loft small { display: none; } }
+
+.m3-air { position: absolute; z-index: 13; left: 14px; bottom: 178px; width: 124px; aspect-ratio: 4/3; overflow: hidden; background: #0a0f2c; border: 2px solid rgba(255, 255, 255, .7); border-radius: 5px; pointer-events: none; } .m3-air video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; } .m3-air i { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px rgba(10, 15, 44, .8); } .m3-air b { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(10, 15, 44, .85); color: #fff; font: 700 .86rem/1.2 'Barlow', sans-serif; text-align: center; padding: 4px; }
+.m3-air.try { position: relative; left: 0; bottom: 0; width: min(100%, 250px); margin: 0 auto; } .m3-air.try b { font-size: 1.05rem; } .m3-airset { margin-top: 10px; } .m3-airset p { font-size: .95rem; margin: 8px 0 0; }
