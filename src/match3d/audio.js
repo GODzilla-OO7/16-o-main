@@ -7,10 +7,13 @@
  *   crowd ─── duck ─ crowd lowpass ─ sfx volume ───┼─ compressor ─ mute ─ out
  *   one-shots ────────────────────── sfx volume ───┘
  *
+ * Leaving the page closes the context (see audioEngine.js). The loops that were running are parked
+ * with their place and carry on in a new graph when the player returns.
+ *
  * Nothing in here throws: without Web Audio, or before a user gesture, calls are no-ops
  * or take effect once the context is allowed to run.
  */
-import { getAudioContext, stopMusic } from '../utils/audioEngine.js'
+import { getAudioContext, decodeSound, stopMusic, isMusicOff, setMusicOff, onPageSound, leavePage, returnToPage } from '../utils/audioEngine.js'
 
 const BASE = '/audio/'
 const STORE = 'match-audio'
@@ -49,10 +52,11 @@ const pending = new Map()   // name -> promise
 const voices = new Set()
 
 const state = {
-  match: false, menu: false, intensity: 0, fever: false, crowd: 0.35, slow: false, suspended: false,
+  match: false, menu: false, intensity: 0, fever: false, crowd: 0.35, slow: false,
   music: 0.7, sfx: 0.9, muted: false,
 }
-let loops = {}          // name -> { src, gain } currently running
+let loops = {}          // name -> { src, gain, at } currently running
+let parked = {}         // name -> seconds into the loop, waiting for the page to come back
 let matchToken = 0
 let menuToken = 0
 
@@ -62,16 +66,19 @@ quiet(() => {
   if (typeof s.sfx === 'number') state.sfx = clamp(s.sfx)
   state.muted = s.muted === true
 })
+/** The music switch in the lobby silences the music here as well. */
+const musicLevel = () => (isMusicOff() ? 0 : state.music)
 const save = () => quiet(() => localStorage.setItem(STORE, JSON.stringify({ music: state.music, sfx: state.sfx, muted: state.muted })))
 
 function graph() {
   if (g) return g
   return quiet(() => {
     const ac = getAudioContext()
+    if (!ac) return null
     const gain = (v, to) => { const n = ac.createGain(); n.gain.value = v; if (to) n.connect(to); return n }
-    const low = (to) => {
+    const low = (to, slow) => {
       const n = ac.createBiquadFilter()
-      n.type = 'lowpass'; n.frequency.value = 20000; n.Q.value = 0.5; n.connect(to)
+      n.type = 'lowpass'; n.frequency.value = state.slow ? slow : 20000; n.Q.value = 0.5; n.connect(to)
       return n
     }
     const mute = gain(state.muted ? 0 : 1, ac.destination)
@@ -81,11 +88,11 @@ function graph() {
     // The compressor adds make-up gain (~4 dB at these settings); take it back out.
     const trim = gain(0.62, mute)
     comp.connect(trim)
-    const musicVol = gain(state.music, comp)
+    const musicVol = gain(musicLevel(), comp)
     const sfxVol = gain(state.sfx, comp)
     const crowdVol = gain(state.sfx, comp)
-    const musicLp = low(musicVol)
-    const crowdLp = low(crowdVol)
+    const musicLp = low(musicVol, 420)
+    const crowdLp = low(crowdVol, 600)
     g = {
       ac, mute, comp, musicVol, sfxVol, crowdVol, musicLp, crowdLp,
       musicDuck: gain(1, musicLp), crowdDuck: gain(1, crowdLp),
@@ -115,12 +122,6 @@ function getManifest() {
   return manifest
 }
 
-// Older Safari only supports the callback form.
-const decode = (ac, data) => new Promise((res, rej) => {
-  const p = ac.decodeAudioData(data, res, rej)
-  if (p && p.catch) p.catch(rej)
-})
-
 /** Encoder delay differs between browsers, so find where a one-shot really begins. */
 function findOnset(buf) {
   const d = buf.getChannelData(0)
@@ -134,13 +135,12 @@ function loadOne(name) {
   if (pending.has(name)) return pending.get(name)
   const p = (async () => {
     try {
-      const gr = graph()
-      const man = gr && (await getManifest())
+      const man = await getManifest()
       const meta = man && man[name]
       if (!meta) return null
       const r = await fetch(BASE + meta.file)
       if (!r.ok) return null
-      const buffer = await decode(gr.ac, await r.arrayBuffer())
+      const buffer = await decodeSound(await r.arrayBuffer())
       const item = { buffer, meta, onset: meta.loop ? 0 : findOnset(buffer) }
       buffers.set(name, item)
       return item
@@ -165,9 +165,15 @@ async function load(group) {
 
 // ── Loops ────────────────────────────────────────────────────────────────────
 
-function startLoop(name, out, level, when) {
+const outOf = (name) => (name.startsWith('crowd_') ? g.crowdDuck : g.musicDuck)
+const levelOf = (name) => (name === 'crowd_loop' ? crowdLevel() : name === 'crowd_chant' ? chantLevel() : stemLevels()[name] ?? 1)
+const soon = (s) => (graph() ? g.ac.currentTime + s : 0)
+
+/** Starts at the level the game calls for now. With the page hidden it is parked instead. */
+function startLoop(name, when, pos = 0) {
   const item = buffers.get(name)
   if (!item || loops[name]) return
+  if (!graph()) { parked[name] = pos; return }
   quiet(() => {
     const { ac } = g
     const { meta, buffer } = item
@@ -178,15 +184,16 @@ function startLoop(name, out, level, when) {
     src.loopStart = meta.loopStart
     src.loopEnd = meta.loopEnd
     gain.gain.value = 0
-    src.connect(gain); gain.connect(out)
-    src.start(when, meta.start)
+    src.connect(gain); gain.connect(outOf(name))
+    src.start(when, meta.start + pos)
     gain.gain.setValueAtTime(0, when)
-    gain.gain.setTargetAtTime(level, when, 0.25)
-    loops[name] = { src, gain }
+    gain.gain.setTargetAtTime(levelOf(name), when, 0.25)
+    loops[name] = { src, gain, at: when - pos, len: meta.loopEnd - meta.loopStart }
   })
 }
 
 function stopLoop(name, fade = 0.25) {
+  delete parked[name]
   const l = loops[name]
   if (!l) return
   delete loops[name]
@@ -194,6 +201,19 @@ function stopLoop(name, fade = 0.25) {
   l.src.onended = () => quiet(() => { l.src.disconnect(); l.gain.disconnect() })
   quiet(() => l.src.stop(g.ac.currentTime + fade * 6))
 }
+
+onPageSound(() => {
+  if (!g) return
+  const t = g.ac.currentTime
+  for (const [n, l] of Object.entries(loops)) { parked[n] = Math.max(0, t - l.at) % l.len; quiet(() => l.src.stop()) }
+  loops = {}
+  voices.clear()
+  g = null
+}, () => {
+  const names = Object.entries(parked), when = names.length ? soon(0.08) : 0     // one clock time keeps the stems locked
+  parked = {}
+  for (const [n, pos] of names) startLoop(n, when, pos)
+})
 
 /** Stem levels for the current intensity. Equal-ish loudness, rising a few dB overall. */
 function stemLevels() {
@@ -230,16 +250,13 @@ async function startMatch() {
   const token = ++matchToken
   quiet(stopMusic)
   stopMenu()
-  if (!graph()) return
+  graph(); followSwitch()
   // Only the loops are needed to begin; effects keep loading behind them.
   await Promise.all([...STEMS, 'crowd_loop', 'crowd_chant'].map(loadOne))
   load('match')
   if (!state.match || token !== matchToken) return
-  const when = g.ac.currentTime + 0.08     // one clock time for all stems keeps them locked
-  const lv = stemLevels()
-  for (const n of STEMS) startLoop(n, g.musicDuck, lv[n], when)
-  startLoop('crowd_loop', g.crowdDuck, crowdLevel(), when)
-  startLoop('crowd_chant', g.crowdDuck, chantLevel(), when)
+  const when = soon(0.08)     // one clock time for all stems keeps them locked
+  for (const n of [...STEMS, 'crowd_loop', 'crowd_chant']) startLoop(n, when)
 }
 
 function stopMatch() {
@@ -256,10 +273,10 @@ async function startMenu() {
   const token = ++menuToken
   quiet(stopMusic)
   if (state.match) stopMatch()
-  if (!graph()) return
+  graph(); followSwitch()
   await loadOne('menu')
   if (!state.menu || token !== menuToken) return
-  startLoop('menu', g.musicDuck, 1, g.ac.currentTime + 0.05)
+  startLoop('menu', soon(0.05))
 }
 
 function stopMenu() {
@@ -271,17 +288,17 @@ function stopMenu() {
 // ── Cut-scene score: one mood at a time, cross-faded ──────────────────────────
 let mood = null, moodToken = 0
 async function scene(name) {
+  if (name) quiet(stopMusic)      // also when the mood stays the same: the lobby track may have started since
   if (name === mood) return
   const old = mood, token = ++moodToken
   mood = name
   if (old) stopLoop('scene_' + old, name ? 0.9 : 0.5)
   if (!name) return
-  quiet(stopMusic)
   if (state.menu) stopMenu()
-  if (!graph()) return
+  graph(); followSwitch()
   await loadOne('scene_' + name)
   if (mood !== name || token !== moodToken) return
-  startLoop('scene_' + name, g.musicDuck, 1, g.ac.currentTime + 0.05)
+  startLoop('scene_' + name, soon(0.05))
 }
 
 // ── One-shots ────────────────────────────────────────────────────────────────
@@ -351,12 +368,14 @@ function slowmo(on) {
   glide(g.crowdLp.frequency, on ? 600 : 20000, on ? 0.1 : 0.16)
 }
 
+function followSwitch() { if (g) glide(g.musicVol.gain, musicLevel(), 0.03) }
+
 function setVolumes({ music, sfx } = {}) {
-  if (music !== undefined) state.music = clamp(music)
+  if (music !== undefined) { const v = clamp(music); setMusicOff(!v); if (v) state.music = v }     // the last level is kept for when it is switched on again
   if (sfx !== undefined) state.sfx = clamp(sfx)
   save()
   if (!g) return
-  glide(g.musicVol.gain, state.music, 0.03)
+  followSwitch()
   glide(g.sfxVol.gain, state.sfx, 0.03)
   glide(g.crowdVol.gain, state.sfx, 0.03)
 }
@@ -367,12 +386,11 @@ function setMuted(m) {
   if (g) glide(g.mute.gain, state.muted ? 0 : 1, 0.02)
 }
 
-const wake = () => { if (g && !state.suspended && g.ac.state !== 'running') quiet(() => g.ac.resume()?.catch?.(() => {})) }
+const wake = () => { if (g && g.ac.state !== 'running') quiet(() => g.ac.resume()?.catch?.(() => {})) }
 
 /** Call inside a user gesture. */
 function unlock() {
   if (!graph()) return
-  state.suspended = false
   wake()
   quiet(() => {      // iOS wants a source started inside the gesture
     const s = g.ac.createBufferSource()
@@ -401,11 +419,11 @@ export const audio = {
   duck: (amount, seconds) => quiet(() => duck(amount, seconds)),
   slowmo: (on) => quiet(() => slowmo(on)),
   setVolumes: (v) => quiet(() => setVolumes(v || {})),
-  getVolumes: () => ({ music: state.music, sfx: state.sfx }),
+  getVolumes: () => ({ music: musicLevel(), sfx: state.sfx }),
   setMuted: (m) => quiet(() => setMuted(m)),
   isMuted: () => state.muted,
-  suspend() { state.suspended = true; if (g) quiet(() => g.ac.suspend()?.catch?.(() => {})) },
-  resume() { state.suspended = false; wake() },
+  suspend: leavePage,
+  resume: returnToPage,
 }
 
 export default audio
