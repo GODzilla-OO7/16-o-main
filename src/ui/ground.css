@@ -1,0 +1,86 @@
+/* 16-0 shared look for every screen outside the match.
+   The idea: you are on the outfield. Mown grass underfoot, white cards like sightscreens,
+   scores on hanging number plates, and saffron only on the thing to press next.
+   Prefix g-. Use the parts in ui/parts.jsx rather than writing new buttons or cards. */
+@font-face { font-family: 'Anek Latin'; src: url('/fonts/anek-latin.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
+@font-face { font-family: 'Anek Latin'; src: url('/fonts/anek-rupee.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+20B9; }
+:root {
+  --g-ink: #0B1437;        /* text, number plates */
+  --g-soft: #4A5474;       /* second line of text, 7:1 on white */
+  --g-white: #FFFFFF;      /* sightscreen: cards */
+  --g-chalk: #EEF2EC;      /* a quiet fill inside a card */
+  --g-line: #D8DFD6;
+  --g-turf: #12803F;       /* mown stripe, dark */
+  --g-turf-2: #178F49;     /* mown stripe, light */
+  --g-saffron: #FF8A1F;    /* the next thing to press */
+  --g-saffron-deep: #C95A00;
+  --g-blue: #2446C9;       /* links, chosen options */
+  --g-leather: #C4242F;    /* ball, losses, warnings */
+  --g-face: 'Anek Latin', 'Barlow', system-ui, sans-serif;
+  --g-r: 14px;
+  --g-ease: cubic-bezier(.2, .8, .2, 1);
+}
+.g { position: relative; min-height: 100dvh; color: var(--g-ink); font: 500 1rem/1.4 var(--g-face); -webkit-font-smoothing: antialiased; isolation: isolate; }
+.g *, .g *::before, .g *::after { box-sizing: border-box; }
+.g button { font-family: inherit; letter-spacing: 0; text-align: left; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.g h1, .g h2, .g h3, .g p, .g ul, .g dl, .g dd { margin: 0; padding: 0; }
+.g h1, .g h2, .g h3 { font-family: inherit; letter-spacing: -.01em; }
+.g-turf { background: repeating-linear-gradient(180deg, var(--g-turf) 0 88px, var(--g-turf-2) 88px 176px); }
+
+/* Type */
+.g-h1 { font-weight: 800; font-stretch: 82%; font-size: 2.5rem; line-height: 1; }
+.g-h2 { font-weight: 750; font-stretch: 88%; font-size: 1.4rem; line-height: 1.12; }
+.g-h3 { font-weight: 700; font-size: 1.13rem; line-height: 1.2; }
+.g-sub { color: var(--g-soft); font-size: 1rem; line-height: 1.35; }
+.on-turf { color: #fff; } .on-turf .g-sub, .g-sub.on-turf { color: #E3F5E8; }
+
+/* Buttons */
+.g .g-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 54px; padding: .5rem 1.2rem; border-radius: var(--g-r); font-weight: 700; font-size: 1.16rem; line-height: 1.1; text-align: center; transition: transform .1s var(--g-ease), box-shadow .1s; }
+.g .g-btn.go { background: var(--g-saffron); color: var(--g-ink); box-shadow: 0 4px 0 var(--g-saffron-deep); }
+.g .g-btn.go.big { min-height: 66px; font-size: 1.5rem; font-weight: 800; font-stretch: 90%; }
+.g .g-btn.go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--g-saffron-deep); }
+.g .g-btn.plain { background: var(--g-white); box-shadow: 0 3px 0 rgba(4, 45, 22, .38); }
+.g .g-btn.quiet { background: var(--g-chalk); }
+.g .g-btn.plain:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(4, 45, 22, .38); } .g .g-btn.quiet:active { transform: scale(.985); }
+.g .g-btn .ui-icon { width: 24px; height: 24px; }
+.g .g-btn:disabled { opacity: .55; }
+.g .g-text { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--g-blue); }
+.g button:focus-visible, .g input:focus-visible { outline: 3px solid var(--g-blue) !important; outline-offset: 2px; }
+.g .on-turf button:focus-visible, .g .g-btn:focus-visible { outline-color: #fff !important; box-shadow: 0 0 0 6px var(--g-blue); }
+
+/* Cards and rows */
+.g-card { background: var(--g-white); border-radius: 18px; padding: 16px; box-shadow: 0 3px 0 rgba(4, 45, 22, .3); }
+.g-rows { padding: 4px 16px; }
+.g .g-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; width: 100%; min-height: 72px; padding: 10px 0; }
+.g-rows > * + * { border-top: 1px solid var(--g-line); }
+.g-row > .ic { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--g-chalk); color: var(--g-blue); } .g-row > .ic .ui-icon { width: 25px; height: 25px; }
+.g-row > .tx { min-width: 0; } .g-row .tx b { display: block; font-weight: 700; font-size: 1.13rem; line-height: 1.2; } .g-row .tx span { display: block; margin-top: 2px; color: var(--g-soft); line-height: 1.3; }
+.g-row > .end { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--g-soft); font-variant-numeric: tabular-nums; } .g-row > .end .ui-icon { width: 20px; height: 20px; }
+.g button.g-row { transition: opacity .1s; } .g button.g-row:active { opacity: .55; }
+
+/* Hanging number plates: how a ground shows the score */
+.g-plates { display: inline-flex; align-items: flex-start; gap: 5px; font-weight: 800; font-stretch: 78%; font-size: var(--pl, 104px); line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.g-plates i { position: relative; display: grid; place-items: center; width: .66em; height: 1.04em; padding-top: .1em; border-radius: .07em; font-style: normal; background: var(--g-ink); transform-origin: 50% 0; box-shadow: 0 .04em 0 #000, 0 .12em .22em rgba(3, 8, 28, .45); }
+.g-plates i::before, .g-plates i::after { content: ''; position: absolute; top: .055em; width: .055em; height: .055em; border-radius: 50%; background: #8FA0D6; } .g-plates i::before { left: .08em; } .g-plates i::after { right: .08em; }
+.g-plates i.dash { width: .42em; }
+.g-plates.hang i { animation: g-hang .62s calc(var(--i) * 70ms) both; }
+@keyframes g-hang { 0% { transform: perspective(600px) rotateX(-88deg); opacity: 0 } 45% { transform: perspective(600px) rotateX(24deg); opacity: 1 } 70% { transform: perspective(600px) rotateX(-9deg) } 100% { transform: none; opacity: 1 } }
+
+/* Bottom bar. The ball rolls to where you are. */
+.g-tabs { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 max(8px, env(safe-area-inset-left)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-right)); background: #fff; box-shadow: 0 -1px 0 var(--g-line), 0 -10px 30px rgba(4, 45, 22, .16); }
+.g .g-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; height: 64px; padding-bottom: 8px; font-weight: 650; font-size: .92rem; color: var(--g-soft); transition: color .15s; } .g-tabs .ui-icon { width: 25px; height: 25px; }
+.g .g-tabs button[aria-current=page] { color: var(--g-ink); }
+.g-ball { position: absolute; top: -8px; left: 0; width: 25%; height: 16px; pointer-events: none; transform: translateX(calc(var(--at) * 100%)); transition: transform .28s var(--g-ease); }
+.g-ball svg { display: block; width: 16px; height: 16px; margin: 0 auto; transform: rotate(calc(var(--at) * 360deg)); transition: transform .28s var(--g-ease); }
+
+/* Pop-up sheet */
+.g-veil { position: fixed; inset: 0; z-index: 8600; display: flex; align-items: flex-end; justify-content: center; background: rgba(5, 14, 34, .62); animation: g-fade .16s both; }
+.g-sheet { width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: #fff; animation: g-up .26s var(--g-ease) both; }
+@keyframes g-fade { from { opacity: 0 } } @keyframes g-up { from { transform: translateY(100%) } }
+.g-switch { position: relative; flex: none; width: 54px; height: 32px; border-radius: 16px; background: #A9B3AC; transition: background .16s; } .g-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .16s var(--g-ease); } [aria-checked=true] .g-switch { background: var(--g-turf); } [aria-checked=true] .g-switch::after { transform: translateX(22px); }
+
+/* Shown while a screen's code arrives, instead of a blank page */
+.g-wait { min-height: 100dvh; display: grid; place-items: center; background: repeating-linear-gradient(180deg, #12803F 0 88px, #178F49 88px 176px); animation: g-fade .2s .12s both; } .g-wait svg { width: 44px; height: 44px; animation: g-roll .8s linear infinite; } @keyframes g-roll { to { transform: rotate(360deg) } }
+
+@media (min-width: 760px) { .g-veil { align-items: center; } .g-sheet { border-radius: 22px; } }
+@media (prefers-reduced-motion: reduce) { .g *, .g-veil, .g-sheet, .g-wait, .g-wait svg { animation: none !important; transition: none !important; } }

@@ -5,7 +5,7 @@ import Icon from '../ui/icons.jsx'
 const VOLUME_KEY = 'cricket-music-volume'
 const MUTED_KEY  = 'cricket-music-muted'
 
-export default function MusicPlayer() {
+export default function MusicPlayer({ hidden = false }) {
   const [open,   setOpen]   = useState(false)
   const [muted,  setMuted]  = useState(() => localStorage.getItem(MUTED_KEY) === 'true')
   const [volume, setVolume] = useState(() => {
@@ -71,6 +71,8 @@ export default function MusicPlayer() {
     }
     setMusicVolume(v)
   }
+
+  if (hidden) return null   // the menus have their own switch
 
   const icon = <Icon name={muted || volume === 0 ? 'mute' : 'sound'} size={20} />
 

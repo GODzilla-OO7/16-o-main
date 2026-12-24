@@ -6,7 +6,7 @@ import { CHAPTERS, PERKS, TITANS } from './data.js'
 const KEY = 'story_v1', META = 'story_meta', day = () => new Date().toDateString()
 const slim = p => ({ id: p.id, name: p.name, role: p.role, nationality: p.nationality, batting: p.batting, bowling: p.bowling, primeBatting: p.primeBatting, primeBowling: p.primeBowling, overall: p.overall })
 export function loadRun() { try { const r = JSON.parse(localStorage.getItem(KEY)); if (!r?.xi?.length) return null; if (r.day !== day()) { r.day = day(); if (r.lives < 3) { r.lives++; r.gift = true } save(r) } return r } catch { return null } }
-export function save(r) { try { r ? localStorage.setItem(KEY, JSON.stringify(r)) : localStorage.removeItem(KEY) } catch { /* private window */ } return r }
+export function save(r) { if (r) r.at = Date.now(); try { r ? localStorage.setItem(KEY, JSON.stringify(r)) : localStorage.removeItem(KEY) } catch { /* private window */ } return r }
 export const meta = () => { try { return { best: 0, wins: 0, runs: 0, ...JSON.parse(localStorage.getItem(META) || '{}') } } catch { return { best: 0, wins: 0, runs: 0 } } }
 export function bank(p) { const m = { ...meta(), ...p }; try { localStorage.setItem(META, JSON.stringify(m)) } catch { /* fine */ } return m }
 // A modest starter side with two stars: better players join as you win.

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, Component, lazy, Suspense } from 'react'
 import { MODE_CONFIG, POSITIONS } from './data/players.js'
-import ModeSelect from './components/ModeSelect.jsx'
+import Menu from './menu/Menu.jsx'
+import { Wait } from './ui/parts.jsx'
 import DraftSettings from './components/DraftSettings.jsx'
 import ManagerSelect from './components/ManagerSelect.jsx'
 import WheelSpin from './components/WheelSpin.jsx'
@@ -32,7 +33,7 @@ function lazyScreen(load) {
   })
   const Screen = lazy(safe)
   return function LazyScreen(props) {
-    return <Suspense fallback={null}><Screen {...props} /></Suspense>
+    return <Suspense fallback={<Wait />}><Screen {...props} /></Suspense>
   }
 }
 const UserProfile = lazyScreen(() => import('./components/UserProfile.jsx'))
@@ -305,9 +306,10 @@ export default function App() {
   }, [])
 
   // Quick 3D match with two star-studded sides.
+  const lastQuickXI = () => { try { const x = JSON.parse(localStorage.getItem('quick_xi')); return x?.length === 11 ? x : undefined } catch { return undefined } }
   async function startQuick(xi) {
     const { exhibitionTeams } = await import('./match3d/exhibition.js')
-    try { localStorage.setItem('quick_xi', JSON.stringify(xi)) } catch { /* fine */ }
+    if (xi) try { localStorage.setItem('quick_xi', JSON.stringify(xi)) } catch { /* fine */ }
     setExhibition(exhibitionTeams(xi)); setQuickDraft(false)
   }
 
@@ -926,7 +928,7 @@ export default function App() {
           }}
         />
       )}
-      <MusicPlayer />
+      <MusicPlayer hidden={phase === 'menu'} />
     </>
   )
 
@@ -995,7 +997,7 @@ export default function App() {
     )
   }
 
-  if (quickDraft) return <SpinDraft title="Quick match" last={(() => { try { return JSON.parse(localStorage.getItem('quick_xi')) } catch { return null } })()} onBack={() => setQuickDraft(false)} onDone={startQuick} />
+  if (quickDraft) return <SpinDraft title="Quick match" last={lastQuickXI()} onBack={() => setQuickDraft(false)} onDone={startQuick} />
   if (exhibition) return (
     <Match3D key={exhibition.key} {...exhibition.match} onQuit={() => setExhibition(null)} onDone={() => setExhibition(null)} />
   )
@@ -1009,10 +1011,11 @@ export default function App() {
   if (phase === 'menu')     return (
     <>
       {askNew && <ConfirmLeaveModal message={`You have a ${savedSeason?.label ?? 'season'} in progress (${savedSeason?.w}-${savedSeason?.l}). It is only replaced if you play your new XI's matches.`} onYes={() => { const m = askNew; setAskNew(null); seasonModeRef.current = false; handleModeSelect(m) }} onNo={() => setAskNew(null)} />}
-      <ModeSelect
+      <Menu
         onCareer={() => setCareer(true)}
         onStory={() => setStory({})}
         onPlayNow={() => setQuickDraft(true)}
+        onInstant={() => startQuick(lastQuickXI())}
         onLocker={() => setShowLocker(true)}
         savedSeason={savedSeason}
         onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}
@@ -1107,7 +1110,7 @@ export default function App() {
             </button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 800, fontSize: '0.95rem', color: 'var(--text)' }}>
-            <img src="/logo.png" alt="16-0" style={{ height: 28, width: 28, objectFit: 'contain' }} />
+            <img src="/art/logo.webp" alt="16-0" style={{ height: 28, width: 28, objectFit: 'contain' }} />
             {cfg.icon} {cfg.label}
             {settings?.hardMode && <span style={{ fontSize: '0.7rem', color: '#f59e0b', marginLeft: '0.5rem' }}>🔒 HARD</span>}
             {settings?.ratingType === 'prime' && <span style={{ fontSize: '0.7rem', color: '#a855f7', marginLeft: '0.5rem' }}>⚡ PRIME</span>}
