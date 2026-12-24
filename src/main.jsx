@@ -5,6 +5,7 @@ import './App.css'
 import './ui/theme.css'
 import App from './App.jsx'
 import { initSupabase, getSupabase } from './lib/supabase.js'
+import { startOffline } from './utils/offline.js'
 import { playBtnClick } from './utils/audioEngine.js'
 
 // Boot Supabase early so it can pick up email verification / OAuth tokens in the URL
@@ -12,6 +13,7 @@ initSupabase()
 
 // Vercel Analytics
 inject()
+startOffline()
 
 // ── OAuth popup callback detection ───────────────────────────────────────────
 // When Google OAuth completes it redirects to our origin with ?oauth_popup=1&code=...

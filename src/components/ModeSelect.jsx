@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { fetchTotalPlays, subscribeToPlays } from '../hooks/useAuth.js'
 import Icon from '../ui/icons.jsx'
 import '../ui/home.css'
+import { offlineReady, onOffline } from '../utils/offline.js'
 
 const PLAY_COUNT_OFFSET = 103
 
@@ -37,6 +38,7 @@ export default function ModeSelect({
   onStory, onCareer, onPlayNow, savedSeason = null, onLocker,
 }) {
   const [totalPlays, setTotalPlays] = useState(null)
+  const [off, setOff] = useState(offlineReady()); useEffect(() => onOffline(setOff), [])
   const [run] = useState(() => { try { const r = JSON.parse(localStorage.getItem('story_v1')); return r?.xi?.length ? r : null } catch { return null } })
   const [career] = useState(() => { try { return JSON.parse(localStorage.getItem('career_v1')) } catch { return null } })
   const [showHowToPlay, setShowHowToPlay] = useState(false)
@@ -82,6 +84,7 @@ export default function ModeSelect({
       <main className="hm-main">
         <section className="hm-hero">
           <h1 className="ui-display hm-h1"><span>Can you go</span> <span className="big">16-0?</span></h1>
+          {off && <p className="hm-count">Saved on this device: plays without internet</p>}
           {totalPlays != null && (
             <p className="hm-count"><b>{formatCount(totalPlays)}</b> seasons played around the world</p>
           )}

@@ -29,13 +29,13 @@ export const BALLS = {
 }
 const PITCH = { flat: { b: 1, seam: .5, turn: .7 }, green: { b: 1.06, seam: 1.6, turn: .6 }, dusty: { b: .93, seam: .6, turn: 1.6 }, cracked: { b: 1, seam: 1.1, turn: 1.2, rand: .07 } }
 
-export function makeDelivery({ kind = 'pace', type = 'good', kmh = 138, line = 0, lenShift = 0, accuracy = 1, pitch = 'flat', offSide = 1, arm = 1 }) {
+export function makeDelivery({ kind = 'pace', type = 'good', kmh = 138, line = 0, lenShift = 0, accuracy = 1, pitch = 'flat', offSide = 1, arm = 1, land = null, lean = 0 }) {   // land: [x, z] picked by the player; lean: -1..1, extra swing or spin towards +X
   const d = BALLS[kind][type], P = PITCH[pitch] || PITCH.flat, miss = 1 - accuracy
   const v = kmh / 3.6 * d.spd
-  const zp = clamp(d.len + lenShift + gauss() * (.18 + miss * 1.7), -4.5, 9.4)
-  const swing = (d.swing || 0) * offSide * (.6 + .5 * accuracy)
-  const dev = kind === 'spin' ? (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy) : gauss() * .05 * P.seam
-  const xs = line + gauss() * (.03 + miss * .22)   // where it should be at the bat
+  const zp = clamp((land ? land[1] : d.len + lenShift) + gauss() * (.18 + miss * 1.7), -4.5, 9.4)
+  const swing = (d.swing || 0) * offSide * (.6 + .5 * accuracy) + (kind === 'pace' ? lean * .5 : 0)
+  const dev = kind === 'spin' ? lean * .34 + (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy) : gauss() * .05 * P.seam + lean * .14
+  const xs = (land ? land[0] + dev * clamp((CREASE_Z - .4 - zp) / 4, 0, 1.3) : line) + gauss() * (.03 + miss * .22)   // where it should be at the bat
   const zr = kind === 'spin' ? -8.9 : -8.55, x0 = .45 * arm, y0 = kind === 'spin' ? 2.02 : 2.08
   const t1 = (zp - zr) / v, vy0 = (BALL_R - y0 + .5 * G * t1 * t1) / t1, vyb = vy0 - G * t1
   const low = P.rand ? 1 + gauss() * P.rand * 1.6 : 1
@@ -63,13 +63,23 @@ export const LEAD = .13
 export const SHOTS = { drive: 'Straight drive', cover: 'Cover drive', loft: 'Lofted drive', slog: 'Slog', pull: 'Pull', cut: 'Cut', flick: 'Flick', sweep: 'Sweep', block: 'Defence', dab: 'Late cut', b_leave: 'Left alone' }
 export function pickShot({ aim, loft, block }, ball, kind) {
   if (block) return 'block'
-  const a = aim, h = ball.y
+  const a = aim, h = ball.y; if (loft && Math.abs(a) > 146) return 'dab'
   if (Math.abs(a) <= 24) return loft ? 'loft' : 'drive'
   if (a > 0) return a < 68 ? (loft && h < .9 ? 'loft' : 'cover') : a < 122 ? (h > .45 ? 'cut' : 'cover') : 'dab'
   const l = -a
   if (h > .82) return l < 40 ? (loft ? 'slog' : 'flick') : 'pull'
   if (loft) return 'slog'
   return l < 62 || kind === 'pace' ? 'flick' : 'sweep'
+}
+/** What the commentator would call it. */
+export function shotName(shot, aim, loft, h) {
+  const a = Math.abs(aim), off = aim > 0; if (shot === 'block') return 'Defence'
+  if (a <= 12) return loft ? 'Over the bowler' : 'Straight drive'
+  if (a <= 40) return loft ? (off ? 'Lofted off drive' : 'Lofted on drive') : off ? 'Off drive' : 'On drive'
+  if (a <= 75) return off ? (loft ? 'Inside out' : 'Cover drive') : shot === 'pull' ? 'Pull' : loft ? 'Slog' : 'Flick'
+  if (a <= 112) return off ? (loft ? 'Slash over point' : h > .45 ? 'Square cut' : 'Square drive') : shot === 'pull' ? 'Pull' : shot === 'sweep' ? 'Sweep' : loft ? 'Slog sweep' : 'Clipped square'
+  if (a <= 146) return off ? (loft ? 'Upper cut' : 'Late cut') : loft ? 'Hook' : 'Leg glance'
+  return loft ? 'Ramp' : off ? 'Dab' : 'Fine glance'
 }
 // How well the shot suits this ball: 1 perfect choice, lower is harder.
 function suits(shot, h, off, aim) {
@@ -89,20 +99,20 @@ export const timingWindow = (skill, ease = 1) => (.030 + .024 * skill / 100) * e
 // Contact. err < 0 early, > 0 late. Returns the launch or a miss.
 export function strike(d, inp, { skill = 75, ease = 1, offSide = 1, power = 1, fever = false }) {
   const tc = timeAtZ(d, CREASE_Z - .42), b = ballAt(d, tc), off = b.x * offSide
-  const shot = pickShot(inp, b, d.kind), fit = Math.min(1, suits(shot, b.y, off, inp.aim) + (inp.heli && b.y < .3 ? .4 : 0) + .08), w = timingWindow(skill, ease) * (shot === 'block' ? 2.4 : 1) * (fever ? 1.35 : 1)
+  const shot = pickShot(inp, b, d.kind), fit = Math.min(1, Math.max(inp.user ? .52 : 0, suits(shot, b.y, off, inp.aim)) + (inp.heli && b.y < .3 ? .4 : 0) + .08), w = timingWindow(skill, ease) * (shot === 'block' ? 2.4 : 1) * (fever ? 1.35 : 1)
   const e = inp.err / w, ae = Math.abs(e), q = clamp(1.12 - Math.max(0, ae - .75) * .30, 0, 1) * (.45 + .55 * fit)
   const label = ae < 1 ? 'PERFECT' : ae < 2.1 ? (e < 0 ? 'EARLY' : 'LATE') : e < 0 ? 'TOO EARLY' : 'TOO LATE'
-  const base = { shot, fit, tc, contact: b, label, q, perfect: ae < 1 && fit > .72, err: inp.err }
+  const base = { shot, name: shotName(shot, inp.aim, inp.loft && !inp.block, b.y), fit, tc, contact: b, label, q, perfect: ae < 1 && fit > .72, err: inp.err }
   if (inp.err > LEAD - .012 || ae > 4.2 || (ae > 2.7 && R() < .55 + (1 - fit) * .4) || (fit < .5 && R() < .22)) return { ...base, miss: true }
   if (shot === 'block') return { ...base, ev: 4 + R() * 5, az: inp.aim * .3 + gauss() * 24, el: -6 + R() * 4, power: .1 }
   // Thin edges fly behind the wicket
   if (ae > (inp.user ? 2.4 : 1.9) && R() < .07 + ae * .04 + (1 - fit) * .15) return { ...base, edge: true, ev: 17 + R() * 13, az: 180 - (14 + Math.abs(gauss()) * 16) * (R() < .82 ? 1 : -1), el: 4 + R() * 24 }
   const early = e < 0 ? 1 : 0
   let az = clamp(inp.aim + (-early + (1 - early)) * Math.max(0, ae - .6) * (inp.user ? 6 : 9) * (inp.aim < 0 ? -1 : 1) * (R() < .7 ? 1 : -1) + gauss() * (inp.user ? 2 + 4 * (1 - q) : 3 + 7 * (1 - q)), -178, 178)
-  if (inp.user && Math.abs(az) > 156) az = Math.sign(az || 1) * 156   // straight back means past the keeper, not into his gloves
+  const fine = inp.loft ? 170 : 156; if (inp.user && Math.abs(az) > fine) az = Math.sign(az || 1) * fine   // straight back means past the keeper, or over him, not into his gloves
   const pw = (.72 + .28 * skill / 100) * power * (fever ? 1.06 : 1)
   if (inp.loft) {
-    const el = clamp(33 + gauss() * 4 + e * -3.2 + Math.max(0, ae - 1) * (R() < .5 ? 9 : -8), 10, 68), hard = inp.user && Math.abs(az) > 112 ? .80 : ['loft', 'slog', 'pull'].includes(shot) ? 1 : .9
+    const ramp = Math.abs(az) > 146, el = ramp ? 44 + gauss() * 4 : clamp(33 + gauss() * 4 + e * -3.2 + Math.max(0, ae - 1) * (R() < .5 ? 9 : -8), 10, 68), hard = inp.user && Math.abs(az) > 112 ? .80 : ['loft', 'slog', 'pull'].includes(shot) ? 1 : .9
     return { ...base, ev: (18.7 + 13.2 * q + (base.perfect ? 1.2 : 0) + gauss() * 1.9) * pw * hard, az, el }
   }
   const pop = ae > 1.5 && R() < .04 + .07 * ae ? 10 + R() * 26 : 0

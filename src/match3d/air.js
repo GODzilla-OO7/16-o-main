@@ -1,6 +1,7 @@
 // Flick in the air: follows a fingertip through the webcam. Everything runs in the browser; no frame is stored or sent.
+import { Stroke } from './stroke.js'
 export const canAir = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
-const TIPS = [8, 12], ramp = v => v < 9 ? .80 + .20 * Math.max(0, (v - 4) / 5) : 1 + .14 * Math.min(1, (v - 9) / 10)
+const TIPS = [8, 12]
 let model = null
 function loadModel() {
   return model ||= (async () => {
@@ -8,25 +9,20 @@ function loadModel() {
     const h = new window.Hands({ locateFile: f => `/hands/${f}` }); h.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: .5, minTrackingConfidence: .35 }); await h.initialize(); return h
   })().catch(e => { model = null; throw e })
 }
-/** Turns timed fingertip positions into a flick. Kept apart from the camera so it can be tested on its own. Units: hand lengths. */
+/** Turns frames of finger movement into a flick. Kept apart from the camera so it can be tested on its own. Units: hand lengths. */
 export class FlickReader {
-  constructor(fire) { this.fire = fire; this.S = []; this.cool = 0 }
-  land() { const g = this.go; this.go = null; this.S.length = 0; this.cool = g.last + 380; this.fire(Math.atan2(g.x, g.y) * 180 / Math.PI, ramp(g.v), g.t) }
-  /** x to the player's right, y up, t in ms. */
-  add(t, x, y) {
-    const S = this.S; this.miss = 0; if (t < this.cool) return; if (S.length && t - S[S.length - 1].t > 180) S.length = 0
-    const p = S[S.length - 1]; S.push({ t, x, y, v: p ? Math.hypot(x - p.x, y - p.y) / Math.max(8, t - p.t) * 1000 : 0 }); while (t - S[0].t > 190) S.shift()
-    let i = S.length - 1; while (i > 0 && S[i].v > 2.2) i--   // where this movement began
-    const a = S[i], dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy), v = d / Math.max(16, t - a.t) * 1000
-    if (this.go) { const g = this.go; if (d > Math.hypot(g.x, g.y)) Object.assign(g, { x: dx, y: dy, v: Math.max(g.v, v), last: t }); return this.land() }
-    if (d > .42 && v > 4) { this.go = { t: a.t, x: dx, y: dy, v, last: t }; if (d > .9) this.land() }
+  constructor(fire) { this.S = new Stroke(fire, { on: 2.4, need: 4, typ: 9, dist: .4, hold: 75, longest: 320, few: true }) }
+  /** How each fingertip moved since the last frame: [[right, up], ...]. The finger that flicks counts most. */
+  add(t, moves) {
+    const dt = (t - (this.t || 0)) / 1000; this.t = t; if (dt <= .004 || dt > .18) return this.S.reset()
+    let x = 0, y = 0, n = 0; for (const [a, b] of moves) { const w = a * a + b * b + .0004; x += a * w; y += b * w; n += w } this.S.add(t, x / n / dt, y / n / dt, dt); this.S.idle(t)
   }
-  /** The hand blurred out of view: trust the way it was already moving. */
-  lost(t) { if (this.go) return this.land(); const S = this.S, b = S[S.length - 1]; if (!b || t - b.t > 130) return; let i = S.length - 1; while (i > 0 && S[i].v > 2.2) i--; const a = S[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > .3 && b.v > 4) { this.go = { t: a.t, x: dx, y: dy, v: b.v, last: t }; this.land() } }
+  lost(t) { if (t - (this.t || 0) < 180) this.S.lost(t); else this.S.reset() }
+  clear() { this.S.reset(); this.t = 0 }
 }
 export class Air {
   /** watch(): true while a hand is worth looking for. */
-  constructor({ onFlick, onState, watch }) { Object.assign(this, { onFlick, onState, watch, state: 'off', seen: 0, lag: 45 }); this.R = new FlickReader((a, p, t) => this.onFlick(a, p, t)) }
+  constructor({ onFlick, onState, watch }) { Object.assign(this, { onFlick, onState, watch, state: 'off', seen: 0, lag: 45 }); this.R = new FlickReader((a, r, t) => this.onFlick(a, r, t)) }
   set(s) { if (this.state !== s) { this.state = s; this.onState?.(s) } }
   async start() {
     this.set('loading')
@@ -38,14 +34,16 @@ export class Air {
   }
   loop() {
     const v = this.video; if (!v || this.dead) return
-    const go = async (now, m) => { if (this.dead || !this.video) return; const t = m?.captureTime || (m?.expectedDisplayTime || performance.now()) - this.lag; if (this.watch() && v.readyState > 1) { this.at = t; try { await this.h.send({ image: v }) } catch { this.stop(); return this.set('failed') } } else if (this.R.S.length) this.R.S.length = 0; if (!this.dead) next() }
+    const go = async (now, m) => { if (this.dead || !this.video) return; const t = m?.captureTime || (m?.expectedDisplayTime || performance.now()) - this.lag; if (this.watch() && v.readyState > 1) { this.at = t; try { await this.h.send({ image: v }) } catch { this.stop(); return this.set('failed') } } else { this.R.clear(); this.pts = null } if (!this.dead) next() }
     const next = () => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(go) : setTimeout(go, 16); next()
   }
   read(r) {
-    if (this.state !== 'on') return; const L = r.multiHandLandmarks?.[0], t = this.at; if (!L) { this.R.lost(t); this.tip = null; return }
+    if (this.state !== 'on') return; const L = r.multiHandLandmarks?.[0], t = this.at; if (!L || r.multiHandedness?.[0]?.score < .6) { this.R.lost(t); this.tip = null; return }   // a short blur is bridged: the next sight of the hand carries the whole jump
     const w = this.video.videoWidth, h = this.video.videoHeight, D = (a, b) => Math.hypot((a.x - b.x) * w, (a.y - b.y) * h), size = Math.max(D(L[0], L[9]), D(L[5], L[17]) * 1.25, D(L[0], L[5]) * .95); if (size < 14) return
-    this.size = this.size ? this.size + (size - this.size) * .3 : size; const x = TIPS.reduce((s, i) => s + L[i].x, 0) / 2, y = TIPS.reduce((s, i) => s + L[i].y, 0) / 2; this.tip = [1 - x, y]; this.seen = performance.now()
-    this.R.add(t, -x * w / this.size, -y * h / this.size) // the camera sees a mirror image of you
+    // Only movement is measured, in hand lengths. The hand looks shorter while it turns, so its size is held steady during a flick.
+    const pts = TIPS.map(i => [L[i].x * w, L[i].y * h]), p = this.pts, fast = p && Math.max(...pts.map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]))) > size * .12; this.pts = pts
+    this.size = !this.size ? size : this.size + (size - this.size) * (fast ? .02 : .25); this.tip = [1 - (pts[0][0] + pts[1][0]) / 2 / w, (pts[0][1] + pts[1][1]) / 2 / h]; this.point = [1 - L[8].x, L[8].y]; this.seen = performance.now()
+    if (p && t - this.R.t < 180) this.R.add(t, pts.map((q, i) => [-(q[0] - p[i][0]) / this.size, -(q[1] - p[i][1]) / this.size])); else this.R.t = t // the camera sees a mirror image of you
   }
   stop() { this.stream?.getTracks().forEach(t => t.stop()); this.stream = null; this.video = null }
   dispose() { this.dead = true; this.stop() }

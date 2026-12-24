@@ -166,6 +166,8 @@ export class World {
     if (this.shake > .001) { this.cam.position.x += (Math.random() - .5) * this.shake; this.cam.position.y += (Math.random() - .5) * this.shake; this.shake *= Math.exp(-dt * 7) }
     if (this.comp && !this.plain) this.comp.render(); else this.r.render(this.scene, this.cam)
   }
+  /** The spot on the ground under a point of the screen: [x, z]. */
+  groundAt(px, py, W, H) { const v = new THREE.Vector3(px / W * 2 - 1, 1 - py / H * 2, .5).unproject(this.cam).sub(this.cam.position), k = v.y < -1e-4 ? -this.cam.position.y / v.y : 400; return [this.cam.position.x + v.x * k, this.cam.position.z + v.z * k] }
   /** Draws the pitch side-on into a small box: only the given players, stumps and ball, so it costs little. box = [x, y from bottom, w, h] in CSS pixels. */
   inset(box, men, W, H) {
     const r = this.r, c = this.pc ??= new THREE.PerspectiveCamera(); if (!this.pcOn) { this.pcOn = true; c.layers.set(1); this.scene.traverse(o => { if (o.isLight || o.userData.pip) o.layers.enable(1) }); for (const g of [...this.sets.map(s => s.st[0].parent), this.ball]) g.traverse(o => o.layers.enable(1)) }

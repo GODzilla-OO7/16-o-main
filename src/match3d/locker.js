@@ -13,7 +13,7 @@ export const KITS = [
   { id: 'gold', name: 'Sixteen-Nil Gold', price: 6000, c1: '#c98a10', c2: '#1a1330', c3: '#ffe9a8', pattern: 'rays', ink: '#fff6d8' },
 ]
 export const TRAILS = [{ id: 'chalk', name: 'Chalk', price: 0, col: '#ffe2b0' }, { id: 'comet', name: 'Comet', price: 500, col: '#2ec5ff' }, { id: 'acid', name: 'Acid', price: 1200, col: '#b8f23c' }, { id: 'rose', name: 'Rose', price: 2000, col: '#ff4fa0' }]
-const DEF = { coins: 0, owned: ['volt', 'lime', 'chalk'], kit: 'volt', trail: 'chalk', best: 0, seenBat: 0, seenBowl: 0, set: { stadium: 'crown', time: 'night', pitch: 'flat', mow: 'stripes', crowd: 1, difficulty: 'normal', overs: 20, play: 2, quality: 'auto', helmet: true, field: 'balanced', replays: true, motion: true, sense: 1, flick: true, reverse: false, air: false, ring: true, map: true } }
+const DEF = { coins: 0, owned: ['volt', 'lime', 'chalk'], kit: 'volt', trail: 'chalk', best: 0, seenBat: 0, seenBowl: 0, set: { stadium: 'crown', time: 'night', pitch: 'flat', mow: 'stripes', crowd: 1, difficulty: 'normal', overs: 20, play: 2, quality: 'auto', helmet: true, field: 'balanced', replays: true, motion: true, sense: 1, flick: true, reverse: false, air: false, ring: true, map: true, cal: {} } }
 const KEY = 'm3-locker'
 let S = null
 export function locker() { if (!S) { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); S = { ...DEF, ...v, set: { ...DEF.set, ...v.set } } } catch { S = structuredClone(DEF) } } return S }
