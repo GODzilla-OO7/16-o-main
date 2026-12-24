@@ -1,5 +1,5 @@
 // Flick in the air: follows a fingertip through the webcam. Everything runs in the browser; no frame is stored or sent.
-export const canAir = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof matchMedia !== 'undefined' && !matchMedia('(pointer: coarse)').matches
+export const canAir = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 const TIPS = [8, 12], ramp = v => v < 9 ? .80 + .20 * Math.max(0, (v - 4) / 5) : 1 + .14 * Math.min(1, (v - 9) / 10)
 let model = null
 function loadModel() {
