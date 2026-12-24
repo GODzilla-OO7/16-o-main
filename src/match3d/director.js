@@ -7,6 +7,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b)
 const UMP = { c1: '#fff', c2: '#c33' }
 export class Director {
   constructor(world, { audio, on = {}, flightScale = .62, helmet = true } = {}) { Object.assign(this, { w: world, a: audio, on, flightScale, helmet }); this.pool = new Map(); this.T = -9; this.mode = 'idle'; this.cp = V(0, 5, 24); this.cl = V(0, 1, 0); this.cut = true; this.ev = []; this.trail = []; this.idleT = 0; this.fov = 42; this.tmp = V() }
+  /** Is this player already built? New ones cost a moment on phones. */
+  has(name, role) { for (const a of this.pool.values()) if (a.name === name && a.role === role) return true; return false }
   actor(name, role, kit, opt = {}) { const k = role + (opt.lo ? 'L' : '') + name + kit.c1 + (opt.mirror ? 'm' : ''); let a = this.pool.get(k); if (!a) { const low = this.w.q === 'low'; a = new Actor({ look: lookFor(name), kit, role, name, helmet: this.helmet, tex: low ? (opt.lo ? 512 : 1024) : (opt.lo || role === 'ump' ? 1024 : 2048), shadow: !(low && opt.lo), ...opt }); a.name = name; this.pool.set(k, a); this.w.scene.add(a.root) } a.used = true; a.root.visible = true; return a }
   teams({ bat, bowl, field = 'balanced', userBats }) { Object.assign(this, { bat, bowl, fieldName: field, userBats }) }
   /** Put everybody in place for the next ball. */
@@ -89,7 +91,7 @@ export class Director {
     if (!out.wicket && !out.boundary && !out.extra) sig(res.near ? 'u_notout' : 'u_count', res.near ? .4 : 1.2)
     if (res.live) { this.live = { runs: 0, on: false, side: 0, dead: false }; this.w.dot.visible = false; this.tEnd = 1e9; this.tR0 = 1e9; this.at(res.tArrive, () => this.throwIn()); this.wantReplay = false; this.on.run?.(this.live); return }
     // You can call a run on anything you hit: it may be dropped, misfielded or cut off.
-    if (this.userBats && hit && !hit.miss && res.fl) { this.live = { runs: 0, on: false, side: 0, dead: false, free: true }; this.at(tR, () => { const L = this.live; if (!L) return; L.dead = true; if (out.wicket && (L.on || L.runs)) { const p = this.st.root.position; this.st.track = this.st.track.filter(s => s.t0 <= this.T); this.st.track.push({ t0: this.T + .3, clip: 'b_out', ct: .35, to: [p.x, p.z], yaw: o * Math.PI / 2, noLook: true, fade: .35 }) } }) }
+    if (this.userBats && !this.sim && hit && !hit.miss && res.fl) { this.live = { runs: 0, on: false, side: 0, dead: false, free: true }; this.at(tR, () => { const L = this.live; if (!L) return; L.dead = true; if (out.wicket && (L.on || L.runs)) { const p = this.st.root.position; this.st.track = this.st.track.filter(s => s.t0 <= this.T); this.st.track.push({ t0: this.T + .3, clip: 'b_out', ct: .35, to: [p.x, p.z], yaw: o * Math.PI / 2, noLook: true, fade: .35 }) } }) }
     this.at(tR, () => { this.tR = tR; this.on.result?.(res, hit) }); this.tEnd = (res.done || tR) + extra; this.tR0 = tR
     this.wantReplay = out.wicket && out.wicket !== 'runout' || (out.runs === 6 && hit?.perfect)
   }
@@ -127,7 +129,7 @@ export class Director {
     if (won) this.cupMesh().visible = true; else if (this.cup) this.cup.visible = false; this.cam = 'cere'; this.cut = true
   }
   /** The little box with the batters in it: from the hit until just after the ball is dead. */
-  get pip() { return this.mode === 'play' && !this.replay && this.cam === 'follow' && !!this.hit && !this.hit.miss && this.T > this.hit.tc + .2 && (this.live ? !this.live.dead || this.T < this.tR0 + .7 : this.res.ran > 0) }
+  get pip() { return !this.sim && this.mode === 'play' && !this.replay && this.cam === 'follow' && !!this.hit && !this.hit.miss && this.T > this.hit.tc + .2 && (this.live ? !this.live.dead || this.T < this.tR0 + .7 : this.res.ran > 0) }
   /** Quick hero shot of a batter with bat raised (50s and 100s). */
   hail() { this.st.track.push({ t0: this.T, clip: 'b_raise', to: this.st.track[this.st.track.length - 1].to, yaw: this.off * Math.PI / 2 * .4, fade: .3 }); this.cam = 'hail'; this.cut = true; this.tEnd = this.T + 2.6; this.wantReplay = false }
   ballPos(T, out) {
@@ -154,7 +156,7 @@ export class Director {
     if (this.mode === 'idle') { this.idleT += dt; this.T = -9 + this.idleT % 1000 * 0; this.all.forEach((a, i) => { a.look3 = null; a.pose(-90 + this.idleT + i * .37, dt) }) }
     else {
       const flying = this.T > 0 && this.T < (this.tc || 9); if (flying) ts = this.flightScale; if (this.T > -.35 && this.T <= 0) ts = .85
-      if (this.slow && this.mode === 'play') { if (this.T < this.slow.until) ts = this.slow.k; else this.slow = null } if (this.replay) ts = this.replay.sp; this.ts = ts
+      if (this.slow && this.mode === 'play') { if (this.T < this.slow.until) ts = this.slow.k; else this.slow = null } if (this.replay) ts = this.replay.sp; if (this.sim) ts = 1; this.ts = ts
       this.tickRun(); const T1 = this.T + dt * ts; while (!this.replay && this.ev.length && this.ev[0].t <= T1) { const e = this.ev.shift(); this.T = e.t; this.all.forEach(a => a.pose(this.T, 0)); e.fn() } this.T = T1
       if (this.mode === 'run' && this.T > this.autoAt) this.on.noShot?.()
       this.ballPos(this.T, this.bp ??= V()); for (const a of this.all) { a.look3 = this.bp; a.pose(this.T, dt) }
@@ -168,7 +170,7 @@ export class Director {
   }
   guides() {
     const w = this.w, d = this.d, on = this.mode === 'run' && d; w.mark.visible = false; w.hit.visible = w.zone.visible = false
-    if (on && !this.noRing && this.userBats && this.T > -.15 && this.T < this.tc) { if (this.T < d.t1) { w.mark.visible = true; w.mark.position.set(d.xp, .02, d.zp); w.mark.material.opacity = clamp((this.T + .15) * 6, 0, .9); w.mark.scale.setScalar(1 + .15 * Math.sin(this.T * 30)) }
+    if (on && !this.noRing && !this.sim && this.userBats && this.T > -.15 && this.T < this.tc) { if (this.T < d.t1) { w.mark.visible = true; w.mark.position.set(d.xp, .02, d.zp); w.mark.material.opacity = clamp((this.T + .15) * 6, 0, .9); w.mark.scale.setScalar(1 + .15 * Math.sin(this.T * 30)) }
       const c = S.ballAt(d, this.tc), lead = this.tIdeal - this.T, k = Math.max(0, lead); for (const m of [w.hit, w.zone]) { m.visible = true; m.position.set(c.x, c.y, c.z); m.quaternion.copy(w.cam.quaternion) } w.hit.scale.setScalar(1 + k * 5.2); const good = Math.abs(lead) < this.win; w.hit.material.color.set(good ? '#b8f23c' : lead < 0 ? '#ff2e55' : '#ffffff'); w.hit.material.opacity = lead < -.09 ? .2 : .95; w.zone.material.opacity = good ? .95 : .4; w.zone.scale.setScalar(good ? 1.18 : 1) }
     if (!this.userBats && this.aimAt && this.mode !== 'play') { w.mark.visible = w.dot.visible = true; w.mark.position.set(this.aimAt[0], .02, this.aimAt[1]); w.dot.position.copy(w.mark.position); const q = this.dwell || 0; w.mark.scale.setScalar(1.7 - q * .7 + (q ? 0 : .2 * Math.sin(w.u.t.value * 5))); w.mark.material.color.set(this.wide ? '#ff2e55' : q > .25 ? '#b8f23c' : '#ffd23f'); w.path.material.color.set(this.wide ? '#ff2e55' : '#b8f23c'); w.mark.material.opacity = 1; const e = this.aimEnd, [x, z] = this.aimAt; if (e != null && z < 8.2) { w.path.visible = true; const dx = e - x, dz = 8.6 - z; w.path.position.set(x + dx / 2, .02, z + dz / 2); w.path.scale.z = Math.hypot(dx, dz); w.path.rotation.y = Math.atan2(dx, dz) } else w.path.visible = false } else { w.dot.visible = false; w.path.visible = false }
   }

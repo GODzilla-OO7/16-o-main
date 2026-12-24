@@ -248,6 +248,16 @@ export function aiBall({ kind, skill, death, offSide = 1, pitch, fast = true, ar
   const type = kind === 'pace' ? wpick(death ? { yorker: 3.2, slower: 2, good: 1.6, bouncer: 1.2, inswing: .8, outswing: .8 } : { good: 3.4, outswing: 1.6, inswing: 1.4, bouncer: 1, slower: .8, yorker: .7 }) : wpick({ good: 3.2, arm: 1.2, wrongun: 1, flight: 1.4, quick: .9 })
   return makeDelivery({ kind, type, kmh: kmhOf(kind, skill, fast), line: offSide * (R() < .72 ? .05 + R() * .28 : R() < .6 ? -.12 + R() * .1 : .4 + R() * .2), accuracy: clamp(.50 + skill * .0048 + gauss() * .05, .3, .985), pitch, offSide, arm })
 }
+/** A ball that ends the way the scorecard says: '6', '4', '1', '0', 'W', 'Wd'. null if none turns up quickly. */
+export function stagedBall(label, { kind, fast, arm, offSide, field, pitch = 'flat' }) {
+  const W = label.includes('W') && label !== 'Wd', n = parseInt(label) || 0, end = performance.now() + 14
+  for (let i = 0; i < 500 && performance.now() < end; i++) {
+    const wide = label === 'Wd', d = wide ? makeDelivery({ kind, type: 'good', kmh: kmhOf(kind, 80, fast), land: [offSide * 1.2, 4], pitch, offSide, arm }) : aiBall({ kind, skill: W ? 92 : 70, offSide, pitch, fast, arm }), miss = wide || (W && i % 3 === 0) || (!n && !W && i % 2)
+    const hit = miss ? null : strike(d, { aim: (R() * 2 - 1) * 150, loft: n === 6 || W || (n === 4 && R() < .3), block: !n && !W, user: true, err: (R() - .5) * .04 }, { skill: 88, power: n === 6 ? 1.1 : 1, offSide }), res = resolve(d, hit, { offSide, field }), o = res.outcome
+    if (wide ? o.extra : W ? o.wicket && o.wicket !== 'runout' : !o.wicket && !o.extra && (o.runs || 0) === n && !!o.boundary === (n === 6 || n === 4)) return { d, hit, res }
+  }
+  return null
+}
 export const kmhOf = (kind, skill, fast) => kind === 'spin' ? 80 + R() * 10 : (fast ? 134 : 122) + (skill - 70) * .28 + gauss() * 3
 /** AI batter. aggression 0..1.6 from the match situation; pressure: how well the user bowled (0..1). */
 export function aiShot(d, { skill, aggression = 1, offSide = 1, good = .6, tail = false, surprise = 0 }) {
