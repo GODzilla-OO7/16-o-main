@@ -29,7 +29,7 @@ export function Cine({ lines, c, bg = 'stadium', head, x, live, film, onDone, fr
   return <div className={`st-scene cr-cine ${bg} ${fx} ${film ? 'film' : ''} ${live ? 'inmatch' : ''}`} key={fx && !film ? i : 'c'} role="button" tabIndex={0} onClick={next} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && next()}>
     {film && !noFilm ? <><Suspense fallback={null}>{film.lot ? <Lot hero={film.hero} shot={shot} onReady={() => setUp(true)} onFail={() => setNoFilm(true)} /> : <Film {...film} shot={shot} onReady={() => setUp(true)} onFail={() => setNoFilm(true)} />}</Suspense>{F.at === 'full' && <Face key={F.who} who={F.who} c={c} />}</> : <><div className="cr-set" aria-hidden="true"><i /><i /><i /></div><Face key={F.who} who={F.who} c={c} /></>}
     {head && i === 0 && <div className="st-chap"><b>{head[0]}</b><h2>{head[1]}</h2></div>}
-    <div className={`st-say ${l[0] === 'n' ? 'nar' : l[0]}`}>{F.at === 'inset' && <Face key={F.who} who={F.who} c={c} inset />}{nm && <b>{say(nm, c)}<small>{rl}</small></b>}<p aria-live="polite">{text.slice(0, n)}<span className="cr-ghost">{text.slice(n)}</span></p><span>Tap to continue</span></div>
+    <div className={`st-say ${l[0] === 'n' ? 'nar' : l[0]} ${F.at === 'inset' ? 'ins' : ''}`}>{F.at === 'inset' && <Face key={F.who} who={F.who} c={c} inset />}{nm && <b>{say(nm, c)}<small>{rl}</small></b>}<p aria-live="polite">{text.slice(0, n)}<span className="cr-ghost">{text.slice(n)}</span></p><span>Tap to continue</span></div>
     <div className="cr-tools" onClick={e => e.stopPropagation()}><button className="ui-link" onClick={menu}>Menu</button><button className="ui-link st-skip-b" onClick={onDone}>Skip</button></div></div>
 }
 export function Choice({ d, c, onPick }) {
