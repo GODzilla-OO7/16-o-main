@@ -11,7 +11,7 @@ const HOW = { touch: 'Swipe anywhere in the box, any direction.', motion: 'Hold 
 const ASK = { touch: 'Swipe', motion: 'Swing', air: 'Flick', flick: 'Flick' }
 /** Twelve flicks, three each way, shuffled so nobody falls into a rhythm. */
 const deck = () => { const d = [0, 90, 180, -90, 0, 90, 180, -90, 0, 90, 180, -90]; for (let i = 11; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]] } return d }
-export function Practice({ onClose }) {
+export function Practice({ onClose, onSave }) {
   const [src, setSrc] = useState(isPhone ? 'touch' : 'flick'), [air, setAir] = useState('off'), [got, setGot] = useState(null), [run, setRun] = useState(null), [msg, setMsg] = useState(''), [mot, setMot] = useState('waiting')
   const box = useRef(null), vid = useRef(null), trail = useRef(null), dot = useRef(null), stat = useRef(null), ball = useRef(null), spin = useRef(null), S = useRef({ rec: [] }), srcR = useRef(src), runR = useRef(null); srcR.current = src; runR.current = run
   const s = S.current, set = locker().set
@@ -41,6 +41,7 @@ export function Practice({ onClose }) {
   /** Hand the numbers over as a file. Nothing leaves the device until the player picks where it goes. */
   const save = async () => {
     const body = JSON.stringify({ v: 1, control: src, read: run.hits, of: 12, cal: set.cal?.[src] || null, device: navigator.userAgent, screen: [innerWidth, innerHeight], rec: s.rec }), file = new File([body], `16-0-${src}-flicks.txt`, { type: 'text/plain' })
+    if (onSave) return setMsg(await onSave(file.name, body))
     try { if (isPhone && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return setMsg('Shared.') } } catch (e) { if (e?.name === 'AbortError') return } const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); setMsg('Saved to your downloads.')
   }
   const modes = [isPhone && ['touch', 'Finger'], hasMotion && ['motion', 'Swing the phone'], !isPhone && ['flick', 'Trackpad'], canAir && ['air', 'Camera']].filter(Boolean), want = run && !over ? run.deck[run.n] : null, wait = src === 'air' && air !== 'on', blocked = src === 'motion' && mot !== 'ok'

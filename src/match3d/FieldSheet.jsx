@@ -13,7 +13,7 @@ export function FieldSheet({ set, off, batter, onChange, onClose }) {
   return <div className="m3-sheet low fieldset" role="dialog" aria-label="Set your field"><h2>Your field</h2><p className="who">{last(batter)} bats {off > 0 ? 'right' : 'left'}-handed. Drag a fielder to move him.</p>
     <svg ref={svg} viewBox="-72 -72 144 144" onPointerDown={grab} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}>
       <circle r="66" className="g" /><circle r="29" className="r" /><rect x="-3" y="-10" width="6" height="20" className="p" />
-      <text x={off > 0 ? 44 : -44} y="-2">{'Off side'}</text><text x={off > 0 ? -44 : 44} y="-2">{'Leg side'}</text>
+      <text x={off > 0 ? -47 : 47} y="6">Off side</text><text x={off > 0 ? 47 : -47} y="6">Leg side</text>
       <circle cx="0" cy="-19" r="4" className="k" /><circle cx="0" cy="12" r="4" className="k" /><circle cx="0" cy="-9" r="4" className="b" />
       {f.map((m, i) => { const [x, z] = toGround(m[1], m[2], off); return <g key={i} transform={`translate(${-x} ${-z})`} className={`${on === i ? 'on' : ''} ${isOut(m[2]) ? 'out' : ''}`}><circle r="5.500" />{on === i && <text y={-z < -52 ? 15 : -9} textAnchor={-x > 40 ? 'end' : -x < -40 ? 'start' : 'middle'}>{m[0]}</text>}</g> })}</svg>
     <p className={`rule ${msg || !L.ok ? 'bad' : ''}`} role="status">{msg || L.why || `${L.out} of 5 on the boundary`}</p>
