@@ -2,9 +2,14 @@
 // Promise singleton: concurrent callers all await the same init, never create two clients
 let _promise = null
 
+// Only the live site talks to the live database. Vercel previews of a branch run without it,
+// so trying an unfinished version can never change real players' data.
+const LIVE_HOST = '16zero.vercel.app'
+export const isPreview = typeof location !== 'undefined' && location.hostname.endsWith('.vercel.app') && location.hostname !== LIVE_HOST
+
 export function getSupabase() {
   if (!_promise) {
-    _promise = (async () => {
+    _promise = isPreview ? Promise.resolve(null) : (async () => {
       try {
         const { createClient } = await import('@supabase/supabase-js')
         const url = import.meta.env.VITE_SUPABASE_URL

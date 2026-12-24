@@ -23,6 +23,8 @@ const T = {
   'Bangladesh': ['BAN', '#0A7A52', '#F0334A', '#fff'],
   'Afghanistan': ['AFG', '#1261D1', '#E8293B', '#fff'],
 }
+/** Other modes can add their own clubs: { name: [code, plate, trim, ink] }. */
+export const addTeams = m => Object.assign(T, m)
 export function teamStyle(name = '') {
   const t = T[name]
   if (t) return { code: t[0], c1: t[1], c2: t[2], ink: t[3] }

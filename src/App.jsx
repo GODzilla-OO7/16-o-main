@@ -47,6 +47,7 @@ const SeasonHub = lazyScreen(() => import('./season/SeasonHub.jsx'))
 const Match3D = lazyScreen(() => import('./match3d/Match3D.jsx'))
 const SpinDraft = lazyScreen(() => import('./story/SpinDraft.jsx'))
 const Career = lazyScreen(() => import('./career/Career.jsx'))
+const Pro = lazyScreen(() => import('./pro/Pro.jsx'))
 const Story = lazyScreen(() => import('./story/Story.jsx'))
 const Locker = lazyScreen(() => import('./match3d/Locker.jsx'))
 
@@ -219,7 +220,7 @@ export default function App() {
   const [exhibition, setExhibition] = useState(null)  // instant 3D match, no draft
   const [showLocker, setShowLocker] = useState(false)
   const [quickDraft, setQuickDraft] = useState(false)
-  const [career, setCareer] = useState(false)
+  const [career, setCareer] = useState(false), [pro, setPro] = useState(false)
   const [story, setStory] = useState(null)            // { xi } while the story is open
   const storyDraftRef = useRef(false)
   const [savedSeason, setSavedSeason] = useState(null) // summary for the home screen's Continue plate
@@ -1000,6 +1001,7 @@ export default function App() {
     <Match3D key={exhibition.key} {...exhibition.match} onQuit={() => setExhibition(null)} onDone={() => setExhibition(null)} />
   )
   if (career) return <Career onHome={() => setCareer(false)} />
+  if (pro) return <Pro onHome={() => setPro(false)} />
   if (story) return (
     <Story xi={story.xi} onHome={() => { setStory(null); if (phase !== 'menu') handlePlayAgain() }}
       onDraft={() => { setStory(null); storyDraftRef.current = true; seasonModeRef.current = false; handleModeSelect('ipl') }} />
@@ -1011,6 +1013,7 @@ export default function App() {
       {askNew && <ConfirmLeaveModal message={`You have a ${savedSeason?.label ?? 'season'} in progress (${savedSeason?.w}-${savedSeason?.l}). It is only replaced if you play your new XI's matches.`} onYes={() => { const m = askNew; setAskNew(null); seasonModeRef.current = false; handleModeSelect(m) }} onNo={() => setAskNew(null)} />}
       <ModeSelect
         onCareer={() => setCareer(true)}
+        onPro={() => setPro(true)}
         onStory={() => setStory({})}
         onPlayNow={() => setQuickDraft(true)}
         onLocker={() => setShowLocker(true)}
