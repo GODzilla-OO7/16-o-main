@@ -34,9 +34,20 @@ const WIDE = { off: .84, leg: .40 }
 /** How far the ball moves sideways off the pitch, for a spot picked by the player. twist: -1..1 towards +X, null for the ball's own turn. Kept inside the wide lines. */
 const reach = z => z > 7.85 ? 0 : clamp((CREASE_Z - .4 - z) / 4, 0, 1.3)   // too full to turn
 export function turnOf({ kind, type, land, z = land[1], lean = 0, twist = null, pitch = 'flat', offSide = 1, accuracy = 1 }) {
-  const d = BALLS[kind][type], P = PITCH[pitch] || PITCH.flat, k = reach(z); let dev = kind === 'pace' ? lean * .14 : twist != null ? twist * .82 * (.55 + .45 * P.turn) * (type === 'arm' || type === 'quick' ? .55 : 1) : (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy)
-  if (k > 0 && !wideSpot(kind, offSide, land)) dev = clamp(dev, ...[(offSide > 0 ? -WIDE.leg : -WIDE.off) - land[0], (offSide > 0 ? WIDE.off : WIDE.leg) - land[0]].map(v => v / k)); return { dev, end: land[0] + dev * k }
+  const d = BALLS[kind][type], P = PITCH[pitch] || PITCH.flat, k = reach(z); let x = land[0]
+  let dev = kind === 'pace' ? lean * .14 : twist != null ? twist * .82 * (.55 + .45 * P.turn) * (type === 'arm' || type === 'quick' ? .55 : 1) : (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy)
+  if (!wideSpot(kind, offSide, land)) {
+    // Never a wide, and never a ball that turns against the hand: the turn may shrink to half, then the landing spot gives way.
+    const hi = offSide > 0 ? WIDE.off : WIDE.leg, lo = offSide > 0 ? -WIDE.leg : -WIDE.off, edge = dev > 0 ? hi : lo, end = x + dev * k
+    if (k > 0 && (dev > 0 ? end > hi : dev < 0 && end < lo)) { const s = Math.sign(dev), room = Math.max(0, (edge - x) * s / k); dev = s * Math.max(room, Math.abs(dev) * .5); x = Math.min(x * s, edge * s - Math.abs(dev) * k) * s }
+    else if (x + dev * k > hi) x = hi - dev * k; else if (x + dev * k < lo) x = lo - dev * k
+  }
+  return { x, dev, end: x + dev * k }
 }
+/** Which way a bowled ball really moved, in metres to the right as the bowler sees it. The one number behind every label. */
+export const bend = d => d.kind === 'spin' ? -d.dev * reach(d.zp) : -d.swing
+/** The same number before the ball is bowled, for the spot, the ball and the spin picked so far. */
+export function promise(o) { const T = turnOf(o), d = BALLS[o.kind][o.type]; return { ...T, bend: o.kind === 'spin' ? T.x - T.end : Math.abs(o.lean || 0) > .12 ? -o.lean * .85 : -(d.swing || 0) * o.offSide } }
 /** The spot the player may pick: anywhere across the pitch, but not so short that it flies over the batter's head. */
 export const pickSpot = (kind, x, z) => [clamp(x, -1.3, 1.3), clamp(z, kind === 'spin' ? -1.2 : -.9, 9.3)]
 /** The only way to bowl a wide is to pick a wide spot. A spinner may land it outside leg and turn it back. */
@@ -44,10 +55,12 @@ export const wideSpot = (kind, offSide, [x, z]) => x * offSide > .9 || x * offSi
 export function makeDelivery({ kind = 'pace', type = 'good', kmh = 138, line = 0, lenShift = 0, accuracy = 1, pitch = 'flat', offSide = 1, arm = 1, land = null, lean = 0, twist = null }) {   // land: [x, z] picked by the player; lean: -1..1, extra swing or spin towards +X
   const d = BALLS[kind][type], P = PITCH[pitch] || PITCH.flat, miss = 1 - accuracy
   const v = kmh / 3.6 * d.spd
-  const zp = clamp((land ? land[1] : d.len + lenShift) + gauss() * (.18 + miss * 1.7), land ? (kind === 'spin' ? -1.5 : -1.3) : -4.5, 9.4)
-  const swing = (d.swing || 0) * offSide * (.6 + .5 * accuracy) + (kind === 'pace' ? lean * .5 : 0)
-  const seam = gauss() * .05 * P.seam, dev = land ? turnOf({ kind, type, land, z: zp, lean, twist, pitch, offSide, accuracy }).dev + (kind === 'pace' ? seam : 0) : kind === 'spin' ? (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy) : seam
-  let xs = (land ? land[0] + dev * reach(zp) : line) + gauss() * (.03 + miss * .22)   // where it should be at the bat
+  const T = land && turnOf({ kind, type, land, lean, twist, pitch, offSide }), B = T ? T.end - T.x : 0   // what the screen promised
+  let zp = clamp((land ? land[1] : d.len + lenShift) + gauss() * (.18 + miss * 1.7), land ? (kind === 'spin' ? -1.5 : -1.3) : -4.5, 9.4)
+  if (B && kind === 'spin') zp = Math.min(zp, Math.max(land[1], Math.min(7.8, CREASE_Z - .4 - 4 * Math.abs(B) / 1.25)))   // a bad needle may cost length, never the turn
+  const swing = kind === 'pace' && Math.abs(lean) > .12 ? lean * .85 : (d.swing || 0) * offSide * (.6 + .5 * accuracy)   // the hand decides the swing; without it, the ball's own
+  const seam = gauss() * .05 * P.seam, dev = T ? (kind === 'pace' ? T.dev + seam : reach(zp) ? B / reach(zp) : 0) : kind === 'spin' ? (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy) : seam
+  let xs = (T ? T.x + dev * reach(zp) : line) + gauss() * (.03 + miss * .22)   // where it should be at the bat
   const fair = land && !wideSpot(kind, offSide, land); if (fair) xs = clamp(xs * offSide, kind === 'pace' ? -.40 : -.5, kind === 'pace' ? .84 : .93) * offSide   // a bad needle costs length, never a wide
   const zr = kind === 'spin' ? -8.9 : -8.55, x0 = .45 * arm, y0 = kind === 'spin' ? 2.02 : 2.08
   const t1 = (zp - zr) / v, vy0 = (BALL_R - y0 + .5 * G * t1 * t1) / t1, vyb = vy0 - G * t1
@@ -142,7 +155,7 @@ export const FIELDS = {
 }
 export function dirOf(aim, offSide) { const a = rad(aim); return [Math.sin(a) * offSide, -Math.cos(a)] }
 export function fieldPositions(name, offSide, shuffle = 0) {
-  const out = FIELDS[name].map(([n, a0, r]) => { const a = a0 + (n === 'slip' ? 0 : gauss() * shuffle); const [x, z] = dirOf(a, offSide); return { name: n, x: x * r, z: CREASE_Z * (1 - r / 90) + z * r } })
+  const out = (Array.isArray(name) ? name : FIELDS[name]).map(([n, a0, r]) => { const a = a0 + (n === 'slip' ? 0 : gauss() * shuffle); const [x, z] = dirOf(a, offSide); return { name: n, x: x * r, z: CREASE_Z * (1 - r / 90) + z * r } })
     .map(p => { const r = Math.hypot(p.x, p.z); return r > ROPE - 3.5 ? { ...p, x: p.x * (ROPE - 3.5) / r, z: p.z * (ROPE - 3.5) / r } : p })
   return out
 }
@@ -244,9 +257,10 @@ function carry(h) { const f = flight({ x: 0, y: .6, z: CREASE_Z }, h.ev, 0, h.el
 
 // ─── AI ───────────────────────────────────────────────────────────────────
 const wpick = o => { let r = R() * Object.values(o).reduce((a, b) => a + b, 0); for (const k in o) if ((r -= o[k]) <= 0) return k; return Object.keys(o)[0] }
-export function aiBall({ kind, skill, death, offSide = 1, pitch, fast = true, arm = 1 }) {
-  const type = kind === 'pace' ? wpick(death ? { yorker: 3.2, slower: 2, good: 1.6, bouncer: 1.2, inswing: .8, outswing: .8 } : { good: 3.4, outswing: 1.6, inswing: 1.4, bouncer: 1, slower: .8, yorker: .7 }) : wpick({ good: 3.2, arm: 1.2, wrongun: 1, flight: 1.4, quick: .9 })
-  return makeDelivery({ kind, type, kmh: kmhOf(kind, skill, fast), line: offSide * (R() < .72 ? .05 + R() * .28 : R() < .6 ? -.12 + R() * .1 : .4 + R() * .2), accuracy: clamp(.50 + skill * .0048 + gauss() * .05, .3, .985), pitch, offSide, arm })
+export function aiBall({ kind, skill, death, offSide = 1, pitch, fast = true, arm = 1, plan = null }) {
+  const mix = o => { for (const k in o) o[k] *= plan?.w?.[k] ?? 1; return o }
+  const type = kind === 'pace' ? wpick(mix(death ? { yorker: 3.2, slower: 2, good: 1.6, bouncer: 1.2, inswing: .8, outswing: .8 } : { good: 3.4, outswing: 1.6, inswing: 1.4, bouncer: 1, slower: .8, yorker: .7 })) : wpick(mix({ good: 3.2, arm: 1.2, wrongun: 1, flight: 1.4, quick: .9 }))
+  return makeDelivery({ kind, type, kmh: kmhOf(kind, skill, fast), line: offSide * (R() < .72 ? .05 + R() * .28 : R() < .6 ? -.12 + R() * .1 : .4 + R() * .2) + offSide * (plan?.line || 0), accuracy: clamp(.50 + skill * .0048 + gauss() * .05, .3, .985), pitch, offSide, arm })
 }
 /** A ball that ends the way the scorecard says: '6', '4', '1', '0', 'W', 'Wd'. null if none turns up quickly. */
 export function stagedBall(label, { kind, fast, arm, offSide, field, pitch = 'flat' }) {
@@ -260,7 +274,7 @@ export function stagedBall(label, { kind, fast, arm, offSide, field, pitch = 'fl
 }
 export const kmhOf = (kind, skill, fast) => kind === 'spin' ? 80 + R() * 10 : (fast ? 134 : 122) + (skill - 70) * .28 + gauss() * 3
 /** AI batter. aggression 0..1.6 from the match situation; pressure: how well the user bowled (0..1). */
-export function aiShot(d, { skill, aggression = 1, offSide = 1, good = .6, tail = false, surprise = 0 }) {
+export function aiShot(d, { skill, aggression = 1, offSide = 1, good = .6, tail = false, surprise = 0, gap = null }) {
   const tc = timeAtZ(d, CREASE_Z - .42), b = ballAt(d, tc), off = b.x * offSide, len = d.zp
   if (off > 1.0 || off < -.6) return null
   if (off > .62 && R() < .75) return null
@@ -269,6 +283,7 @@ export function aiShot(d, { skill, aggression = 1, offSide = 1, good = .6, tail 
   if (b.y > .85) aim = off > .25 ? 80 + gauss() * 14 : -72 + gauss() * 22
   else if (off > .22) aim = 48 + gauss() * 24; else if (off < -.02) aim = -52 + gauss() * 22; else aim = gauss() * 30
   if (loft && aim > 40 && R() < .6) aim = -40 + gauss() * 25
+  if (gap && R() < .06 + skill * .002) aim = gap(aim)   // good batters see the hole in your field
   if (d.kind === 'spin') surprise += clamp((Math.abs(d.dev) - .32) * 1.1, 0, .6)   // big turn beats the bat
   const sg = (.047 + (100 - skill) * .00085) * (1 + good * .55 + surprise * .5) * (len >= 8.0 ? 1.35 : 1) * (tail ? 1.15 : 1)
   return { aim, loft, block, err: gauss() * sg + (d.type === 'slower' ? -.018 : 0) }

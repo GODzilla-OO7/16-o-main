@@ -9,6 +9,10 @@ const deg = (x, up) => Math.atan2(x, up) * 180 / Math.PI
 const ORDER = [r => [r.alpha, r.beta, r.gamma], r => [r.beta, r.gamma, r.alpha]]
 /** When it really happened: events queue up while the game draws a frame. */
 const when = e => { const n = performance.now(), t = e.timeStamp; return t > n - 400 && t <= n ? t : n }
+/** Leaning the phone sets the spin. A few degrees either way are nothing; 34 is as much as it gets. home: how the player holds it when not leaning. */
+export const tiltSpin = (lean, home = 0) => { const d = lean - Math.max(-14, Math.min(14, home)), a = Math.abs(d); return a < 6 ? 0 : Math.sign(d) * Math.min(1, .2 + .8 * (a - 6) / 28) }
+/** The spin a bowled ball gets, -1 left to 1 right. set: what the screen shows. A clearly sideways flick wins over it. */
+export function spinOf(ang, set, sure = 32) { const a = Math.abs(ang); if (a <= sure) return set || 0; const k = Math.sign(ang) * Math.min(1, .4 + .6 * (a - sure) / 48); return set && Math.sign(set) === Math.sign(k) ? Math.sign(k) * Math.max(Math.abs(k), Math.abs(set)) : k }
 class Gyro {
   constructor() { this.fit = [0, 0, 0, 0]; this.k = 0 }
   read(r, g, dt) {
@@ -20,8 +24,9 @@ class Gyro {
 const gy = new Gyro()   // what it learns about this phone holds for every match
 export class Flick {
   /** opt: () => ({ motion, flick, reverse }); armed: () => boolean, true only while a flick means something. */
-  constructor({ onFlick, armed, opt }) {
-    Object.assign(this, { onFlick, armed, opt, motion: 'waiting', up: null, W: null, v: [0, 0], gy, tw: [] })
+  constructor({ onFlick, armed, opt, busy = () => false }) {
+    this.busy = busy
+    Object.assign(this, { onFlick, armed, opt, motion: 'waiting', up: null, W: null, v: [0, 0], gy, tilts: [] })
     this.M = new Stroke((a, r, t) => this.onFlick(a, r, t, 'motion'), { on: .35, need: .5, typ: 2.4, dist: .03, hold: 70 })
     this.G = new Stroke((a, r, t) => this.onFlick(a, r, t, 'flick'), { on: 250, need: 600, typ: 2200, dist: 36, far: 130, hold: 60 })
     this.dm = e => this.shake(e); this.pm = e => this.glide(e); this.wh = e => this.wheel(e)
@@ -41,14 +46,16 @@ export class Flick {
     // Screen axes for any way of holding the phone. iPhones report acceleration the other way round.
     const r = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180, s = apple ? -1 : 1, turn = (v, k = s) => [k * (v[0] * Math.cos(r) - v[1] * Math.sin(r)), k * (v[0] * Math.sin(r) + v[1] * Math.cos(r)), k * v[2]], g = turn([G.x, G.y, G.z])
     let a = A && A.x != null ? turn([A.x, A.y, A.z]) : null; const rest = a ? g.map((v, i) => v - a[i]) : g, k = this.up ? (a ? .2 : .06) : 1; this.up = (this.up || rest).map((v, i) => v + (rest[i] - v) * k); a ||= g.map((v, i) => v - this.up[i])
-    const wd = this.gy.read(e.rotationRate, a && A ? [s * (G.x - A.x), s * (G.y - A.y), s * (G.z - A.z)] : [s * G.x, s * G.y, s * G.z], dt), w = wd ? turn(wd, 1) : [0, 0, 0]; if (wd) { this.tw.push([now, wd[1] * dt]); while (now - this.tw[0][0] > 700) this.tw.shift() }
-    const n = Math.hypot(...this.up) || 1, u = this.up.map(v => v / n), f = Math.hypot(u[1], u[2]) || 1, lift = a[0] * u[0] + a[1] * u[1] + a[2] * u[2], ax = a[0], ay = (a[1] * u[2] - a[2] * u[1]) / f + lift * .6
+    const wd = this.gy.read(e.rotationRate, a && A ? [s * (G.x - A.x), s * (G.y - A.y), s * (G.z - A.z)] : [s * G.x, s * G.y, s * G.z], dt), w = wd ? turn(wd, 1) : [0, 0, 0]; this.log?.(now, [G.x, G.y, G.z, A?.x, A?.y, A?.z, e.rotationRate?.alpha, e.rotationRate?.beta, e.rotationRate?.gamma, screen.orientation?.angle ?? window.orientation ?? 0])
+    const n = Math.hypot(...this.up) || 1, u = this.up.map(v => v / n), f = Math.hypot(u[1], u[2]) || 1; this.tilts.push([now, Math.atan2(-u[0], f) * 180 / Math.PI]); while (now - this.tilts[0][0] > 700) this.tilts.shift()
+    const lift = a[0] * u[0] + a[1] * u[1] + a[2] * u[2], ax = a[0], ay = (a[1] * u[2] - a[2] * u[1]) / f + lift * .6
     const still = Math.hypot(ax, ay) < 1.2 && Math.hypot(...w) < .6, K = Math.exp(-dt / (still ? .05 : .4)); this.v = [this.v[0] * K + ax * dt, this.v[1] * K + ay * dt]
-    if (!this.armed()) { this.M.reset(); this.v = [0, 0]; return }
-    const q = this.opt().sense ?? 1; this.M.add(now, (this.v[0] - (w[2] + w[1]) * .17) * q, (this.v[1] - w[0] * .17) * q, dt); this.M.idle(now)
+    if (!this.armed() || this.busy(now)) { this.M.reset(); this.v = [0, 0]; return }
+    const q = this.opt().sense ?? 1; // Swinging it sideways turns it about its own face, or about the upright when it is held up. Rolling it like a doorknob moves the tip nowhere.
+    this.M.add(now, (this.v[0] - (w[2] + w[1] * u[1]) * .17) * q, (this.v[1] - w[0] * .17) * q, dt); this.M.idle(now)
   }
-  /** How far the wrist turned the phone, like a doorknob, since just before t0: -1 left, 1 right. */
-  twist(t0) { return -this.tw.reduce((s, [t, a]) => s + (t > t0 - 90 ? a : 0), 0) / 1.2 }
+  /** How far the phone leans to one side, in degrees: + when its right edge is the lower one. Works flat, upright and anything between, and on every phone, because it only asks which way is down. at: just before that moment. */
+  lean(at) { const L = this.tilts; if (!L.length) return 0; if (at == null) return L[L.length - 1][1]; let v = L[0][1]; for (const [t, d] of L) if (t <= at) v = d; return v }
   glide(e) {
     if (e.pointerType !== 'mouse' || e.buttons || !this.opt().flick) return; const all = e.getCoalescedEvents?.(); if (all?.length > 1) return all.forEach(q => this.track(q)); this.track(e)
   }
