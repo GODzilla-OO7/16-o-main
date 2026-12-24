@@ -10,9 +10,12 @@ const ORDER = [r => [r.alpha, r.beta, r.gamma], r => [r.beta, r.gamma, r.alpha]]
 /** When it really happened: events queue up while the game draws a frame. */
 const when = e => { const n = performance.now(), t = e.timeStamp; return t > n - 400 && t <= n ? t : n }
 /** Leaning the phone sets the spin. A few degrees either way are nothing; 34 is as much as it gets. home: how the player holds it when not leaning. */
-export const tiltSpin = (lean, home = 0) => { const d = lean - Math.max(-14, Math.min(14, home)), a = Math.abs(d); return a < 6 ? 0 : Math.sign(d) * Math.min(1, .2 + .8 * (a - 6) / 28) }
+export const tiltSpin = (lean, home = 0) => { const d = lean - Math.max(-25, Math.min(25, home)), a = Math.abs(d); return a < 6 ? 0 : Math.sign(d) * Math.min(1, .2 + .8 * (a - 6) / 28) }
 /** The spin a bowled ball gets, -1 left to 1 right. set: what the screen shows. A clearly sideways flick wins over it. */
 export function spinOf(ang, set, sure = 32) { const a = Math.abs(ang); if (a <= sure) return set || 0; const k = Math.sign(ang) * Math.min(1, .4 + .6 * (a - sure) / 48); return set && Math.sign(set) === Math.sign(k) ? Math.sign(k) * Math.max(Math.abs(k), Math.abs(set)) : k }
+/** A phone is swung with the wrist: rolling it to a side, tipping its top away or back. In degrees a second, from real swings on a real phone.
+ *  People roll about twice as fast as they tip, so a roll is scaled down to be judged alike. */
+const ROLL = .55, PUSH = 115, SWING = { on: 90, need: 255, typ: 370, dist: 9, hold: 90, longest: 340, ripe: .5 }
 class Gyro {
   constructor() { this.fit = [0, 0, 0, 0]; this.k = 0 }
   read(r, g, dt) {
@@ -26,8 +29,8 @@ export class Flick {
   /** opt: () => ({ motion, flick, reverse }); armed: () => boolean, true only while a flick means something. */
   constructor({ onFlick, armed, opt, busy = () => false }) {
     this.busy = busy
-    Object.assign(this, { onFlick, armed, opt, motion: 'waiting', up: null, W: null, v: [0, 0], gy, tilts: [] })
-    this.M = new Stroke((a, r, t) => this.onFlick(a, r, t, 'motion'), { on: .35, need: .5, typ: 2.4, dist: .03, hold: 70 })
+    Object.assign(this, { onFlick, armed, opt, motion: 'waiting', up: null, W: null, gy, tilts: [] })
+    this.M = new Stroke((a, r, t, end) => this.onFlick(this.aim(t, end), r, t, 'motion'), SWING); this.hist = []
     this.G = new Stroke((a, r, t) => this.onFlick(a, r, t, 'flick'), { on: 250, need: 600, typ: 2200, dist: 36, far: 130, hold: 60 })
     this.dm = e => this.shake(e); this.pm = e => this.glide(e); this.wh = e => this.wheel(e)
     addEventListener('pointermove', this.pm); addEventListener('wheel', this.wh, { passive: false })
@@ -38,7 +41,7 @@ export class Flick {
     if (!hasMotion || this.asked || !this.opt().motion || typeof DeviceMotionEvent.requestPermission !== 'function') return
     this.asked = true; DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted' && !this.dead) addEventListener('devicemotion', this.dm); else this.motion = 'denied' }).catch(() => { this.asked = false })
   }
-  /** Follows the speed of the phone's top edge, as if it were the end of a bat: how the hand moves plus how the wrist turns. */
+  /** Follows how the wrist turns the phone, whichever way it is held. */
   shake(e) {
     const G = e.accelerationIncludingGravity, A = e.acceleration; if (!G || G.x == null) return
     this.motion = 'ok'; if (!this.opt().motion) return
@@ -48,12 +51,13 @@ export class Flick {
     let a = A && A.x != null ? turn([A.x, A.y, A.z]) : null; const rest = a ? g.map((v, i) => v - a[i]) : g, k = this.up ? (a ? .2 : .06) : 1; this.up = (this.up || rest).map((v, i) => v + (rest[i] - v) * k); a ||= g.map((v, i) => v - this.up[i])
     const wd = this.gy.read(e.rotationRate, a && A ? [s * (G.x - A.x), s * (G.y - A.y), s * (G.z - A.z)] : [s * G.x, s * G.y, s * G.z], dt), w = wd ? turn(wd, 1) : [0, 0, 0]; this.log?.(now, [G.x, G.y, G.z, A?.x, A?.y, A?.z, e.rotationRate?.alpha, e.rotationRate?.beta, e.rotationRate?.gamma, screen.orientation?.angle ?? window.orientation ?? 0])
     const n = Math.hypot(...this.up) || 1, u = this.up.map(v => v / n), f = Math.hypot(u[1], u[2]) || 1; this.tilts.push([now, Math.atan2(-u[0], f) * 180 / Math.PI]); while (now - this.tilts[0][0] > 700) this.tilts.shift()
-    const lift = a[0] * u[0] + a[1] * u[1] + a[2] * u[2], ax = a[0], ay = (a[1] * u[2] - a[2] * u[1]) / f + lift * .6
-    const still = Math.hypot(ax, ay) < 1.2 && Math.hypot(...w) < .6, K = Math.exp(-dt / (still ? .05 : .4)); this.v = [this.v[0] * K + ax * dt, this.v[1] * K + ay * dt]
-    if (!this.armed() || this.busy(now)) { this.M.reset(); this.v = [0, 0]; return }
-    const q = this.opt().sense ?? 1; // Swinging it sideways turns it about its own face, or about the upright when it is held up. Rolling it like a doorknob moves the tip nowhere.
-    this.M.add(now, (this.v[0] - (w[2] + w[1] * u[1]) * .17) * q, (this.v[1] - w[0] * .17) * q, dt); this.M.idle(now)
+    if (!this.armed() || this.busy(now)) { this.M.reset(); this.hist.length = 0; return }
+    // Right: the wrist rolls the right edge down, or the whole phone sweeps round to the right; a sweep shows on two axes, so it is taken apart from the roll. Forward: the top tips away. The hand's push to and from the player says the same as the tip.
+    const D = 180 / Math.PI, q = this.opt().sense ?? 1, side = (w[1] - w[2] * (1 + Math.abs(u[1])) / Math.max(.4, Math.abs(u[2]))) * D, fwd = -w[0] * D; this.hist.push([now, side * dt, fwd * dt, a[2] * dt]); while (now - this.hist[0][0] > 900) this.hist.shift()
+    this.M.add(now, side * ROLL * q, fwd * q, dt); this.M.idle(now)
   }
+  /** Which way the whole swing went, from how far the phone turned between its first and last movement. */
+  aim(t0, t1) { let x = 0, y = 0, z = 0; for (const [t, a, b, c] of this.hist) if (t > t0 && t <= t1) { x += a; y += b; z += c } return deg(x, y - z * PUSH) }
   /** How far the phone leans to one side, in degrees: + when its right edge is the lower one. Works flat, upright and anything between, and on every phone, because it only asks which way is down. at: just before that moment. */
   lean(at) { const L = this.tilts; if (!L.length) return 0; if (at == null) return L[L.length - 1][1]; let v = L[0][1]; for (const [t, d] of L) if (t <= at) v = d; return v }
   glide(e) {

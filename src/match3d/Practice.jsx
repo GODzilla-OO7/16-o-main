@@ -7,7 +7,7 @@ import { Air, canAir } from './air.js'
 import { correct, learn, power } from './stroke.js'
 import { locker, saveLocker } from './locker.js'
 const WAY = ['up', 'up and right', 'right', 'down and right', 'down', 'down and left', 'left', 'up and left'], way = a => WAY[Math.round(((a + 360) % 360) / 45) % 8], wrap = a => ((a + 540) % 360 + 360) % 360 - 180
-const HOW = { touch: 'Swipe anywhere in the box, any direction.', motion: 'Hold the phone firmly and give it a short, quick swing.', air: 'Hold your hand up about an arm from the camera and flick a finger.', flick: 'Flick on the trackpad or mouse. No click needed.' }
+const HOW = { touch: 'Swipe anywhere in the box, any direction.', motion: 'Hold the phone firmly. Turn your wrist left or right, or tip the top away or towards you, in one quick move.', air: 'Hold your hand up about an arm from the camera and flick a finger.', flick: 'Flick on the trackpad or mouse. No click needed.' }
 const ASK = { touch: 'Swipe', motion: 'Swing', air: 'Flick', flick: 'Flick' }
 /** Twelve flicks, three each way, shuffled so nobody falls into a rhythm. */
 const deck = () => { const d = [0, 90, 180, -90, 0, 90, 180, -90, 0, 90, 180, -90]; for (let i = 11; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]] } return d }
@@ -17,9 +17,9 @@ export function Practice({ onClose, onSave }) {
   const s = S.current, set = locker().set
   const read = useRef(null); read.current = (raw, r, t0, from) => {
     if (from !== srcR.current) return; const C = set.cal?.[from] || {}, ang = correct(raw, C), p = power(r / (C.v || 1)), q = runR.current, lean = from === 'motion' ? s.F.lean(t0 - 40) : 0; const g = { ang, p, id: performance.now(), sp: spinOf(ang, tiltSpin(lean, 0), from === 'flick' ? 14 : 32) }
-    if (q && q.n < 12) { const want = q.deck[q.n], ok = Math.abs(wrap(ang - want)) <= 40; g.ok = ok; s.rec.push({ ev: 'read', t: Math.round(performance.now()), want, raw: Math.round(raw), ang: Math.round(ang), r: +r.toFixed(2), took: Math.round(performance.now() - t0) }); const nx = { ...q, n: q.n + 1, hits: q.hits + (ok ? 1 : 0), marks: [...q.marks, [want, raw, r]] }; runR.current = nx; setRun(nx) } setGot(g)
+    if (q && q.n < 12) { const want = q.deck[q.n], ok = Math.abs(wrap(ang - want)) <= 40; g.ok = ok; s.rec.push({ ev: 'read', t: Math.round(performance.now()), want, raw: Math.round(raw), ang: Math.round(ang), r: +r.toFixed(2), took: Math.round(performance.now() - t0) }); const nx = { ...q, n: q.n + 1, hits: q.hits + (ok ? 1 : 0), marks: [...q.marks, [want, raw, r]] }; runR.current = nx; if (nx.n === 12) s.end = performance.now(); setRun(nx) } setGot(g)
   }
-  const note = (k, t, v, x) => { if (runR.current && runR.current.n < 12 && s.rec.length < 24000) s.rec.push([k, Math.round(t), ...(v || [null]).map(n => typeof n === 'number' ? +n.toFixed(3) : null), ...(x || [])]) }
+  const note = (k, t, v, x) => { if (runR.current && (runR.current.n < 12 || t - s.end < 900) && s.rec.length < 24000) s.rec.push([k, Math.round(t), ...(v || [null]).map(n => typeof n === 'number' ? +n.toFixed(3) : null), ...(x || [])]) }
   useEffect(() => {
     const F = s.F = new Flick({ armed: () => srcR.current === 'motion' || srcR.current === 'flick', opt: () => ({ ...set, motion: srcR.current === 'motion', flick: srcR.current === 'flick' }), onFlick: (...a) => read.current(...a) }); F.log = (t, v) => srcR.current === 'motion' && note('m', t, v)
     const W = s.W = new Swipe({ onSwipe: (a, r, t) => read.current(a, r, t, 'touch'), onTap: () => setGot({ tap: true, id: performance.now() }) }); let raf
@@ -30,7 +30,7 @@ export function Practice({ onClose, onSave }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const camera = async () => { s.A?.dispose(); const A = s.A = new Air({ onState: setAir, watch: () => srcR.current === 'air' && !document.hidden, onFlick: (a, r, t) => read.current(a, r, t, 'air') }); A.log = (t, v, x) => note('a', t, v, x); await A.start(); if (A.video && vid.current && s.A === A) { vid.current.replaceChildren(A.video); A.video.play().catch(() => {}) } }
   const choose = k => { setSrc(k); srcR.current = k; setGot(null); setRun(null); setMsg(''); if (k === 'air') { if (!s.A || air !== 'on') camera() } else { s.A?.dispose(); s.A = null; setAir('off') } if (k === 'motion') { s.F.opt = () => ({ ...set, motion: true, flick: false }); s.F.ask() } }
-  const start = () => { s.rec = []; setGot(null); setMsg(''); setRun({ deck: deck(), n: 0, hits: 0, marks: [] }) }
+  const start = () => { s.rec = []; s.end = 0; setGot(null); setMsg(''); setRun({ deck: deck(), n: 0, hits: 0, marks: [] }) }
   const P = e => { const b = box.current.getBoundingClientRect(); return [performance.now(), e.clientX, e.clientY, ((e.clientX - b.left) / b.width * 100).toFixed(1), ((e.clientY - b.top) / b.height * 100).toFixed(1)] }
   const down = e => { if (src !== 'touch') return; const p = P(e); e.currentTarget.setPointerCapture(e.pointerId); s.tr = `M${p[3]} ${p[4]}`; trail.current.setAttribute('d', s.tr); note('d', p[0], [p[1], p[2]]); s.W.down(p[0], p[1], p[2]) }
   const move = e => { if (src !== 'touch' || !s.W.on && !e.buttons) return; const p = P(e); s.tr += `L${p[3]} ${p[4]}`; trail.current.setAttribute('d', s.tr); note('v', p[0], [p[1], p[2]]); s.W.move(p[0], p[1], p[2]) }

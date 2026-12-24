@@ -2,6 +2,7 @@
 import { Stroke } from './stroke.js'
 export const canAir = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 const TIPS = [8, 12], GAP = .26   // a fast finger blurs out of sight for a frame or three; the next sight of it carries the whole jump
+const mid = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c))
 let model = null
 function loadModel() {
   return model ||= (async () => {
@@ -39,12 +40,18 @@ export class Air {
   }
   read(r) {
     if (this.state !== 'on') return; const L = r.multiHandLandmarks?.[0], t = this.at; this.log?.(t, L ? TIPS.concat(0, 5, 9, 17).flatMap(i => [+L[i].x.toFixed(4), +L[i].y.toFixed(4)]) : null, [Math.round(this.fps), Math.round(this.light)]); if (!L) { this.R.lost(t); this.tip = null; return }
-    if (t - (this.t1 || 0) > 400) { this.since = t; this.pts = null } this.t1 = t
+    if (t - (this.t1 || 0) > 400) { this.since = t; this.pts = this.raw = null } this.t1 = t
     const w = this.video.videoWidth, h = this.video.videoHeight, D = (a, b) => Math.hypot((a.x - b.x) * w, (a.y - b.y) * h), size = Math.max(D(L[0], L[9]), D(L[5], L[17]) * 1.25, D(L[0], L[5]) * .95); if (size < 14) return
     // Only movement is measured, in hand lengths. The hand looks shorter while it turns, so its size is held steady during a flick.
-    const pts = TIPS.map(i => [L[i].x * w, L[i].y * h]), p = this.pts, fast = p && Math.max(...pts.map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]))) > size * .12; this.pts = pts
+    const now3 = this.raw ||= []; now3.push([t, ...TIPS.flatMap(i => [L[i].x * w, L[i].y * h])]); if (now3.length > 3) now3.shift()
+    // One picture where a hidden fingertip jumps away and back is a mistake of the tracker, not a flick: take the middle of three.
+    const [m, ta] = now3.length === 3 && t - now3[0][0] < 90 ? [[1, 2, 3, 4].map(k => mid(now3[0][k], now3[1][k], now3[2][k])), now3[1][0]] : [now3[now3.length - 1].slice(1), t], pts = [[m[0], m[1]], [m[2], m[3]]], p = this.pts, fast = p && Math.max(...pts.map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]))) > size * .12; this.pts = pts
     this.size = !this.size ? size : this.size + (size - this.size) * (fast ? .02 : .25); this.tip = [1 - (pts[0][0] + pts[1][0]) / 2 / w, (pts[0][1] + pts[1][1]) / 2 / h]; this.point = [1 - L[8].x, L[8].y]; this.seen = performance.now()
-    if (this.pts && p && t - this.since > 130 && t - this.R.t < GAP * 1000) this.R.add(t, pts.map((q, i) => [-(q[0] - p[i][0]) / this.size, -(q[1] - p[i][1]) / this.size])); else this.R.t = t // the camera sees a mirror image of you
+    if (ta <= this.R.t) return
+    if (p && t - this.since > 130 && ta - this.R.t < GAP * 1000) {
+      const [a, b] = pts.map((q, i) => [-(q[0] - p[i][0]) / this.size, -(q[1] - p[i][1]) / this.size]), va = Math.hypot(...a), vb = Math.hypot(...b)   // the camera sees a mirror image of you
+      this.R.add(ta, va > vb * .35 && a[0] * b[0] + a[1] * b[1] > 0 ? [a, b] : [a])   // the pointing finger leads; the next one only counts when it goes along
+    } else this.R.t = ta
   }
   /** How bright the picture is, twice a second: 0 black, 255 white. */
   meter(v, n) {
