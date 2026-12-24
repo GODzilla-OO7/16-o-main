@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { inject } from '@vercel/analytics'
 import './App.css'
@@ -24,6 +24,10 @@ startOffline()
 // With implicit flow, Supabase puts tokens in the hash: #access_token=...
 // We also set ?oauth_popup=1 on the redirectTo so we can detect popup context
 // even before the hash is parsed.
+// Test links can open any story scene on its own (src/career/Gallery.jsx). The live site never does.
+const gallery = /^#scenes?=/.test(location.hash) && /(^localhost$|-.*\.vercel\.app$)/.test(location.hostname)
+const Root = gallery ? lazy(() => import('./career/Gallery.jsx')) : App
+
 const isOAuthPopup = window.opener != null &&
   (window.location.search.includes('oauth_popup=1') ||
    window.location.hash.includes('access_token='))
@@ -50,7 +54,7 @@ if (isOAuthPopup) {
   // Normal app boot
   createRoot(document.getElementById('root')).render(
     <StrictMode>
-      <App />
+      <Suspense fallback={null}><Root /></Suspense>
     </StrictMode>,
   )
 

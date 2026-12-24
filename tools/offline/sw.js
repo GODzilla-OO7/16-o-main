@@ -18,7 +18,8 @@ self.addEventListener('fetch', e => {
   if (q.mode === 'navigate') { if (u.pathname.startsWith('/t/')) return; e.respondWith(slow(fetch(q), 6000).then(r => u.pathname === '/' && r.ok && !r.redirected ? keep('/', r) : r).catch(async () => (await caches.match('/')) || Response.error())); return }
   const key = mine ? u.pathname : q.url, range = q.headers.get('range')
   if (!mine || u.pathname.startsWith('/assets/')) { e.respondWith(caches.match(key).then(r => r || fetch(q).then(n => keep(key, n)))); return }   // these names change whenever their content does
-  e.respondWith(fetch(q).then(r => range ? r : keep(key, r)).catch(async () => { const r = await caches.match(key); return !r ? Response.error() : range ? part(r, range) : r }))
+  e.respondWith(caches.match(key).then(old => { const net = fetch(q).then(r => range ? r : keep(key, r)); return old ? slow(net, 2500) : net }).catch(async () => {   // a weak signal must not hold back a picture that is already saved
+     const r = await caches.match(key); return !r ? Response.error() : range ? part(r, range) : r }))
 })
 /** The page asks for the rest of the game once it is quiet. Answers with how much is saved. */
 self.addEventListener('message', e => { if (e.data !== 'save') return; e.waitUntil((async () => {

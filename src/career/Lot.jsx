@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { loadCast, clearCast, Actor } from '../match3d/cast.js'
 import { lookFor } from '../match3d/looks.js'
 const plain = (c1, c2, trousers) => ({ c1, c2, c3: c1, ink: c1, pattern: 'plain', sponsor: ' ', trousers })
-export default function Lot({ shot, hero, onFail }) {
+export default function Lot({ shot, hero, onReady, onFail }) {
   const cv = useRef(null), S = useRef({}); S.current.shot = shot
   useEffect(() => {
     let live = true, raf, r; const s = S.current, made = [], junk = []
@@ -34,7 +34,7 @@ export default function Lot({ shot, hero, onFail }) {
         made.forEach(a => a.pose(k, dt)); const u = (k - .75) / (hit - .75), v = k - hit; if (k < .75 && s.shot !== 'dad') { const h = dad.joint('hand_r'); ball.position.copy(h) } else if (v < 0) ball.position.set(.35 * (1 - u), 1.9 * (1 - u) + .85 * u + 1.1 * Math.sin(u * Math.PI), -4.4 + 7.5 * u); else ball.position.set(-v * 4.5 * o, .85 + 9 * v - 4 * v * v, 3.1 - v * 13); ball.visible = ball.position.y > 0
         const q = s.shot, a = Math.sin(T * .22); let P, Q, f
         if (q === 'dad') { P = [-.55, 1.45, -2.2 + a * .2]; Q = [.3, 1.42, -4.6]; f = port ? 40 : 28 } else if (q === 'you') { P = [-.44 * o + o * 1.75, 1.4, 1.75 + a * .15]; Q = [-.40 * o, 1.36, 3.55]; f = port ? 42 : 30 } else if (q === 'dev') { P = [1.25, 1.5, 2.75]; Q = [2.7, 1.42, 1.0]; f = port ? 40 : 28 } else { P = [2.5 + a * .35, 1.55, 10.4 - Math.min(1.4, T * .1)]; Q = [-.35, 1.75, 0]; f = port ? 60 : 40 }
-        c.position.set(...P); c.fov = f; c.updateProjectionMatrix(); c.lookAt(...Q); r.render(sc, c) }
+        c.position.set(...P); c.fov = f; c.updateProjectionMatrix(); c.lookAt(...Q); r.render(sc, c); if (!s.up) { s.up = true; onReady?.() } }
       raf = requestAnimationFrame(loop)
     }).catch(() => live && onFail?.())
     return () => { live = false; cancelAnimationFrame(raf); removeEventListener('resize', size); made.forEach(a => a.dispose()); junk.forEach(x => x.dispose()); clearCast(); r.dispose(); setTimeout(() => { if (!r.domElement.isConnected) r.forceContextLoss() }, 60) }
