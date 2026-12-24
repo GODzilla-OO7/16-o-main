@@ -23,3 +23,4 @@
 .hb-fix li:not(.mine):not(.mon) { padding-top: 5px; padding-bottom: 5px; background: rgba(150, 170, 255, .05); } .hb-fix li.mine:not(.now) { background: #2b3a96; } .hb-fix .mon { background: none !important; padding: 14px 0 2px !important; font: italic 900 1.35rem/1 var(--display); color: var(--saffron); } .hb-menu { background: rgba(5, 8, 28, .95); }
 @media (max-width: 440px) { .hb-nav button { padding: 0 8px; font-size: 1.05rem; } } @media (max-width: 345px) { .hb-nav button { padding: 0 6px; font-size: .95rem; } }
 .hb-you::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 11, 36, .82), rgba(8, 11, 36, .45) 48%, transparent 72%); } .hb-tile { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+.hb-next:has(.hb-badge) { padding-top: 92px; } @media (min-width: 760px) { .hb-next:has(.hb-badge) { padding-top: 18px; } }
