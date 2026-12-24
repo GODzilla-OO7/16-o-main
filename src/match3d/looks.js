@@ -8,7 +8,8 @@ const FACE = { oval: {}, round: { round: .8 }, square: { square: .85 }, long: { 
 const NOSE = { small: { nsmall: .8 }, avg: {}, broad: { nbroad: .8 }, long: { nlong: .8 }, hook: { nhook: .85 } }
 
 /** The player you create in career mode. */
-export const setLook = (name, row) => { DATA[name] = row }
+const MADE = new Set()
+export const setLook = (name, row) => { DATA[name] = row; MADE.add(name) }
 export function lookFor(name) {
   const h = hash(name), row = (DATA[name] || `${174 + h % 16}|avg|${3 + h % 5}|oval|avg|short|black|${['none', 'stubble', 'short'][h % 3]}|R|R|medium|0|`).split('|')
   const [height, build, skin, face, nose, hair, hc, beard, bat, arm, bowl, number, extras = ''] = [...row], x = new Set(extras.split(',').filter(Boolean)), s = +skin
@@ -18,7 +19,7 @@ export function lookFor(name) {
   // Dress: long sleeves, shoe and pad colours, so no two players look cloned.
   const long = x.has('armsleeve') || h % 5 === 0, shoe = ['#f4f6fb', '#f4f6fb', '#ff4d2e', '#c9f23c', '#23262f', '#2ec5ff'][(h >> 7) % 6]
   // A small personal offset so team-mates with similar sheets still differ.
-  const j = ['wide', 'long', 'nbroad', 'nlong', 'square', 'tri'][h % 6]; morphs[j] = (morphs[j] || 0) + .12 + (h >> 5) % 20 / 100
+  if (!MADE.has(name)) { const j = ['wide', 'long', 'nbroad', 'nlong', 'square', 'tri'][h % 6]; morphs[j] = (morphs[j] || 0) + .12 + (h >> 5) % 20 / 100 } else for (const k in { ...FACE[face], ...NOSE[nose], ...BUILD[build] }) morphs[k] *= BUILD[build]?.[k] ? 1.4 : 1.6 // a created face shows exactly what was picked
   return { name, fem, long, shoe, height: +height, scale: Math.max(.9, Math.min(1.13, +height / 182)), skin: SKIN[s - 1] || SKIN[4], skinN: s, morphs, hair, hairColour: HAIRC[hc] || HAIRC.black, beard, bat, arm, bowl, number: +number || 1 + h % 98, x, tattoo: x.has('tattoos') }
 }
 

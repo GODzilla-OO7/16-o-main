@@ -23,7 +23,7 @@ function weave() { const c = document.createElement('canvas'); c.width = c.heigh
 const blob = () => shared.blob ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,.62)'); q.addColorStop(.5, 'rgba(0,0,0,.26)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return { m: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), g: new THREE.PlaneGeometry(1.15, .95).rotateX(-Math.PI / 2) } })()
 const geoCache = new Map()
 function geometry(look, spec) {
-  const key = look.name + spec.key; if (geoCache.has(key)) return geoCache.get(key)
+  const key = look.name + JSON.stringify(look.morphs) + spec.key; if (geoCache.has(key)) return geoCache.get(key)
   const P = spec.parts.map(k => [k, D.H.parts[k]]).filter(p => p[1]); let nv = 0, ni = 0; for (const [, p] of P) { nv += p.n; ni += p.idx[1] }
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), uv = new Float32Array(nv * 2), si = new Uint8Array(nv * 4), sw = new Uint8Array(nv * 4), idx = []; let o = 0
   for (const [k, p] of P) {

@@ -96,24 +96,25 @@ export function strike(d, inp, { skill = 75, ease = 1, offSide = 1, power = 1, f
   if (inp.err > LEAD - .012 || ae > 4.2 || (ae > 2.7 && R() < .55 + (1 - fit) * .4) || (fit < .5 && R() < .22)) return { ...base, miss: true }
   if (shot === 'block') return { ...base, ev: 4 + R() * 5, az: inp.aim * .3 + gauss() * 24, el: -6 + R() * 4, power: .1 }
   // Thin edges fly behind the wicket
-  if (ae > 1.9 && R() < .07 + ae * .04 + (1 - fit) * .15) return { ...base, edge: true, ev: 17 + R() * 13, az: 180 - (14 + Math.abs(gauss()) * 16) * (R() < .82 ? 1 : -1), el: 4 + R() * 24 }
+  if (ae > (inp.user ? 2.4 : 1.9) && R() < .07 + ae * .04 + (1 - fit) * .15) return { ...base, edge: true, ev: 17 + R() * 13, az: 180 - (14 + Math.abs(gauss()) * 16) * (R() < .82 ? 1 : -1), el: 4 + R() * 24 }
   const early = e < 0 ? 1 : 0
-  const az = clamp(inp.aim + (-early + (1 - early)) * Math.max(0, ae - .6) * 9 * (inp.aim < 0 ? -1 : 1) * (R() < .7 ? 1 : -1) + gauss() * (3 + 7 * (1 - q)), -172, 172)
+  let az = clamp(inp.aim + (-early + (1 - early)) * Math.max(0, ae - .6) * (inp.user ? 6 : 9) * (inp.aim < 0 ? -1 : 1) * (R() < .7 ? 1 : -1) + gauss() * (inp.user ? 2 + 4 * (1 - q) : 3 + 7 * (1 - q)), -178, 178)
+  if (inp.user && Math.abs(az) > 156) az = Math.sign(az || 1) * 156   // straight back means past the keeper, not into his gloves
   const pw = (.72 + .28 * skill / 100) * power * (fever ? 1.06 : 1)
   if (inp.loft) {
-    const el = clamp(33 + gauss() * 4 + e * -3.2 + Math.max(0, ae - 1) * (R() < .5 ? 9 : -8), 10, 68), hard = ['loft', 'slog', 'pull'].includes(shot) ? 1 : .9
+    const el = clamp(33 + gauss() * 4 + e * -3.2 + Math.max(0, ae - 1) * (R() < .5 ? 9 : -8), 10, 68), hard = inp.user && Math.abs(az) > 112 ? .80 : ['loft', 'slog', 'pull'].includes(shot) ? 1 : .9
     return { ...base, ev: (18.7 + 13.2 * q + (base.perfect ? 1.2 : 0) + gauss() * 1.9) * pw * hard, az, el }
   }
   const pop = ae > 1.5 && R() < .04 + .07 * ae ? 10 + R() * 26 : 0
-  return { ...base, ev: (9 + 23 * q) * pw * (shot === 'dab' ? .62 : 1), az, el: pop || (-7 + 5 * R() + (1 - q) * 3) }
+  return { ...base, ev: (9 + 23 * q) * pw * (shot === 'dab' ? (inp.user ? .82 : .62) : 1), az, el: pop || (-7 + 5 * R() + (1 - q) * 3) }
 }
 
 // ─── Field ────────────────────────────────────────────────────────────────
 // [name, aim angle (+ off), distance]. Keeper and bowler are added automatically.
 export const FIELDS = {
   attack:  [['slip', 163, 15.5], ['point', 88, 25], ['cover', 52, 26], ['mid-off', 16, 28], ['mid-on', -16, 28], ['midwicket', -52, 26], ['square leg', -92, 25], ['deep third', 150, 60], ['deep midwicket', -58, 61]],
-  balanced:[['point', 86, 26], ['cover', 48, 27], ['mid-off', 14, 29], ['midwicket', -46, 27], ['square leg', -100, 27], ['long-on', -22, 61], ['deep midwicket', -68, 61], ['deep cover', 66, 61], ['deep third', 148, 60]],
-  defend:  [['point', 84, 28], ['cover', 40, 29], ['midwicket', -44, 28], ['fine leg', -142, 58], ['long-on', -17, 62], ['long-off', 17, 62], ['deep midwicket', -64, 62], ['deep cover', 62, 62], ['deep third', 142, 60]],
+  balanced:[['point', 86, 26], ['cover', 48, 27], ['mid-off', 14, 29], ['deep square', -98, 60], ['fine leg', -138, 57], ['long-on', -22, 61], ['deep midwicket', -62, 61], ['deep cover', 70, 61], ['deep third', 148, 60]],
+  defend:  [['point', 84, 28], ['cover', 40, 29], ['midwicket', -44, 28], ['fine leg', -142, 58], ['long-on', -17, 62], ['long-off', 17, 62], ['deep midwicket', -78, 62], ['deep cover', 68, 62], ['deep third', 142, 60]],
 }
 export function dirOf(aim, offSide) { const a = rad(aim); return [Math.sin(a) * offSide, -Math.cos(a)] }
 export function fieldPositions(name, offSide, shuffle = 0) {
@@ -150,7 +151,7 @@ export function chase(fl, men, { from = 0, catching = 78, skip = -1 } = {}) {
     const sp = m.keeper ? 5.6 : 6.9, react = m.bowler ? .40 : m.keeper ? .26 : .30
     for (let t = Math.max(from, .06); t <= end; t += DT) {
       const [x, y, z] = at(fl.P, t); if (y > 2.45) continue
-      const air = !fl.bounced || t < fl.bT, D = Math.hypot(x - m.x, z - m.z), reach = air ? (y > .3 && y < 2.3 ? 1.65 : 1.2) : 1.05, tau = Math.max(0, t - react), run = sp * (tau - .42 * (1 - Math.exp(-tau / .42)))
+      const air = !fl.bounced || t < fl.bT; if (m.keeper && air && t < .8 && !fl.edge) continue; const D = Math.hypot(x - m.x, z - m.z), reach = air ? (y > .3 && y < 2.3 ? 1.65 : 1.2) : 1.05, tau = Math.max(0, t - react), run = sp * (tau - .42 * (1 - Math.exp(-tau / .42)))
       if (D - reach <= run) {
         if (!best || t < best.t) { const strain = clamp((D - run + .15) / reach, 0, 1); let b = { t, i, x, y, z, air, dist: D, strain, side: 0 }
           for (let u = t + DT; u <= Math.min(end - .05, t + (air ? .5 : 1.1)); u += DT) { // time to get in line?
@@ -185,7 +186,7 @@ export function resolve(d, hit, { offSide = 1, field, catching = 78, outfield = 
     if (hit?.miss && d.kind === 'spin' && R() < .07) return { men, outcome: { wicket: 'stumped', runs: 0 }, end: { t: tK, kind: 'keeper', at: k }, done: tK + 1.3, near: true }
     return { men, outcome: { runs: 0 }, end: { t: tK, kind: 'keeper', at: k }, done: tK + 1.0, near: Math.abs(s.x) < .30 && s.y < .95 }
   }
-  let fl = flight(hit.contact, hit.ev, hit.az, hit.el, offSide, { outfield }), g = chase(fl, men, { catching }), drop = null
+  let fl = Object.assign(flight(hit.contact, hit.ev, hit.az, hit.el, offSide, { outfield }), { edge: hit.edge }), g = chase(fl, men, { catching }), drop = null
   const T0 = hit.tc
   if (g && g.air) {
     if (g.caught) return { men, fl, outcome: { wicket: 'caught', runs: 0, by: g.i }, field: g, end: { t: T0 + g.t, kind: 'catch' }, done: T0 + g.t + 1.5, keeperCatch: g.i === K }
@@ -195,6 +196,13 @@ export function resolve(d, hit, { offSide = 1, field, catching = 78, outfield = 
   }
   if (fl.rope && (!g || g.t >= fl.rope.t - .01)) return { men, fl, drop, outcome: { runs: fl.rope.six ? 6 : 4, boundary: true }, end: { t: T0 + fl.rope.t, kind: 'rope' }, done: T0 + fl.rope.t + (fl.rope.six ? 1.9 : 1.2), far: chaserFor(fl, men), dist: Math.round(fl.rope.six ? carry(hit) : ROPE) }
   if (!g) { const L = fl.P[fl.P.length - 1]; g = { t: fl.P.length / 60 + .6, i: nearest(men, L), x: L[0], y: L[1], z: L[2], air: false } }
+  // Misfields: the ball bursts through his hands and rolls on.
+  if (!drop && !g.keeper && g.t < fl.P.length / 60 && R() < (g.strain > .7 ? .16 : .065)) {
+    const n = Math.max(2, Math.floor(g.t * 60)), a = fl.P[n - 2], b = fl.P[Math.min(n, fl.P.length - 1)], dx = b[0] - a[0], dz = b[2] - a[2], sp = Math.hypot(dx, dz) * 30, az2 = Math.atan2(dx * offSide, -dz) * 180 / Math.PI + gauss() * 22, P = fl.P.slice(0, n + 1), rest = flight({ x: b[0], y: .08, z: b[2] }, clamp(sp * .62, 4, 11), az2, 5, offSide, { outfield })
+    drop = { ...g, ground: true }; fl = { ...fl, P: [...P, ...rest.P.slice(1)], bounced: true, bT: Math.min(fl.bT ?? g.t, g.t), rope: rest.rope ? { ...rest.rope, t: rest.rope.t + g.t, six: false } : null }
+    g = chase(fl, men, { from: g.t + .75, catching }) || { t: fl.P.length / 60 + .4, i: g.i, x: rest.P[rest.P.length - 1][0], y: .04, z: rest.P[rest.P.length - 1][2], air: false }
+    if (fl.rope && g.t >= fl.rope.t - .01) return { men, fl, drop, outcome: { runs: 4, boundary: true }, end: { t: T0 + fl.rope.t, kind: 'rope' }, done: T0 + fl.rope.t + 1.2, far: chaserFor(fl, men), dist: Math.round(ROPE) }
+  }
   // Ground fielding: gather, throw to the nearer end, batters run what is safe.
   const toZ = g.z < 0 ? -STUMPS_Z : STUMPS_Z, dist = Math.hypot(g.x, g.z - toZ), tT = g.t + ({ slide: 1.05, dive: 1.35, barrier: .82, scoop: .52, catch: .62, throw: .58 }[styleOf(g)]) + dist / 27
   const style = styleOf(g); const rel = { slide: .94, dive: 1.25, barrier: .70, scoop: .38, catch: .5, throw: .44 }[style]
@@ -205,7 +213,7 @@ export function resolve(d, hit, { offSide = 1, field, catching = 78, outfield = 
   const tRun = runs + (out ? 1 : 0) ? RUN1 + (runs + (out ? 1 : 0) - 1) * RUNN : 0
   return { men, fl, drop, outcome: out ? { wicket: 'runout', runs } : { runs, boundary: false }, field: g, throwTo: toZ, tThrow: T0 + g.t + rel, tArrive: T0 + tT, end: { t: T0 + g.t, kind: 'field' }, ran: runs + (out ? 1 : 0), tRun, done: T0 + Math.max(tRun, tT) + .45 }
 }
-const styleOf = g => g.style ||= g.strain > .7 ? (Math.hypot(g.x, g.z) > 57 ? 'slide' : 'dive') : g.y > .7 ? 'catch' : g.dist > 3.5 ? 'scoop' : g.t > .75 && R() < .55 ? 'barrier' : 'throw'
+export const styleOf = g => g.style ||= g.strain > .7 ? (Math.hypot(g.x, g.z) > 57 ? 'slide' : 'dive') : g.y > .7 ? 'catch' : g.dist > 3.5 ? 'scoop' : g.t > .75 && R() < .55 ? 'barrier' : 'throw'
 const nearest = (men, p) => men.reduce((b, m, i) => (m.keeper ? b : Math.hypot(m.x - p[0], m.z - p[2]) < Math.hypot(men[b].x - p[0], men[b].z - p[2]) ? i : b), 0)
 function chaserFor(fl, men) { const q = fl.P[Math.min(fl.P.length - 1, Math.floor(fl.rope.t * 60))]; return { i: nearest(men, q), x: q[0], z: q[2] } }
 function carry(h) { const f = flight({ x: 0, y: .6, z: CREASE_Z }, h.ev, 0, h.el, 1); const i = Math.floor((f.bT ?? f.P.length / 60) * 60); const p = f.P[Math.min(i, f.P.length - 1)]; const d = Math.abs(p[2] - CREASE_Z); return f.bT == null ? Math.max(d, 72) + 18 : Math.max(68, d) }

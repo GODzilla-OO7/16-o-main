@@ -41,3 +41,7 @@
 .cr-film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; animation: cr-in 1s both; } @keyframes cr-in { 0% { opacity: 0; } } .cr-cine.film .st-say { background: linear-gradient(transparent, rgba(6, 9, 30, .92) 34%); border-top: 0; padding-top: 44px; } .cr-cine.film.shake .cr-film { animation: none !important; }
 
 .cr-cine.inmatch { background: linear-gradient(180deg, rgba(10, 15, 44, .15) 30%, rgba(8, 11, 34, .85)); } .cr-cine.inmatch .cr-set { display: none; }
+
+.st-pick.cr-review { justify-content: flex-start; padding-top: calc(env(safe-area-inset-top) + 26px); padding-bottom: 40px; }
+
+.cr-form .cr-two label { margin-top: 0 !important; } .cr-form .cr-two { margin-top: 14px; }
