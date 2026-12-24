@@ -103,3 +103,6 @@ button.m3-rep { border: 0; cursor: pointer; z-index: 20; } .m3-rep small { displ
 .m3-arrow { width: 150px; display: block; margin: 6px auto; } .m3-arrow circle { fill: rgba(10, 15, 44, .6); stroke: rgba(255, 255, 255, .5); stroke-width: 2; } .m3-arrow path { fill: none; stroke: var(--lime); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; animation: m3-in .2s var(--out); }
 .m3-weak.spot:empty { display: none; } .m3-ctl.bowl .sx-btn { touch-action: none; }
 .m3-weak.spot.bad { background: var(--crimson); color: #fff; }
+/* Instructions never stay in the way of the match */
+@keyframes m3-gone { to { opacity: 0; visibility: hidden; } } .m3-once, .m3-freeze, .m3-obj { animation: m3-gone .4s 4s forwards; } .m3-once, .m3-once *, .m3-freeze, .m3-freeze *, .m3-obj { pointer-events: none !important; }
+.m3-ctl .m3-once { align-self: center; }
