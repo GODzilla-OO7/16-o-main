@@ -17,5 +17,5 @@ export default function Figure({ row, kit, name, no, alt }) {
     }).catch(() => {})
     return () => { on = false; if (r) { a?.dispose(); clearCast(); r.dispose(); r.forceContextLoss() } }
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
-  return src ? <img className="lf-fig" src={src} alt={alt || name} /> : <span className="lf-fig" aria-hidden="true" />
+  return src ? <img className="lf-fig" src={src} alt={alt || name} /> : <img className="lf-fig" src="/art/swing/hero-ready.webp" alt="" />
 }
