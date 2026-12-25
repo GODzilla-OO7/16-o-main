@@ -76,17 +76,20 @@ export function run(m, R, stop) { let g = 0; while (!m.done && g++ < 9000) { if 
 export function moment(m, id, want) {
   const i = cur(m); if (m.done || !i) return null; const bt = m.S[i.t].xi, T = m.S.findIndex(s => s.xi.some(p => p.id === id)); if (T < 0) return null; const bat = i.t === T, me = m.S[T].xi.findIndex(p => p.id === id), in_ = bat && (i.s === me || i.ns === me)
   const ok = k => !want || want.includes(k)
+  if (!bat && !i.balls && want?.includes('new') && m.S[T].xi[me].w >= 25) return { kind: 'hunt', need: 1, balls: 12, down: 0, new: 1 }
+  if (in_ && !i.balls && want?.includes('new')) return { kind: 'survive', need: 0, balls: m.f === 'fc' ? 12 : 6, down: 0, new: 1 }
   if (m.f !== 'fc') { if (!i.target) return null; const left = LIM(m) - i.balls, need = i.target - i.runs, rate = need / left
     if (in_ && left <= 12 && left >= 6 && rate >= .95 && rate <= 2.3 && i.wk < 9 && ok('chase')) return { kind: 'chase', need, balls: left, down: i.wk }
     if (!bat && i.balls % 6 === 0 && left <= 12 && left >= 6 && rate >= .9 && rate <= 2 && need >= 6 && i.wk < 9 && ok('defend')) { const w = i.bowl[me], c = FMT[m.f].cap * 6; if (m.S[T].xi[me].w >= 25 && w[0] < c && i.b !== me) return { kind: 'defend', need, balls: left, down: i.wk } }
     return null }
-  if (in_ && i.wk >= 4 && m.dl <= 9 && m.dl >= 6 && ok('survive')) return { kind: 'survive', need: 0, balls: m.dl, down: i.wk, last: m.left <= 9 }
-  if (!bat && i.balls % 6 === 0 && m.S[T].xi[me].w >= 40 && m.dl === 12 && i.wk >= 3 && i.wk <= 8 && ok('hunt')) return { kind: 'hunt', need: Math.min(2, 10 - i.wk), balls: 12, down: i.wk, last: m.left <= 12 }
+  if (in_ && i.wk >= 4 && m.dl <= 9 && m.dl >= 6 && ok('survive')) return { kind: 'survive', need: 0, balls: m.dl, down: i.wk, close: 1, last: m.left <= 9 }
+  if (!bat && i.balls % 6 === 0 && m.S[T].xi[me].w >= 40 && m.dl === 12 && i.wk >= 3 && i.wk <= 8 && ok('hunt')) return { kind: 'hunt', need: Math.min(2, 10 - i.wk), balls: 12, down: i.wk, close: 1, last: m.left <= 12 }
   return null
 }
 /** Write what the player did in a moment into the match. o = { runs, wkts, balls, hero }. */
 export function apply(m, id, M, o, R) {
   const i = cur(m), T = i.t, X = m.S[T].xi, me = X.findIndex(p => p.id === id), runs = Math.max(0, o.runs | 0), wk = Math.min(o.wkts | 0, 10 - i.wk), balls = clamp(o.balls | 0, 1, M.balls)
+  if (i.b < 0) { const Y = m.S[1 - T].xi; i.b = Y.reduce((a, p, k) => p.w > Y[a].w ? k : a, 0); i.x = 1 }
   if (me >= 0) { // batting: your own runs and balls are exactly what you played, the rest goes to your partners
     const B = i.bat[me], hr = Math.min(runs, o.hero?.runs || 0), hb = Math.min(balls, o.hero?.balls || 0); B[0] += hr; B[1] += hb; let rest = runs - hr, rb = balls - hb, k = i.s === me ? i.ns : i.s; if (o.hero?.out && wk) { B[2] = 2; B[3] = i.b < 0 ? 0 : i.b }
     let others = wk - (o.hero?.out && wk ? 1 : 0); while (others-- > 0) { i.bat[k][0] += Math.min(rest, 1); rest -= Math.min(rest, 1); if (rb > 0) { i.bat[k][1]++; rb-- } i.bat[k][2] = 2; i.bat[k][3] = i.b < 0 ? 0 : i.b; if (i.nx < X.length) { k = i.nx++; i.bat[k][2] = 1 } }
@@ -96,8 +99,8 @@ export function apply(m, id, M, o, R) {
     const Y = m.S[1 - T].xi, u = Y.findIndex(p => p.id === id), hb = Math.min(balls, o.hero?.bowled || 0), hr = Math.min(runs, o.hero?.conceded || 0), hw = Math.min(wk, o.hero?.wkts || 0); add(i.bowl[u], hb, hr, hw); let q = Y.findIndex((p, k) => k !== u && k !== i.b && p.w > 30 && (!FMT[m.f].cap || i.bowl[k][0] < FMT[m.f].cap * 6)); if (q < 0) q = u; add(i.bowl[q], balls - hb, runs - hr, wk - hw)
     let r = runs, b = balls; for (let n = 0; n < wk; n++) { const k = i.s; i.bat[k][1]++; b--; i.bat[k][2] = 2; i.bat[k][3] = n < hw ? u : q; if (i.nx < X.length) { i.s = i.nx++; i.bat[i.s][2] = 1 } } i.bat[i.s][0] += r; i.bat[i.s][1] += Math.max(0, b); i.b = q
   }
-  i.runs += runs; i.wk += wk; i.balls += balls; if (i.balls % 6) i.balls += m.f === 'fc' ? 0 : 0; if (m.f === 'fc') { m.left -= balls; m.dl -= balls; if (M.kind === 'survive' || M.kind === 'hunt') { m.left -= m.dl % DAY; m.dl = DAY; i.balls += (6 - i.balls % 6) % 6 } if (m.dl <= 0) m.dl = DAY }
-  else if (!m.done && i.balls % 6 && i.runs < i.target && i.wk < 10) i.balls = LIM(m); if (R() < .5 && i.wk < 10) [i.s, i.ns] = [i.ns, i.s]
+  i.runs += runs; i.wk += wk; i.balls += balls; if (i.balls % 6) i.balls += m.f === 'fc' ? 0 : 0; if (m.f === 'fc') { m.left -= balls; m.dl -= balls; if (M.close) { m.left -= m.dl % DAY; m.dl = DAY; i.balls += (6 - i.balls % 6) % 6 } if (m.dl <= 0) m.dl = DAY }
+  else if (!M.new && i.balls % 6 && i.runs < i.target && i.wk < 10) i.balls = LIM(m); if (R() < .5 && i.wk < 10) [i.s, i.ns] = [i.ns, i.s]
   over(m); return m
 }
 const add = (w, b, r, k) => { w[0] += b; w[1] += r; w[2] += k }

@@ -94,8 +94,8 @@ export function lineup(s, m) { const f = COMP[m.c].f, l = C.squad(s, m.key).filt
 const you = (s, m) => { const X = lineup(s, m); return X.in ? { k: m.key } : null }
 /** Set the match up without playing it, and look for the moment that would be yours. */
 export function prepare(s, m = next(s), want) {
-  const c = s.comps[m.c], M = m.r.M[m.i], S2 = C.setup(s, c, M, { k: m.key }), h = s.h, W = want || (h.r === 'all-rounder' ? null : bats(h) ? ['chase', 'survive'] : ['defend', 'hunt']); let best = null
-  for (let i = 0; i < 160; i++) { const r = mix(s.seed + s.y * 977 + s.d * 131 + i * 7919), g = C.begin(s, c, S2, r, !!m.ko); let mo = null; S.run(g, r, x => (mo = S.moment(x, 'hero', W))); if (!mo) continue; const b = g.S.findIndex(x => x.k === m.key), I = S.cur(g), mine_ = I.t === b ? I.bat[g.S[b].xi.findIndex(p => p.id === 'hero')] : null; best = { g, mo, r: s.seed + i, at: mine_ ? [mine_[0], mine_[1]] : null }; break }
+  const c = s.comps[m.c], M = m.r.M[m.i], S2 = C.setup(s, c, M, { k: m.key }), h = s.h, W0 = want || (h.r === 'all-rounder' ? null : bats(h) ? ['chase', 'survive'] : ['defend', 'hunt']); let W = W0, best = null; const N = h.r === 'opener' && !want && R(s) < .35 ? 0 : 420
+  for (let i = 0; i < N + 4; i++) { if (i === N && W) W = ['new']; const r = mix(s.seed + s.y * 977 + s.d * 131 + i * 7919), g = C.begin(s, c, S2, r, !!m.ko); let mo = null; S.run(g, r, x => (mo = S.moment(x, 'hero', W))); if (!mo) continue; const b = g.S.findIndex(x => x.k === m.key), I = S.cur(g), mine_ = I.t === b ? I.bat[g.S[b].xi.findIndex(p => p.id === 'hero')] : null; best = { g, mo, r: s.seed + i, at: mine_ ? [mine_[0], mine_[1]] : null }; break }
   if (!best) return null; const g = best.g, b = g.S.findIndex(x => x.k === m.key); return s.play = { c: m.c, d: m.d, key: m.key, opp: m.opp, i: m.i, ko: m.ko, g, mo: best.mo, at: best.at, b, no: hard(s, m, S2) }
 }
 const avg = l => l.reduce((a, b) => a + b, 0) / l.length, power = x => avg(x.xi.map(p => p.b).sort((a, b) => b - a).slice(0, 7)) + avg(x.xi.map(p => p.w).sort((a, b) => b - a).slice(0, 5))

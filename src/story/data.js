@@ -31,5 +31,5 @@ export const PERKS = [
   { id: 'hands', n: 'Bucket hands', d: 'Fielders catch almost everything', c: '#2ec5ff' }, { id: 'riddle', n: 'The riddle', d: 'Batters misread your bowling more often', c: '#b06bff' },
   { id: 'crowd', n: 'Twelfth man', d: 'Heat starts half full', c: '#ff8a1f' }, { id: 'calm', n: 'Slow heartbeat', d: 'The ball reaches you slower', c: '#2ec5ff' }, { id: 'steady', n: 'Steady hand', d: 'Bowling needle moves slower', c: '#ffd23f' },
 ]
-export const mission = c => c.kind === 'chase' ? `Score ${c.need} off ${c.balls} balls` : c.kind === 'defend' ? `Stop them scoring ${c.need} off ${c.balls} balls` : c.kind === 'hunt' ? `Take ${c.need} wickets in ${c.balls} balls` : `Survive ${c.balls} balls without losing a wicket`
+export const mission = c => c.kind === 'chase' ? `Score ${c.need} off ${c.balls} balls` : c.kind === 'defend' ? `Stop them scoring ${c.need} off ${c.balls} balls` : c.kind === 'hunt' ? `Take ${c.need === 1 ? 'a wicket' : `${c.need} wickets`} in ${c.balls} balls` : `Survive ${c.balls} balls without losing a wicket`
 export const STARS = { chase: ['Win', 'Lose no wickets', 'Win with a boundary'], defend: ['Win', 'Take a wicket', 'Win by 4 or more'], hunt: ['Take the wickets', 'Two balls to spare', 'Concede under 10'], survive: ['Survive', 'Score 6 or more', 'Score 12 or more'] }
