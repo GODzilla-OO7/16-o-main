@@ -1,11 +1,12 @@
 // The career home: who you are, what is next, how close the next step is. Everything else is one tap away.
 import * as L from './life.js'
-import Figure from './Figure.jsx'
+import { lazy, Suspense } from 'react'
 import { kit } from './look.js'
 import { row } from '../career/core.js'
 import { aims, aimNow } from './asks.js'
 import { Btn, tap } from './bits.jsx'
-const { C, T, GN } = L
+const { C, T, GN } = L, Fig = lazy(() => import('./Figure.jsx')), blank = <span className="lf-fig" aria-hidden="true" />
+const Figure = p => <Suspense fallback={blank}><Fig {...p} /></Suspense>
 export const Shirt = ({ on, me, n }) => <svg viewBox="0 0 40 40" className={`lf-shirt ${me ? 'me' : on ? 'on' : ''}`} aria-hidden="true"><path d="M13 5 4 10l3 9 5-2v18h16V17l5 2 3-9-9-5c-2 4-12 4-14 0z" />{n && <text x="20" y="28" textAnchor="middle">{n}</text>}</svg>
 /** Places in the side as shirts on pegs. Yours is the bright one, on a peg or waiting under them. */
 export const Pegs = ({ at, of }) => { const N = Math.max(of, Math.min(at, of + 3)); return <div className="lf-pegs">{Array.from({ length: N }, (_, i) => <span key={i} className={i >= of ? 'out' : ''}><Shirt on={i < of} me={i + 1 === at} />{i === of - 1 && <i />}</span>)}</div> }
