@@ -2,8 +2,12 @@
 import { STATES, HOMES, IPL, namesIn } from './places.js'
 import * as S from './sim.js'
 import { R, mix, hash, make, shape, choose, side, clamp, look, gauss, GROUP, rank } from './people.js'
+import { NAT, natSide } from './abroad.js'
+export const look_ = look
 /** Days since 1 June of the season's first year. */
 export const md = (y, m, d) => Math.round((Date.UTC(m < 6 ? y + 1 : y, m - 1, d) - Date.UTC(y, 5, 1)) / 864e5)
+/** A date some days earlier, as month and day. */
+export const back = ([m, d], n) => { const t = new Date(Date.UTC(2027, m - 1, d) - n * 864e5); return [t.getUTCMonth() + 1, t.getUTCDate()] }
 export const dateOf = (s, d) => new Date(Date.UTC(s.y, 5, 1) + d * 864e5)
 export const wday = (s, d) => dateOf(s, d).getUTCDay()
 export const fmtD = (s, d, o = { weekday: 'short', day: 'numeric', month: 'long' }) => dateOf(s, d).toLocaleDateString('en-GB', { ...o, timeZone: 'UTC' })
@@ -22,17 +26,29 @@ export const COMP = {
   smat: { n: 'Syed Mushtaq Ali Trophy', s: 'State T20', f: 't20', days: 1, lv: 7, tm: 's', pts: 4, on: every([11, 14], 7, 2), ko: [['Quarter-final', 12, 1], ['Semi-final', 12, 4], ['Final', 12, 6]] },
   vht: { n: 'Vijay Hazare Trophy', s: 'State one-day', f: 'od', days: 1, lv: 7, tm: 's', pts: 4, on: [[12, 14], [12, 18], [12, 20], [12, 23], [12, 26], [12, 28], [12, 31]], ko: [['Quarter-final', 1, 3], ['Semi-final', 1, 6], ['Final', 1, 8]] },
   ipl: { n: 'IPL', s: 'IPL', f: 't20', days: 1, lv: 9, tm: 'f', pts: 2, on: Array.from({ length: 14 }, (_, i) => { const d = 28 + i * 4; return d <= 31 ? [3, d] : d <= 61 ? [4, d - 31] : [5, d - 61] }), ko: [['Semi-final', 5, 27], ['Final', 5, 31]] },
+  // India, on the dates of 2026-27. The matches in the later years keep the shape and change the opponents.
+  i1: { n: 'ODIs', s: 'ODI', f: 'od', days: 1, lv: 10, tm: 'n', pts: 2, opp: 0, on: [[9, 27], [9, 30], [10, 3]] },
+  i2: { n: 'T20Is', s: 'T20I', f: 't20', days: 1, lv: 10, tm: 'n', pts: 2, opp: 0, on: [[10, 6], [10, 9], [10, 11], [10, 14], [10, 17]] },
+  i3: { n: 'T20Is', s: 'T20I', f: 't20', days: 1, lv: 10, tm: 'n', pts: 2, opp: 1, away: 1, on: [[10, 22], [10, 24], [10, 27], [10, 30], [11, 1]] },
+  i4: { n: 'ODIs', s: 'ODI', f: 'od', days: 1, lv: 10, tm: 'n', pts: 2, opp: 1, away: 1, on: [[11, 4], [11, 7], [11, 10], [11, 13], [11, 15]] },
+  i5: { n: 'Tests', s: 'Test', f: 'fc', days: 5, lv: 10, tm: 'n', opp: 1, away: 1, on: [[11, 19], [11, 27]] },
+  i6: { n: 'ODIs', s: 'ODI', f: 'od', days: 1, lv: 10, tm: 'n', pts: 2, opp: 2, on: [[12, 13], [12, 16], [12, 19]] },
+  i7: { n: 'T20Is', s: 'T20I', f: 't20', days: 1, lv: 10, tm: 'n', pts: 2, opp: 2, on: [[12, 22], [12, 24], [12, 27]] },
+  i8: { n: 'ODIs', s: 'ODI', f: 'od', days: 1, lv: 10, tm: 'n', pts: 2, opp: 3, on: [[1, 3], [1, 6], [1, 9]] },
+  i9: { n: 'Tests', s: 'Test', f: 'fc', days: 5, lv: 10, tm: 'n', opp: 4, on: [[1, 21], [1, 29], [2, 11], [2, 19], [2, 27]] },
 }
-export const LV = { 1: 1, 2: 3, 3: 5, 4: 7, 5: 7, 7: 9, 9: 12 } // how hard the 3D match plays at each level
+const VS = [[4, 3, 5, 8, 0], [7, 2, 3, 6, 1], [6, 1, 4, 7, 2], [5, 0, 2, 8, 3]] // who India meet, year by year
+export const foe = (s, k) => VS[(s.y - 2026) % 4][COMP[k].opp], tour = (s, k) => `${COMP[k].n} ${COMP[k].away ? 'in' : 'against'} ${NAT[foe(s, k)][0]}`
+export const LV = { 1: 1, 2: 3, 3: 5, 4: 7, 5: 7, 7: 9, 9: 12, 10: 14 } // how hard the 3D match plays at each level
 const rr = n => { const T = [...Array(n).keys()], out = []; for (let k = 0; k < n - 1; k++) { const g = []; for (let i = 0; i < n / 2; i++) g.push(k % 2 ? [T[i], T[n - 1 - i]] : [T[n - 1 - i], T[i]]); out.push(g); T.splice(1, 0, T.pop()) } return out }
 const id = k => +k.slice(1)
-export const tn = (s, k) => { const i = id(k); return k[0] === 'c' ? s.clubs[i] : k[0] === 'd' ? STATES[s.st].d[i] : k[0] === 'j' ? `${STATES[i].n} Under-19` : k[0] === 'k' ? `${STATES[i].n} Under-23` : k[0] === 't' ? s.tl[i] : k[0] === 'f' ? IPL[i].n : STATES[i].n }
+export const tn = (s, k) => { const i = id(k); return k[0] === 'c' ? s.clubs[i] : k[0] === 'd' ? STATES[s.st].d[i] : k[0] === 'j' ? `${STATES[i].n} Under-19` : k[0] === 'k' ? `${STATES[i].n} Under-23` : k[0] === 't' ? s.tl[i] : k[0] === 'f' ? IPL[i].n : k[0] === 'n' ? 'India' : k[0] === 'o' ? NAT[i][0] : STATES[i].n }
 export const short = (s, k) => k[0] === 'j' || k[0] === 'k' || k[0] === 's' ? STATES[id(k)].n : tn(s, k)
 const blank = () => ({ p: 0, w: 0, l: 0, d: 0, pt: 0, rf: 0, bf: 0, ra: 0, ba: 0 })
 export function build(s, key) {
-  const C = COMP[key]; let groups; if (C.tm === 'c') groups = [s.clubs.map((_, i) => 'c' + i)]; else if (C.tm === 'd') groups = [[0, 1, 2, 3].map(i => 'd' + i)]; else if (C.tm === 't') groups = [[0, 1, 2, 3, 4, 5].map(i => 't' + i)]; else if (C.tm === 'f') groups = [IPL.map((_, i) => 'f' + i)]; else groups = ['A', 'B', 'C', 'D', 'P'].map(g => STATES.filter(t => t.g === g).map(t => C.tm + t.id))
+  const C = COMP[key]; let groups; if (C.tm === 'c') groups = [s.clubs.map((_, i) => 'c' + i)]; else if (C.tm === 'd') groups = [[0, 1, 2, 3].map(i => 'd' + i)]; else if (C.tm === 't') groups = [[0, 1, 2, 3, 4, 5].map(i => 't' + i)]; else if (C.tm === 'n') groups = [[C.away ? 'o' + foe(s, key) : 'n0', C.away ? 'n0' : 'o' + foe(s, key)]]; else if (C.tm === 'f') groups = [IPL.map((_, i) => 'f' + i)]; else groups = ['A', 'B', 'C', 'D', 'P'].map(g => STATES.filter(t => t.g === g).map(t => C.tm + t.id))
   let on = C.on?.map(([m, d]) => md(s.y, m, d)); if (C.lv === 1) { const a = key === 'club' ? md(s.y, 6, 7) : key === 'shield' ? md(s.y, 11, 1) : md(s.y, 3, 14); on = []; for (let d = a; on.length < (key === 'club' ? 14 : 7); d++) if (wday(s, d) === 0) on.push(d) }
-  const rounds = on.map(d => ({ d, M: [] })); groups.forEach(g => { const L = rr(g.length); on.forEach((_, k) => { if (key === 'ipl' ? k < 14 : k < L.length * (key === 'club' ? 2 : 1)) L[k % L.length].forEach(([a, b]) => rounds[k].M.push(k >= L.length ? [g[b], g[a]] : [g[a], g[b]])) }) })
+  const rounds = on.map(d => ({ d, M: [] })); groups.forEach(g => { const L = rr(g.length); on.forEach((_, k) => { if (key === 'ipl' ? k < 14 : C.tm === 'n' ? true : k < L.length * (key === 'club' ? 2 : 1)) L[k % L.length].forEach(([a, b]) => rounds[k].M.push(k >= L.length ? [g[b], g[a]] : [g[a], g[b]])) }) })
   const c = { k: key, groups, rounds, T: Object.fromEntries(groups.flat().map(k => [k, blank()])), P: {}, ko: (C.ko || []).map(([n, m, d]) => ({ n, d: md(s.y, m, d), M: null })) }
   if (key === 'club') c.ko = [{ n: 'Final', d: on[13] + 7, M: null }]; if (key === 'shield' || key === 'summer') c.ko = [{ n: 'Final', d: on[6] + 7, M: null }]; return s.comps[key] = c
 }
@@ -54,13 +70,17 @@ export const person = (s, id) => { const L = cache(s); if (!L.idx) L.idx = new M
 /** Names already in use around you, so nobody shares one. */
 export const known = s => new Set([s.h?.n, ...(s.sen[s.st] || []), ...s.u19, ...s.u23, ...s.mates].map(p => p?.n || p))
 const gen = (s, key, n, q, names, age, roles) => { const r = mix(hash(`${s.seed}:${s.y}:${key}`)), used = known(s); return Array.from({ length: n }, (_, i) => make(r, { id: `${key}:${i}`, names, q, role: roles?.[i] || shape(i), age: age[0] + Math.floor(r() * (age[1] - age[0] + 1)), used })) }
+/** Every town has its strong clubs. */
+const CLUBS = [-3, 9, 0, 15, -1, 4, -2, 20]
 export const youthQ = q => 40 + (q - 40) * .5, u23Q = q => 47 + (q - 47) * .62, distQ = q => 36 + (q - 45) * .28, clubQ = q => 31 + (q - 45) * .2
 /** Everybody a team can choose from, without you. */
 export function squad(s, key) {
   const L = cache(s); if (L[key]) return L[key].filter(p => !out(s, p)); const t = key[0], i = id(key), st = t === 'c' || t === 'd' || t === 't' ? s.st : i, S_ = STATES[st]; let l
-  if (t === 's') l = s.sen[i]
+  if (t === 'n') { const P = rank(s.sen.flat().map(p => ({ ...p, f: 0 })), 'od'), n = { bat: 9, wk: 3, ar: 6, pace: 7, spin: 6 }; l = P.filter(p => n[GROUP[p.r]]-- > 0).map(p => person(s, p.id)) }
+  else if (t === 'o') { const r = mix(hash(`${s.seed}:${s.y}:${key}`)); l = natSide(r, key, i, make, shape) }
+  else if (t === 's') l = s.sen[i]
   else if (t === 'f') l = s.fr[i].map(x => person(s, x)).filter(Boolean)
-  else if (t === 'c') { const g = mix(hash(`${s.seed}:club${i}`)), q = clubQ(S_.q) + (i === s.club ? 0 : gauss(g) * 4); l = i === s.club ? s.mates : gen(s, key, 14, q, namesIn(st, s.di), [17, 36]) }
+  else if (t === 'c') { const g = mix(hash(`${s.seed}:club${i}`)), q = clubQ(S_.q) + CLUBS[(i + (Math.abs(s.seed) % 8)) % 8] + gauss(g) * 1.5; l = i === s.club ? s.mates : gen(s, key, 14, q, namesIn(st, s.di), [17, 36]) }
   else if (t === 'j') l = i === s.st ? s.u19 : gen(s, key, 16, youthQ(S_.q) + 1, S_.names, [16, 18])
   else if (t === 'k') l = i === s.st ? s.u23 : gen(s, key, 16, u23Q(S_.q) + 1, S_.names, [19, 22])
   else if (t === 'd') { const own = [...s.u19, ...s.u23].filter(p => p.dis === i && p.a < 19); l = [...own, ...gen(s, key, 14, distQ(S_.q), namesIn(st, i), [16, 18])] }
@@ -94,4 +114,4 @@ export function mark(x, f, r, won) {
 function forms(s, m, L, f) { for (const t of [0, 1]) for (const p of m.S[t].xi) { if (typeof p.id !== 'number') continue; const o = person(s, p.id); if (!o) continue; o.f = clamp((o.f || 0) * .82 + (mark(L[p.id], f, o.r, m.win === t) - 5) * .42, -4, 5) } }
 export const leaders = (c, by, n = 10) => Object.entries(c.P).map(([i, p]) => ({ id: i, ...p })).filter(p => by === 'r' ? p.r : p.w).sort((a, b) => by === 'r' ? b.r - a.r || a.o - b.o : b.w - a.w || a.c - b.c).slice(0, n)
 /** When a competition is over, keep the winner, the leaders and your own numbers, not everybody's. */
-export function close(c) { const keep = new Set([...leaders(c, 'r', 8), ...leaders(c, 'w', 8)].map(p => p.id)); for (const k of Object.keys(c.P)) if (!keep.has(k) && k !== 'hero') delete c.P[k]; c.done = 1; c.win = c.ko.at(-1)?.M?.[0]?.[2]?.w || table(c, 0)[0].k }
+export function close(c) { const keep = new Set([...leaders(c, 'r', 8), ...leaders(c, 'w', 8)].map(p => p.id)); for (const k of Object.keys(c.P)) if (!keep.has(k) && k !== 'hero') delete c.P[k]; c.done = 1; const T_ = table(c, 0); c.win = c.ko.at(-1)?.M?.[0]?.[2]?.w || (COMP[c.k].tm === 'n' && T_[0].w === T_[1].w ? null : T_[0].k) }

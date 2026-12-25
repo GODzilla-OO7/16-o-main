@@ -38,13 +38,18 @@ export function ball(m, R) {
   const st = m.S[i.t].xi[i.s], bw = m.S[1 - i.t].xi[i.b], B = i.bat[i.s], W = i.bowl[i.b], x = i.x, d = clamp(bw.w - st.b, -55, 65), set = B[1] < 8 ? 1.4 : B[1] < 25 ? 1.1 : B[1] > 110 && F.ov ? 1.15 : .92
   const late = !F.ov && m.inn.length > 2 ? 1.2 : 1, soft = Math.exp(-d * .009), pw = clamp(F.w * Math.exp(d * .021) * set * late * (1 + m.pitch * .12) * x ** 1.35, .002, .4), u = R(); let r = 0, w = false
   if (u < pw) w = true; else { let v = (u - pw) / (1 - pw); const p4 = F.r.four * soft * x ** 1.25 * (1 - m.pitch * .06), p6 = F.r.six * Math.exp(-d * .016) * x ** 1.9, p2 = F.r.two * soft, p1 = Math.min(.5, F.r.one * Math.exp(-d * .004) * x ** .5); if (v < p6) r = 6; else if ((v -= p6) < p4) r = 4; else if ((v -= p4) < p2) r = 2; else if ((v -= p2) < p1) r = 1; else if (v - p1 < .006) r = 3 }
-  put(m, r, w); return { r, w }
+  put(m, r, w, R); return { r, w }
+}
+/** Bowled, leg before, caught or stumped, and by whom. Good hands get to more of them. */
+function how(m, i, B, R) {
+  const X = m.S[1 - i.t].xi, k = X.findIndex(p => p.r === 'wicket-keeper'), z = R(), spin = X[B[3]]?.r === 'spin-bowler'; if (z < .19) { B[4] = 0; return } if (z < .33) { B[4] = 1; return }
+  if (k >= 0 && k !== B[3] && z < (spin ? .4 : .5)) { B[4] = spin ? 3 : 2; B[5] = k; return } let s = 0; const W = X.map(p => (s += p.fd ? .5 + p.fd / 55 : 1)); const v = R() * s; B[4] = 2; B[5] = W.findIndex(w => v <= w)
 }
 /** Write one ball into the book. */
-function put(m, r, w) {
+function put(m, r, w, R) {
   const i = cur(m), B = i.bat[i.s], W = i.bowl[i.b]; i.balls++; B[1]++; W[0]++; i.runs += r; B[0] += r; W[1] += r; if (r === 4) i.f4 = (i.f4 || 0) + 1; if (r === 6) i.f6 = (i.f6 || 0) + 1
   if (m.f === 'fc') { m.left--; m.dl--; if (m.dl <= 0) m.dl = DAY }
-  if (w) { B[2] = 2; B[3] = i.b; W[2]++; i.wk++; if (i.wk < 10) { i.s = i.nx++; i.bat[i.s][2] = 1 } }
+  if (w) { B[2] = 2; B[3] = i.b; how(m, i, B, R); W[2]++; i.wk++; if (i.wk < 10) { i.s = i.nx++; i.bat[i.s][2] = 1 } }
   else if (r % 2) [i.s, i.ns] = [i.ns, i.s]
   if (i.balls % 6 === 0 && i.wk < 10) [i.s, i.ns] = [i.ns, i.s]
   over(m)
@@ -91,13 +96,13 @@ export function apply(m, id, M, o, R) {
   const i = cur(m), T = i.t, X = m.S[T].xi, me = X.findIndex(p => p.id === id), runs = Math.max(0, o.runs | 0), wk = Math.min(o.wkts | 0, 10 - i.wk), balls = clamp(o.balls | 0, 1, M.balls)
   if (i.b < 0) { const Y = m.S[1 - T].xi; i.b = Y.reduce((a, p, k) => p.w > Y[a].w ? k : a, 0); i.x = 1 }
   if (me >= 0) { // batting: your own runs and balls are exactly what you played, the rest goes to your partners
-    const B = i.bat[me], hr = Math.min(runs, o.hero?.runs || 0), hb = Math.min(balls, o.hero?.balls || 0); B[0] += hr; B[1] += hb; let rest = runs - hr, rb = balls - hb, k = i.s === me ? i.ns : i.s; if (o.hero?.out && wk) { B[2] = 2; B[3] = i.b < 0 ? 0 : i.b }
-    let others = wk - (o.hero?.out && wk ? 1 : 0); while (others-- > 0) { i.bat[k][0] += Math.min(rest, 1); rest -= Math.min(rest, 1); if (rb > 0) { i.bat[k][1]++; rb-- } i.bat[k][2] = 2; i.bat[k][3] = i.b < 0 ? 0 : i.b; if (i.nx < X.length) { k = i.nx++; i.bat[k][2] = 1 } }
+    const B = i.bat[me], hr = Math.min(runs, o.hero?.runs || 0), hb = Math.min(balls, o.hero?.balls || 0); B[0] += hr; B[1] += hb; let rest = runs - hr, rb = balls - hb, k = i.s === me ? i.ns : i.s; if (o.hero?.out && wk) { B[2] = 2; B[3] = i.b < 0 ? 0 : i.b; how(m, i, B, R) }
+    let others = wk - (o.hero?.out && wk ? 1 : 0); while (others-- > 0) { i.bat[k][0] += Math.min(rest, 1); rest -= Math.min(rest, 1); if (rb > 0) { i.bat[k][1]++; rb-- } i.bat[k][2] = 2; i.bat[k][3] = i.b < 0 ? 0 : i.b; how(m, i, i.bat[k], R); if (i.nx < X.length) { k = i.nx++; i.bat[k][2] = 1 } }
     i.bat[k][0] += rest; i.bat[k][1] += rb; if (o.hero?.out && wk && i.nx < X.length) i.bat[i.nx++][2] = 1
     const on = i.bat.map((b, n) => b[2] === 1 ? n : -1).filter(n => n >= 0); i.s = on[0] ?? 0; i.ns = on[1] ?? on[0] ?? 0; const w = i.bowl[i.b < 0 ? 0 : i.b]; w[0] += balls; w[1] += runs; w[2] += wk
   } else { // bowling: your over is yours, the other over goes to a team-mate
     const Y = m.S[1 - T].xi, u = Y.findIndex(p => p.id === id), hb = Math.min(balls, o.hero?.bowled || 0), hr = Math.min(runs, o.hero?.conceded || 0), hw = Math.min(wk, o.hero?.wkts || 0); add(i.bowl[u], hb, hr, hw); let q = Y.findIndex((p, k) => k !== u && k !== i.b && p.w > 30 && (!FMT[m.f].cap || i.bowl[k][0] < FMT[m.f].cap * 6)); if (q < 0) q = u; add(i.bowl[q], balls - hb, runs - hr, wk - hw)
-    let r = runs, b = balls; for (let n = 0; n < wk; n++) { const k = i.s; i.bat[k][1]++; b--; i.bat[k][2] = 2; i.bat[k][3] = n < hw ? u : q; if (i.nx < X.length) { i.s = i.nx++; i.bat[i.s][2] = 1 } } i.bat[i.s][0] += r; i.bat[i.s][1] += Math.max(0, b); i.b = q
+    let r = runs, b = balls; for (let n = 0; n < wk; n++) { const k = i.s; i.bat[k][1]++; b--; i.bat[k][2] = 2; i.bat[k][3] = n < hw ? u : q; how(m, i, i.bat[k], R); if (i.nx < X.length) { i.s = i.nx++; i.bat[i.s][2] = 1 } } i.bat[i.s][0] += r; i.bat[i.s][1] += Math.max(0, b); i.b = q
   }
   i.runs += runs; i.wk += wk; i.balls += balls; if (i.balls % 6) i.balls += m.f === 'fc' ? 0 : 0; if (m.f === 'fc') { m.left -= balls; m.dl -= balls; if (M.close) { m.left -= m.dl % DAY; m.dl = DAY; i.balls += (6 - i.balls % 6) % 6 } if (m.dl <= 0) m.dl = DAY }
   else if (!M.new && i.balls % 6 && i.runs < i.target && i.wk < 10) i.balls = LIM(m); if (R() < .5 && i.wk < 10) [i.s, i.ns] = [i.ns, i.s]
@@ -106,8 +111,8 @@ export function apply(m, id, M, o, R) {
 const add = (w, b, r, k) => { w[0] += b; w[1] += r; w[2] += k }
 /** Everybody's figures: { id: { I: innings batted, r, b, o: times out, no, w, c: runs given, d: balls bowled, hs } } */
 export function lines(m) {
-  const L = {}, g = id => L[id] ||= { r: 0, b: 0, o: 0, I: 0, w: 0, c: 0, d: 0, inn: [] }
-  for (const i of m.inn) { m.S[i.t].xi.forEach((p, k) => { const b = i.bat[k]; if (b[2]) { const q = g(p.id); q.r += b[0]; q.b += b[1]; q.I++; if (b[2] === 2) q.o++; q.inn.push([b[0], b[2] === 2 ? 0 : 1, b[1]]) } }); m.S[1 - i.t].xi.forEach((p, k) => { const w = i.bowl[k]; if (w[0]) { const q = g(p.id); q.w += w[2]; q.c += w[1]; q.d += w[0]; (q.bw ||= []).push([w[2], w[1], w[0]]) } }) }
+  const L = {}, g = id => L[id] ||= { r: 0, b: 0, o: 0, I: 0, w: 0, c: 0, d: 0, ct: 0, inn: [] }
+  for (const i of m.inn) { m.S[i.t].xi.forEach((p, k) => { const b = i.bat[k]; if (b[2]) { const q = g(p.id); q.r += b[0]; q.b += b[1]; q.I++; if (b[2] === 2) q.o++; q.inn.push([b[0], b[2] === 2 ? 0 : 1, b[1]]); if (b[2] === 2 && b[4] > 1 && m.S[1 - i.t].xi[b[5]]) g(m.S[1 - i.t].xi[b[5]].id).ct++ } }); m.S[1 - i.t].xi.forEach((p, k) => { const w = i.bowl[k]; if (w[0]) { const q = g(p.id); q.w += w[2]; q.c += w[1]; q.d += w[0]; (q.bw ||= []).push([w[2], w[1], w[0]]) } }) }
   return L
 }
 export const ovs = b => `${Math.floor(b / 6)}${b % 6 ? '.' + b % 6 : ''}`

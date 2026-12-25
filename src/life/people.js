@@ -25,11 +25,19 @@ export const SKILL = { def: ['Defence', 'Staying in. Worth most in long matches.
 const BW = { fc: [.5, .38, .12], od: [.3, .45, .25], od40: [.3, .45, .25], t20: [.14, .38, .48] }, WW = { fc: [.46, .42, .12], od: [.42, .32, .26], od40: [.42, .32, .26], t20: [.3, .27, .43] }
 const w3 = (k, a, b, c) => k[0] * a + k[1] * b + k[2] * c
 export const heroB = (h, f) => w3(BW[f], h.sk.def, h.sk.str, h.sk.pow), heroW = (h, f) => w3(WW[f], h.sk.ctl, h.sk.bite, h.sk.tricks)
+// The three numbers you see, and the overall they make. What is on screen runs from 30 to 99, so it lines up with the ratings in the rest of the game.
+export const shown = v => 30 + .7 * v, raw = v => (v - 30) / .7
+export const STATS = { bat: ['def', 'str', 'pow'], bowl: ['ctl', 'bite', 'tricks'], field: ['fld'] }, SN = { bat: 'Batting', bowl: 'Bowling', field: 'Fielding' }
+export const stat = (h, k) => STATS[k].reduce((a, s) => a + h.sk[s], 0) / STATS[k].length
+export const PART = { opener: [.74, .08, .18, 1.6], 'middle-order': [.74, .08, .18, 1.6], 'wicket-keeper': [.6, .04, .36, .8], 'all-rounder': [.42, .42, .16, 3], 'pace-bowler': [.08, .74, .18, 1.6], 'spin-bowler': [.08, .74, .18, 1.6] }
+const whole = h => { const p = PART[h.r]; return stat(h, 'bat') * p[0] + stat(h, 'bowl') * p[1] + stat(h, 'field') * p[2] + p[3] }
+export const overall = h => Math.floor(shown(whole(h)) + 1e-6), exact = h => shown(whole(h))
 const main = (r, b, w) => r === 'pace-bowler' || r === 'spin-bowler' ? w + Math.max(0, b - 40) * .06 : r === 'all-rounder' ? Math.max((b + w) / 2 + 5, Math.max(b, w) - 4) : b
-export const heroMain = (h, f = 'od') => main(h.r, heroB(h, f), heroW(h, f))
+/** How good you are for one kind of cricket: your overall, a little more or less for the way you play. */
+export const heroMain = (h, f = 'od') => whole(h) + (h.r === 'all-rounder' ? (heroB(h, f) - stat(h, 'bat') + heroW(h, f) - stat(h, 'bowl')) / 2 : ['pace-bowler', 'spin-bowler'].includes(h.r) ? heroW(h, f) - stat(h, 'bowl') : heroB(h, f) - stat(h, 'bat'))
 export const bat = (p, f) => p.id === 'hero' ? heroB(p, f) : p.b + (f === 't20' ? p.l : f === 'fc' ? -p.l : 0) * (p.b > p.w ? 1 : .4)
 export const bowl = (p, f) => p.id === 'hero' ? heroW(p, f) : p.w + (f === 't20' ? p.l : f === 'fc' ? -p.l : 0) * (p.w >= p.b ? 1 : .4)
-export const good = (p, f) => main(p.r, bat(p, f), bowl(p, f))
+export const good = (p, f) => p.id === 'hero' ? heroMain(p, f) : main(p.r, bat(p, f), bowl(p, f))
 /** How a captain or a selector sees somebody: how good he is, and how it has been going. */
 export const look = (p, f) => good(p, f) + (p.f || 0) * 1.1 + (p.id === 'hero' ? p.cred || 0 : 0) + (p.inc || 0)
 export const rank = (list, f) => [...list].sort((a, b) => look(b, f) - look(a, f))
@@ -41,7 +49,7 @@ export function choose(list, f, Q = XI) {
 }
 const W = { opener: 0, 'middle-order': 1, 'wicket-keeper': 1.6, 'all-rounder': 2, 'spin-bowler': 3, 'pace-bowler': 3 }
 export const order = (xi, f) => [...xi].sort((a, b) => (W[a.r] - (a.up || 0)) * 14 - bat(a, f) * .5 - ((W[b.r] - (b.up || 0)) * 14 - bat(b, f) * .5))
-export const side = (k, n, xi, f, kick = 0) => ({ k, n, xi: order(xi, f).map(p => ({ id: p.id, n: p.n, r: p.r, b: Math.round(clamp(bat(p, f) + (p.f || 0) * .7 + kick, 4, 97)), w: Math.round(clamp(bowl(p, f) + (p.f || 0) * .5 + kick, 2, 97)) })) })
+export const side = (k, n, xi, f, kick = 0) => ({ k, n, xi: order(xi, f).map(p => ({ id: p.id, n: p.n, r: p.r, b: Math.round(clamp(bat(p, f) + (p.f || 0) * .7 + kick, 4, 97)), w: Math.round(clamp(bowl(p, f) + (p.f || 0) * .5 + kick, 2, 97)), ...(p.id === 'hero' ? { fd: p.sk.fld } : {}) })) })
 /** Where you stand for a place: who is ahead of you in your group, and how many places there are. */
 export function queue(list, h, f, Q = XI) { const g = GROUP[h.r], L = rank(list.filter(p => GROUP[p.r] === g), f), at = L.findIndex(p => p.id === h.id); return { g, of: Q[g], at: at + 1, L, ahead: L.slice(0, at), in: at >= 0 && at < Q[g] } }
 const AREA = ['Civil Lines', 'Railway Colony', 'Model Town', 'Station Road', 'Lake View', 'Old Market', 'Riverside', 'Rose Garden', 'College Road', 'Clock Tower', 'Temple Street', 'Fort Road']

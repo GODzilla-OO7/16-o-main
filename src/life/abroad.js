@@ -1,4 +1,4 @@
-// Overseas players in the IPL: invented people, sorted by country.
+// Players from abroad: invented people, sorted by country.
 const w = s => s.split(' ')
 export const OSN = [
   ['Australia', w('Lachlan Hamish Cooper Angus Flynn Declan Callum Archie Hugo Jasper'), w('Ashdown Bannister Calloway Drummond Fairweather Hollis Kerrigan Loxton Merrick Tranter')],
@@ -8,4 +8,10 @@ export const OSN = [
   ['West Indies', w('Brandon Darnell Fabian Garfield Jermaine Kelvin Omari Raheem Shamar Tyrell'), w('Alleyne Bascombe Cuffy Dottin Forde Greaves Lashley Phillip Sealy Warrican')],
   ['Sri Lanka', w('Bhanuka Chamod Eranga Gihan Isuru Janith Lahiru Malith Praveen Tharindu'), w('Abeysekera Bandaranayake Dissanayaka Gamage Jayalath Kumarage Liyanage Rajakaruna Samarakoon Weerakkody')],
   ['Afghanistan', w('Aimal Baryalai Darwish Farid Hekmat Jawid Mirwais Najib Omid Sharif'), w('Ahmadzai Barakzai Daudzai Hotak Kakar Mangal Noorzai Popal Safi Wardak')],
+  ['Bangladesh', w('Anik Fahim Imran Jubair Mahin Nafis Rakin Sabbir Tanvir Zahid'), w('Bhuiyan Chowdhury Hawlader Kazi Mollah Munshi Pramanik Sarker Sikder Talukdar')],
+  ['Zimbabwe', w('Brighton Farai Innocent Kudzai Munashe Panashe Simba Tafadzwa Tinotenda Wesley'), w('Chigumba Dube Gumbo Mapfumo Moyo Ncube Nyathi Sibanda Tshuma Zvobgo')],
 ]
+/** The sides India play, how strong each one is, and its colours. */
+const Q = [76, 75, 74, 74, 69, 69, 68, 66, 60], K = [['#f2c230', '#0f5b3a'], ['#1f3f8f', '#c8202f'], ['#0f7a4b', '#f2c230'], ['#15181c', '#c9d1d6'], ['#7a1230', '#f2b632'], ['#1c3c94', '#f2b632'], ['#1566c0', '#c8202f'], ['#0b6b4a', '#d8303a'], ['#c8202f', '#f2c230']]
+export const NAT = OSN.map((o, i) => [o[0], K[i], Q[i]])
+export function natSide(r, key, i, make, shape) { const used = new Set(), [nat, f, l] = OSN[i]; return Array.from({ length: 16 }, (_, k) => { const p = make(r, { id: `${key}:${k}`, names: 'hindi', q: Q[i], role: shape(k), age: 22 + Math.floor(r() * 12) }); do p.n = `${f[Math.floor(r() * f.length)]} ${l[Math.floor(r() * l.length)]}`; while (used.has(p.n)); used.add(p.n); p.nat = nat; return p }) }
