@@ -3,6 +3,7 @@ import { STATES, HOMES, IPL, namesIn } from './places.js'
 import * as S from './sim.js'
 import { R, mix, hash, make, shape, choose, side, clamp, look, gauss, GROUP, rank } from './people.js'
 import { NAT, natSide } from './abroad.js'
+import { can } from './folk.js'
 export const look_ = look
 /** Days since 1 June of the season's first year. */
 export const md = (y, m, d) => Math.round((Date.UTC(m < 6 ? y + 1 : y, m - 1, d) - Date.UTC(y, 5, 1)) / 864e5)
@@ -48,7 +49,7 @@ export const tn = (s, k) => { const i = id(k); return k[0] === 'c' ? s.clubs[i] 
 export const short = (s, k) => k[0] === 'j' || k[0] === 'k' || k[0] === 's' ? STATES[id(k)].n : tn(s, k)
 const blank = () => ({ p: 0, w: 0, l: 0, d: 0, pt: 0, rf: 0, bf: 0, ra: 0, ba: 0 })
 export function build(s, key) {
-  const C = COMP[key]; let groups; if (C.tm === 'c') groups = [s.clubs.map((_, i) => 'c' + i)]; else if (C.tm === 'd') groups = [[0, 1, 2, 3].map(i => 'd' + i)]; else if (C.tm === 't') groups = [[0, 1, 2, 3, 4, 5].map(i => 't' + i)]; else if (C.tm === 'n') groups = [[C.away ? foeK(s, key) : nat(s), C.away ? nat(s) : foeK(s, key)]]; else if (C.tm === 'w') groups = [['n0', ...NAT.map((_, i) => 'o' + i)]]; else if (C.tm === 'f') groups = [IPL.map((_, i) => 'f' + i)]; else groups = ['A', 'B', 'C', 'D', 'P'].map(g => STATES.filter(t => t.g === g).map(t => C.tm + t.id))
+  const C = COMP[key]; let groups; if (C.tm === 'c') groups = [s.clubs.map((_, i) => 'c' + i)]; else if (C.tm === 'd') groups = [[0, 1, 2, 3].map(i => 'd' + i)]; else if (C.tm === 't') groups = [[0, 1, 2, 3, 4, 5].map(i => 't' + i)]; else if (C.tm === 'n') groups = [[C.away ? foeK(s, key) : nat(s), C.away ? nat(s) : foeK(s, key)]]; else if (C.tm === 'w') { const last = nat(s) === 'o8' ? 'o7' : 'o8'; groups = [['n0', ...NAT.map((_, i) => 'o' + i).filter(k => k !== last)]] } else if (C.tm === 'f') groups = [IPL.map((_, i) => 'f' + i)]; else groups = ['A', 'B', 'C', 'D', 'P'].map(g => STATES.filter(t => t.g === g).map(t => C.tm + t.id))
   let on = C.on?.map(([m, d]) => md(s.y, m, d)); if (C.lv === 1) { const a = key === 'club' ? md(s.y, 6, 7) : key === 'shield' ? md(s.y, 11, 1) : md(s.y, 3, 14); on = []; for (let d = a; on.length < (key === 'club' ? 14 : 7); d++) if (wday(s, d) === 0) on.push(d) }
   const rounds = on.map(d => ({ d, M: [] })); groups.forEach(g => { const L = rr(g.length); on.forEach((_, k) => { if (key === 'ipl' ? k < 14 : C.tm === 'n' ? true : k < L.length * (key === 'club' ? 2 : 1)) L[k % L.length].forEach(([a, b]) => rounds[k].M.push(k >= L.length ? [g[b], g[a]] : [g[a], g[b]])) }) })
   const c = { k: key, groups, rounds, T: Object.fromEntries(groups.flat().map(k => [k, blank()])), P: {}, ko: (C.ko || []).map(([n, m, d]) => ({ n, d: md(s.y, m, d), M: null })) }
@@ -78,8 +79,9 @@ export const youthQ = q => 40 + (q - 40) * .5, u23Q = q => 47 + (q - 47) * .62, 
 /** Everybody a team can choose from, without you. */
 export function squad(s, key) {
   const L = cache(s); if (L[key]) return L[key].filter(p => !out(s, p)); const t = key[0], i = id(key), st = t === 'c' || t === 'd' || t === 't' ? s.st : i, S_ = STATES[st]; let l
-  if (t === 'n') { const P = rank(s.sen.flat().map(p => ({ ...p, f: 0 })), 'od'), n = { bat: 9, wk: 3, ar: 6, pace: 7, spin: 6 }; l = P.filter(p => n[GROUP[p.r]]-- > 0).map(p => person(s, p.id)) }
+  if (t === 'n') { const P = rank(s.sen.flat().filter(p => can(p)).map(p => ({ ...p, f: 0 })), 'od'), n = { bat: 9, wk: 3, ar: 6, pace: 7, spin: 6 }; l = P.filter(p => n[GROUP[p.r]]-- > 0).map(p => person(s, p.id)) }
   else if (t === 'o' && s.nt?.[key]) l = s.nt[key]
+  else if (t === 'o' && s.real) l = s.os.filter(p => p.os === NAT[i][0] && can(p))
   else if (t === 'o') { const r = mix(hash(`${s.seed}:${s.y}:${key}`)); l = natSide(r, key, i, make, shape) }
   else if (t === 's') l = s.sen[i]
   else if (t === 'f') l = s.fr[i].map(x => person(s, x)).filter(Boolean)
@@ -94,7 +96,7 @@ export const out = (s, p) => p.inj && p.inj > s.y * 400 + s.d
 // ── Playing the others ──
 const kick = (s, k) => (hash(`${s.seed}${s.y}${k}`) % 100) / 50
 /** An eleven for a match. `you` is in the pool when you are with this side and fit. */
-export function eleven(s, key, f, you) { const l = squad(s, key).filter(p => p.id !== 'hero'); for (const g of ['wk', 'pace', 'spin']) if (l.filter(p => GROUP[p.r] === g).length < (g === 'wk' ? 1 : 2)) { const q = [...(key === 's' + s.st ? s.u23 : key === 'k' + s.st ? s.u19 : [])].filter(p => GROUP[p.r] === g && !out(s, p) && !l.includes(p)); l.push(...q.slice(0, 2)) } if (you) l.push(you); let xi = choose(l, f); if (key[0] === 'f') xi = four(xi, l, f); return xi }
+export function eleven(s, key, f, you) { const l = squad(s, key).filter(p => p.id !== 'hero' && ('no'.includes(key[0]) ? can(p, f) : 1)); for (const g of ['wk', 'pace', 'spin']) if (l.filter(p => GROUP[p.r] === g).length < (g === 'wk' ? 1 : 2)) { const q = [...(key === 's' + s.st ? s.u23 : key === 'k' + s.st ? s.u19 : [])].filter(p => GROUP[p.r] === g && !out(s, p) && !l.includes(p)); l.push(...q.slice(0, 2)) } if (you) l.push(you); let xi = choose(l, f); if (key[0] === 'f') xi = four(xi, l, f); return xi }
 export { four }
 function four(xi, l, f) { const K = p => p.r === 'wicket-keeper' && xi.filter(q => q.r === 'wicket-keeper').length < 2 ? 40 : 0; let o = xi.filter(p => p.os).sort((a, b) => look(a, f) + K(a) - look(b, f) - K(b)); while (o.length > 4) { const p = o.shift(), r = rank(l.filter(q => !q.os && !xi.includes(q) && GROUP[q.r] === GROUP[p.r]), f)[0] || rank(l.filter(q => !q.os && !xi.includes(q)), f)[0]; if (!r) break; xi = xi.map(q => q === p ? r : q) } return xi }
 export function setup(s, c, m, you) { const C = COMP[c.k], sides = m.slice(0, 2).map(k => { const mine = you && you.k === k, xi = eleven(s, k, C.f, mine ? s.h : null); return { xi, sd: side(k, tn(s, k), xi, C.f, kick(s, k)) } }); return sides }

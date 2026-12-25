@@ -10,6 +10,8 @@ const NOSE = { small: { nsmall: .8 }, avg: {}, broad: { nbroad: .8 }, long: { nl
 /** The player you create in career mode. */
 const MADE = new Set()
 export const setLook = (name, row) => { DATA[name] = row; MADE.add(name) }
+/** The sheet of somebody the game already knows, or nothing. */
+export const known = name => MADE.has(name) ? null : DATA[name]
 export function lookFor(name) {
   const h = hash(name), row = (DATA[name] || `${174 + h % 16}|avg|${3 + h % 5}|oval|avg|short|black|${['none', 'stubble', 'short'][h % 3]}|R|R|medium|0|`).split('|')
   const [height, build, skin, face, nose, hair, hc, beard, bat, arm, bowl, number, extras = ''] = [...row], x = new Set(extras.split(',').filter(Boolean)), s = +skin

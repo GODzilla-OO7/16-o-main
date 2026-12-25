@@ -10,8 +10,9 @@ export const OSN = [
   ['Afghanistan', w('Aimal Baryalai Darwish Farid Hekmat Jawid Mirwais Najib Omid Sharif'), w('Ahmadzai Barakzai Daudzai Hotak Kakar Mangal Noorzai Popal Safi Wardak')],
   ['Bangladesh', w('Anik Fahim Imran Jubair Mahin Nafis Rakin Sabbir Tanvir Zahid'), w('Bhuiyan Chowdhury Hawlader Kazi Mollah Munshi Pramanik Sarker Sikder Talukdar')],
   ['Zimbabwe', w('Brighton Farai Innocent Kudzai Munashe Panashe Simba Tafadzwa Tinotenda Wesley'), w('Chigumba Dube Gumbo Mapfumo Moyo Ncube Nyathi Sibanda Tshuma Zvobgo')],
+  ['Pakistan', w('Ahsan Bilal Danish Faizan Hamza Junaid Kashif Moiz Rizwan Zohaib'), w('Abbasi Bukhari Chaudhry Dar Gillani Khokhar Lodhi Mirza Qureshi Sheikh')],
 ]
 /** The sides India play, how strong each one is, and its colours. */
-const Q = [76, 75, 74, 74, 69, 69, 68, 66, 60], K = [['#f2c230', '#0f5b3a'], ['#1f3f8f', '#c8202f'], ['#0f7a4b', '#f2c230'], ['#15181c', '#c9d1d6'], ['#7a1230', '#f2b632'], ['#1c3c94', '#f2b632'], ['#1566c0', '#c8202f'], ['#0b6b4a', '#d8303a'], ['#c8202f', '#f2c230']]
+const Q = [76, 75, 74, 74, 69, 69, 68, 66, 60, 70], K = [['#f2c230', '#0f5b3a'], ['#1f3f8f', '#c8202f'], ['#0f7a4b', '#f2c230'], ['#15181c', '#c9d1d6'], ['#7a1230', '#f2b632'], ['#1c3c94', '#f2b632'], ['#1566c0', '#c8202f'], ['#0b6b4a', '#d8303a'], ['#c8202f', '#f2c230'], ['#0b5d3b', '#e9f2c9']]
 export const NAT = OSN.map((o, i) => [o[0], K[i], Q[i]])
 export function natSide(r, key, i, make, shape, n = 16) { const used = new Set(), [nat, f, l] = OSN[i]; return Array.from({ length: n }, (_, k) => { const p = make(r, { id: `${key}:${k}`, names: 'hindi', q: Q[i] + (n > 16 ? 0 : 3), role: shape(k), age: 22 + Math.floor(r() * 12) }); do p.n = `${f[Math.floor(r() * f.length)]} ${l[Math.floor(r() * l.length)]}`; while (used.has(p.n)); used.add(p.n); p.nat = nat; return p }) }

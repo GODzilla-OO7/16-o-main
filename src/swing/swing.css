@@ -1,0 +1,88 @@
+/* "Full swing": tilted jersey-cloth slabs. One look for every screen outside the match.
+   Colours: add a tone class (t-orange, t-blue, t-red, t-green, t-teal, t-gold, t-white, t-navy, t-off) to any .sw-slab, .sw-btn or .sw-tile. */
+.sw { --sw-gold: #FFC21A; --sw-navy: #0A1138; --sw-deep: #1226A8; --sw-ease: cubic-bezier(.16, 1, .3, 1); --sw-skew: -8deg; color: #fff; font-family: 'Barlow Condensed', 'Barlow', system-ui, sans-serif; font-style: italic; }
+.t-orange { --a: #FFA03A; --m: #FF7A12; --b: #F25F00; --e: #9C3300; --ink: #0A1138; }
+.t-blue   { --a: #3D63FF; --m: #2145F0; --b: #1531C8; --e: #0A1A78; --ink: #fff; }
+.t-red    { --a: #EF4058; --m: #E3203F; --b: #8E1840; --e: #4C0B26; --ink: #fff; }
+.t-green  { --a: #26BC6C; --m: #0FAE5A; --b: #0D6B4C; --e: #06392B; --ink: #fff; }
+.t-teal   { --a: #1FB4D0; --m: #00A0C0; --b: #066583; --e: #053648; --ink: #fff; }
+.t-gold   { --a: #FFE27A; --m: #FFC21A; --b: #F0A300; --e: #9A6200; --ink: #0A1138; }
+.t-white  { --a: #fff; --m: #F1F3FF; --b: #D5DBFF; --e: #7D88C8; --ink: #0A1138; }
+.t-navy   { --a: #26389F; --m: #1C2C8C; --b: #131F6B; --e: #0A1144; --ink: #fff; }
+.t-off    { --a: #39406E; --m: #2D3460; --b: #262C55; --e: #151A3A; --ink: #A3ADDD; }
+
+/* The slab: lit top edge, jersey chevrons, thick lower edge. The skew is on ::before, so words stay upright. */
+.sw-slab, .sw-btn, .sw-tile { position: relative; z-index: 0; isolation: isolate; color: var(--ink, #fff); --d: 5px; }
+.sw-slab::before, .sw-btn::before, .sw-tile::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--sw-skew)); border-radius: 3px;
+  background: var(--sw-knit), linear-gradient(180deg, var(--a), var(--m) 45%, var(--b));
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), 0 var(--d) 0 var(--e), 0 calc(var(--d) + 7px) 14px rgba(3, 6, 28, .5);
+}
+.sw { --sw-knit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='7'%3E%3Cpath d='M0 6.5 11 .5 22 6.5' fill='none' stroke='%23fff' stroke-opacity='.10'/%3E%3C/svg%3E"); }
+
+/* Buttons */
+.sw-btn { --d: 7px; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 56px; margin: 0; padding: .3rem 1.6rem; border: 0; background: none; font: inherit; font-weight: 900; font-size: 1.75rem; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: translate .07s ease-out; }
+.sw-btn::before { transition: box-shadow .07s ease-out, filter .07s ease-out; }
+.sw-btn small { display: block; margin-top: .22rem; font-size: .92rem; font-weight: 700; }
+.sw-btn.big { min-height: 72px; font-size: 2.25rem; }
+.sw-btn.sm { width: auto; min-height: 44px; font-size: 1.15rem; padding: .2rem 1.1rem; --d: 5px; }
+.sw-btn .sw-go { position: absolute; left: 24px; top: 50%; margin-top: -11px; border: 11px solid transparent; border-left: 18px solid currentColor; border-right: 0; }
+.sw-btn:active:not(:disabled), .sw-btn.down { translate: 0 calc(var(--d) - 2px); }
+.sw-btn:active:not(:disabled)::before, .sw-btn.down::before { filter: brightness(.86); box-shadow: inset 0 2px 5px rgba(3, 6, 28, .35), 0 2px 0 var(--e), 0 3px 5px rgba(3, 6, 28, .4); }
+.sw-btn:disabled { cursor: default; }
+.sw button:focus-visible, .sw [role]:focus-visible { outline: 3px solid var(--sw-gold) !important; outline-offset: 4px; }
+
+/* Words. Big ones stand on a thick blue edge. */
+.sw-h1, .sw-h2, .sw-num { margin: 0; font-weight: 900; line-height: .9; color: #fff; }
+.sw-h1 { font-size: 3rem; text-shadow: 1px 1px 0 var(--sw-deep), 1px 2px 0 var(--sw-deep), 2px 3px 0 var(--sw-deep); }
+.sw-h2 { font-size: 1.9rem; text-shadow: 1px 2px 0 var(--sw-navy); }
+.sw-num { font-size: 2.8rem; font-variant-numeric: tabular-nums; text-shadow: 1px 2px 0 var(--sw-navy); }
+.sw-p { margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.15; }
+.sw-s { font-size: .95rem; font-weight: 700; color: #C9D2FF; }
+.sw-hot { color: var(--sw-gold); }
+
+/* Stage: crowd rushing past, your player in front */
+.sw-stage { position: relative; min-height: 100dvh; overflow: hidden; background: #0A1550; }
+.sw-crowd { position: absolute; inset: 0 -40% 0 -40%; background: url(/art/swing/crowd.webp) center / cover; animation: sw-pan 14s ease-in-out infinite alternate; }
+.sw-crowd::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 12, 58, .55), rgba(6, 12, 58, .22) 18%, rgba(6, 12, 58, .28) 48%, rgba(6, 12, 58, .86) 78%); }
+@keyframes sw-pan { from { transform: translateX(-9%) } to { transform: translateX(9%) } }
+.sw-hero { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(4, 10, 60, .55)); }
+
+/* Tiles, stats, scores */
+.sw-tile { display: block; padding: .7rem .9rem; border: 0; text-align: left; font: inherit; }
+.sw-tile > img { position: absolute; right: 2px; top: 4px; width: 78px; filter: drop-shadow(0 4px 5px rgba(3, 6, 28, .5)); }
+button.sw-tile { cursor: pointer; background: none; }
+button.sw-tile:active { translate: 0 3px; }
+.sw-bar { height: 10px; margin-top: .4rem; transform: skewX(var(--sw-skew)); background: #0A1144; border-radius: 2px; overflow: hidden; }
+.sw-bar i { display: block; height: 100%; background: linear-gradient(180deg, var(--a), var(--m)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); transition: width .5s var(--sw-ease); }
+.sw-coins { display: inline-flex; align-items: center; gap: .35rem; font-size: 1.35rem; font-weight: 900; color: #FFD450; font-variant-numeric: tabular-nums; }
+.sw-coins::before { content: '16'; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; font-size: .62rem; color: #9A5600; background: #FFD450; box-shadow: inset 0 0 0 2.5px #FFC21A, inset 0 0 0 3.5px #E89A00, 0 1px 0 #B86A00; }
+
+/* Pick one, on and off */
+.sw-pick { display: flex; gap: .5rem; }
+.sw-pick .sw-btn { flex: 1; min-height: 46px; font-size: 1.45rem; padding: .2rem; --d: 3px; }
+.sw-pick .sw-btn[aria-checked='true']::before { box-shadow: 0 0 0 3px var(--sw-gold), 0 8px 0 -1px var(--e), 0 12px 16px rgba(3, 6, 28, .5); }
+.sw-switch { position: relative; width: 74px; height: 44px; border: 0; background: none; cursor: pointer; flex: none; }
+.sw-switch::before { content: ''; position: absolute; inset: 7px 0; transform: skewX(var(--sw-skew)); border-radius: 3px; background: #0A1144; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5); }
+.sw-switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 32px; height: 34px; transform: skewX(var(--sw-skew)); border-radius: 3px; background: linear-gradient(180deg, #6A75B0, #48528A); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), 0 5px 0 #20284F; transition: left .14s var(--sw-ease); }
+.sw-switch[aria-checked='true']::after { left: 39px; background: linear-gradient(180deg, #FFA03A, #F25F00); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), 0 5px 0 #9C3300; }
+
+/* The spinning menu. Swing.jsx moves the rows; this only dresses them. */
+.sw-reel { position: relative; height: 330px; transform: rotate(-5deg); touch-action: pan-x; user-select: none; -webkit-user-select: none; outline: none; }
+.sw-row { position: absolute; left: -9%; width: 118%; top: 50%; height: 94px; margin-top: -47px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; will-change: transform; --d: 4px; }
+.sw-row > span { position: absolute; inset: 0 13% 0 14%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.sw-row b { font-size: 3.75rem; font-weight: 900; line-height: 1; white-space: nowrap; transform-origin: 0 50%; }
+.sw-row em { font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
+.sw-frame { position: absolute; left: 2%; right: 2%; top: 50%; height: 104px; margin-top: -52px; transform: skewX(var(--sw-skew)); border: 4px solid var(--sw-gold); border-radius: 4px; box-shadow: 0 0 24px rgba(255, 170, 20, .65), inset 0 0 18px rgba(255, 170, 20, .45); pointer-events: none; opacity: 0; }
+.sw-reel.hit .sw-frame { opacity: 1; animation: sw-land .3s var(--sw-ease); }
+.sw-frame i { position: absolute; width: 6px; height: 6px; margin: -5px; border-radius: 50%; background: #FFF6D0; animation: sw-bulb .48s linear infinite; animation-delay: calc(var(--i) * -.16s); }
+@keyframes sw-bulb { 0%, 60% { background: #FFF6D0 } 61%, 100% { background: #8A5A10 } }
+@keyframes sw-land { 0% { transform: skewX(-8deg) scale(1.09); filter: brightness(2) } 100% { transform: skewX(-8deg) } }
+
+/* Screen change: two slabs sweep across, then the next screen is there. Remove the element on animationend of the last i. */
+.sw-wipe { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; }
+.sw-wipe i { position: absolute; inset: 0 -30%; transform: translateX(-140%) skewX(-16deg); animation: sw-wipe .62s cubic-bezier(.5, 0, .2, 1) both; background: #1F46FF; }
+.sw-wipe i + i { background: #FF7A12; animation-delay: .09s; }
+@keyframes sw-wipe { to { transform: translateX(140%) skewX(-16deg) } }
+
+@media (prefers-reduced-motion: reduce) { .sw-crowd, .sw-frame, .sw-frame i, .sw-wipe i { animation: none !important; } .sw-wipe { display: none; } }

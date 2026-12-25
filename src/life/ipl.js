@@ -4,20 +4,22 @@ import * as C from './comps.js'
 import * as T from './words.js'
 import { R, make, good, look, rank, choose, GROUP, SQ, clamp, heroMain, shape } from './people.js'
 import { post, news, note, first, trialOf, wantRole } from './life.js'
+import { listed } from './folk.js'
 import { ASK } from './asks.js'
 export const val = (s, p) => good(p, 't20') + (p.a <= 22 ? 2.5 : p.a >= 33 ? -3 : 0) + (p.f || 0) * .5 + (p.id === 'hero' ? (s.h.cred || 0) * .8 : 0)
 const men = (s, f) => s.fr[f].map(i => C.person(s, i)).filter(Boolean)
 /** The weakest man a franchise has in your job: you must look better than him to be worth a place. */
 const cut = (s, f, g) => { const l = men(s, f).filter(p => !p.os && GROUP[p.r] === g).map(p => val(s, p)).sort((a, b) => a - b); return l[0] ?? 60 }
-const release = s => { s.rel = []; s.fr = s.fr.map(l => { const P = l.map(i => C.person(s, i)).filter(Boolean).sort((a, b) => val(s, a) - val(s, b)), go = [...P.filter(p => !p.os).slice(0, 3), ...P.filter(p => p.os).slice(0, 1)]; s.rel.push(...go.map(p => p.id)); return P.filter(p => !go.includes(p)).map(p => p.id) }); s.sv++ }
-function buy(s, big) { // everybody else's auction
-  const taken = new Set(s.fr.flat()), pool = [...s.sen.flat(), ...s.os].filter(p => !taken.has(p.id)).sort((a, b) => val(s, b) - val(s, a)); let top = null, order = IPL.map((_, i) => i)
+const release = s => { s.rel = []; if (s.bought) return; s.fr = s.fr.map(l => { const P = l.map(i => C.person(s, i)).filter(Boolean).sort((a, b) => val(s, a) - val(s, b)), go = [...P.filter(p => !p.os).slice(0, 3), ...P.filter(p => p.os).slice(0, 1)]; s.rel.push(...go.map(p => p.id)); return P.filter(p => !go.includes(p)).map(p => p.id) }); s.sv++ }
+function buy(s, big) { // everybody else's auction. The first one is the real one of December 2026.
+  if (s.bought && big) { let t = null; for (const [i, f, price] of s.bought) { const p = C.person(s, i); if (!p || s.fr[f].length >= 25) continue; s.fr[f].push(i); if (!t || price > t.price) t = { n: p.n, f, price } } s.bought = null; s.sv++; buy(s); return t }
+  const taken = new Set(s.fr.flat()), pool = [...s.sen.flat(), ...s.os].filter(p => !taken.has(p.id) && listed(p)).sort((a, b) => val(s, b) - val(s, a)); let top = null, order = IPL.map((_, i) => i)
   for (let n = 0; n < 30; n++) for (const f of order) { const M = men(s, f), os = M.filter(p => p.os).length; if (M.length >= 23) continue; const g = wantRole(M), i = pool.findIndex(p => GROUP[p.r] === g && (!p.os || os < 8)); if (i < 0) continue; const [p] = pool.splice(i, 1); s.fr[f].push(p.id); s.sv++; const v = Math.max(0, val(s, p) - 74), price = Math.round(clamp(3e6 * Math.exp(v * .24 + R(s) * .9), 3e6, 2.4e8) / 5e5) * 5e5; if (!top || price > top.price) top = { n: p.n, f, price } } return big ? top : null
 }
 /** An IPL contract in game coins. */
 const pay = h => Math.round(6000 * Math.sqrt(h.price / 3e6) / 100) * 100
 export const IPLs = { cut,
-  top(s) { s.fr.forEach((l, f) => { s.sv++; const M = men(s, f); if (M.length < 17) buy(s) }) },
+  top(s) { s.fr.forEach((l, f) => { s.sv++; const M = men(s, f); if (M.length < 17 && !s.bought) buy(s) }) },
   keep(s) {
     const h = s.h; release(s); if (h.fr == null) return null; const c = cut(s, h.fr, GROUP[h.r]), v = val(s, h) + (h.yr2 || 0), stay = v > c - 2 || h.kept < 1; h.kept = (h.kept || 0) + 1
     if (stay) { post(s, IPL[h.fr].n, 'You are staying', `You are on our list for the next season at the same money, ${T.money(h.price)}. That is ${pay(h).toLocaleString('en-IN')} coins.`); h.coins += pay(h); note(s, `${IPL[h.fr].n} kept you.`, 'pick'); return null }
