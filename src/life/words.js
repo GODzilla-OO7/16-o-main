@@ -6,6 +6,8 @@ import { GN, GROUP, clamp, good } from './people.js'
 import { compN } from './life.js'
 const { COMP, tn, fmtD } = C, last = n => n.split(' ').at(-1), one = (s, k, a) => a[Math.abs(s.seed + k * 7 + s.d) % a.length]
 export const nth = n => n + (['th', 'st', 'nd', 'rd'][n % 10 > 3 || ~~(n / 10) === 1 ? 0 : n % 10])
+export const ROLE = { opener: 'Opening batter', 'middle-order': 'Middle-order batter', 'wicket-keeper': 'Wicketkeeper', 'all-rounder': 'All-rounder', 'pace-bowler': 'Fast bowler', 'spin-bowler': 'Spinner' }
+export const COMPN = (s, k) => compN(s, k)
 const isB = r => r === 'pace-bowler' || r === 'spin-bowler'
 /** Your figures the way a scorebook writes them. */
 export function fig(x, r) { if (!x) return 'DNB'; const b = (x.inn || []).map(q => `${q[0]}${q[1] ? '*' : ''}`).join(' & '), w = (x.bw || []).map(q => `${q[0]}/${q[1]}`).join(' & '); return isB(r) ? w || b || 'DNB' : r === 'all-rounder' ? [b, w].filter(Boolean).join(', ') || 'DNB' : b || w || 'DNB' }
@@ -43,3 +45,10 @@ export const money = n => n >= 1e7 ? `Rs ${(n / 1e7).toFixed(2).replace(/\.?0+$/
 export const auctionNews = (s, a) => ({ p: 'The Morning Wicket', h: a.sold ? `${IPLN(a.f)} buy ${last(s.h.n)}` : `${last(s.h.n)} goes unsold`, b: [a.sold ? `${IPLN(a.f)} bought ${s.h.n} of ${STATES[s.st].n} for ${money(a.price)} at today's auction.` : `No side bid for ${s.h.n} of ${STATES[s.st].n} at today's auction.`, a.top ? `The highest price of the day was ${money(a.top.price)}, for ${a.top.n} (${IPLN(a.top.f)}).` : ''].filter(Boolean) })
 import { IPL } from './places.js'
 const IPLN = i => IPL[i].n
+/** Where the match stands when the ball is handed to you. */
+export function scene(s, P) { const g = P.g, i = S.cur(g), M = P.mo, at = P.at, me = at ? at[1] ? `You are ${at[0]} not out off ${at[1]}.` : 'You have just come in.' : '', sc = `${i.runs} for ${i.wk}`; return M.kind === 'chase' ? `${sc}, chasing ${i.target}. ${me}` : M.kind === 'defend' ? `They are ${sc}, chasing ${i.target}. ${tn(s, P.key)} need you to finish it.` : M.kind === 'survive' ? `Day ${S.dayOf(g)}, ${M.balls} balls to the close. ${sc}. ${me} ${M.last ? 'Last out this and the match is saved.' : 'Be there tomorrow.'}`.replace('Last out this', 'Bat through') : `Day ${S.dayOf(g)}, two overs left${M.last ? ' in the match' : ' tonight'}. They are ${sc}. ${M.need > 1 ? 'Two wickets now would change everything.' : 'One wicket finishes them.'}` }
+/** One plain line after a match, from whoever would say it, and only about what happened. */
+export function said(s, c, who) {
+  const k = c.mark, B = GROUP[s.h.r] === 'bat' || GROUP[s.h.r] === 'wk', t = c.r, w = c.wk, H = Math.abs(s.seed + c.d * 3), p = a => a[H % a.length]; if (!c.in) return null
+  return k >= 8.5 ? p([w >= 4 ? 'Nobody in that side wanted to face you.' : t >= 100 ? 'That is the kind of score people drive across town to hear about.' : 'You won it for us. Same again next week.', 'I have written your name down twice today.']) : k >= 6.5 ? p(['Good day. Do that often enough and people start to ask who you are.', c.w > 0 ? 'Good work. We needed that.' : 'You did your bit. Not enough others did.']) : k >= 4.6 ? p([B && t >= 15 ? 'You were in. Next time do not give it away.' : 'Quiet day. They come.', 'Fine. Nothing to be proud of, nothing to hide.']) : p([B && t < 6 ? 'It happens to everybody who bats. Be at nets on Tuesday.' : 'They got after you. Shorter spells next time.', 'Forget today. Do not forget why it went wrong.'])
+}

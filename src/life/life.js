@@ -61,11 +61,11 @@ export { post, news, note, first }
 // ── Time ──
 /** Go forward to a day. It stops early only when something is really yours to see or decide. how: 'mine' stops at every match you play, 'big' only at the big ones. */
 export function go(s, to, how = 'big') {
-  s.trip = { from: s.d, y: s.y, items: [], M: [] }; s.stop = null; let guard = 0
+  s.trip = { from: s.d, y: s.y, items: [], M: [] }; s.stop = null; s.seen = 0; let guard = 0
   while (guard++ < 500) {
     if (s.ask) return halt(s, 'ask')
     const e = s.ev.find(x => !x.z && x.d <= s.d); if (e) { e.z = 1; const w = EV[e.t]?.(s, e); if (w) return halt(s, w); continue }
-    const m = next(s); if (m && m.d === s.d && !hurt(s)) { const X = lineup(s, m); if (X.in && s.d > s.trip.from | s.skip !== s.d && (how === 'mine' || big(s, m))) { return halt(s, 'match') } quick(s, m); if (s.ask) continue }
+    const m = next(s); if (m && m.d === s.d && !hurt(s)) { const X = lineup(s, m); if (X.in && s.d > s.trip.from && (how === 'mine' || s.d >= to || big(s, m))) return halt(s, 'match'); quick(s, m); if (s.ask) continue }
     rest(s); if (s.d >= to) return halt(s, null)
     s.d++; if (C.wday(s, s.d) === 1) week(s); if (hurt(s, s.d - 1) && !hurt(s)) { note(s, 'You are fit again.', 'fit'); return halt(s, 'fit') }
   }
@@ -183,7 +183,7 @@ export function nextYear(s) {
   const h = s.h, g = r_(s), t = STATES[s.st]; s.past.unshift({ y: s.y, a: h.a, yr: h.yr, lv: Math.max(1, ...Object.keys(h.yr).map(Number)), cups: (h.cups || []).filter(c => c.y === s.y).length }); s.past.length = Math.min(s.past.length, 25)
   const old = p => { p.a++; const d = p.a <= 20 ? 3.4 : p.a <= 23 ? 2.2 : p.a <= 27 ? .9 : p.a <= 31 ? -.2 : p.a <= 34 ? -1.8 : -3.5, k = d + gauss(g) * 1.6; if (p.b >= p.w - 6) p.b = Math.round(clamp(p.b + k, 5, 96)); if (p.w >= p.b - 6) p.w = Math.round(clamp(p.w + k, 3, 96)); p.f = 0; p.inj = 0 }
   const gone = new Set(); for (const p of [...s.sen.flat(), ...s.u19, ...s.u23, ...s.mates, ...s.os]) { old(p); if (p.a > 35 && R(s) < .3 + (p.a - 35) * .2) gone.add(p.id) }
-  s.sen = s.sen.map((l, i) => { const q = STATES[i], keep = rank(l.filter(p => !gone.has(p.id)), 'od'), cut = keep.length >= 16 ? keep.slice(0, 15) : keep, up = []; if (i === s.st) while (cut.length + up.length < 17 && s.u23.length) { const w = wantRole(cut.concat(up)), k = s.u23.findIndex(p => GROUP[p.r] === w && p.a > 20), j = k < 0 ? 0 : k; up.push(s.u23.splice(j, 1)[0]) } const used = new Set([...cut.map(p => p.n), ...(i === s.st ? C.known(s) : [])]); while (cut.length + up.length < 17) up.push(make(g, { id: nid(s), names: q.names, q: q.q - 1, role: roleOf(s, wantRole(cut.concat(up))), age: ri(s, 20, 24), used })); return [...cut, ...up] })
+  s.sen = s.sen.map((l, i) => { const q = STATES[i], keep = rank(l.filter(p => !gone.has(p.id)), 'od'), cut = keep.length >= 16 ? keep.slice(0, 15) : keep, up = []; if (i === s.st) while (cut.length + up.length < 17 && s.u23.length) { const w = wantRole(cut.concat(up)), k = s.u23.findIndex(p => GROUP[p.r] === w && p.a > 20), p = k < 0 ? make(g, { id: nid(s), names: q.names, q: q.q - 2, role: roleOf(s, w), age: 22, used: C.known(s) }) : s.u23.splice(k, 1)[0]; up.push(p) } const used = new Set([...cut.map(p => p.n), ...(i === s.st ? C.known(s) : [])]); while (cut.length + up.length < 17) up.push(make(g, { id: nid(s), names: q.names, q: q.q - 1, role: roleOf(s, wantRole(cut.concat(up))), age: ri(s, 20, 24), used })); return [...cut, ...up] })
   s.u23 = s.u23.filter(p => p.a < 23); s.u23.push(...s.u19.filter(p => p.a >= 19)); s.u19 = s.u19.filter(p => p.a < 19); const used = C.known(s), fill = (l, n, q, age) => { rank(l, 'od'); while (l.length > n) l.splice(l.indexOf(rank(l, 'od').at(-1)), 1); while (l.length < n) l.push(Object.assign(make(g, { id: nid(s), names: t.names, q, role: roleOf(s, wantRole(l)), age: ri(s, ...age), used }), { dis: ri(s, 0, 3) })) }
   fill(s.u23, 20, C.u23Q(t.q), [19, 21]); fill(s.u19, 22, C.youthQ(t.q), [16, 17]); s.mates = s.mates.filter(p => !gone.has(p.id) && R(s) > .08); fill(s.mates, 13, C.clubQ(t.q), [17, 30]); s.os = s.os.filter(p => !gone.has(p.id)); overseas(s, 80); s.sv++; const all = new Set([...s.sen.flat(), ...s.os].map(p => p.id)); s.fr = s.fr.map(l => l.filter(i => all.has(i))); IPLs.top(s)
   h.a++; h.f *= .4; h.cred *= .6; h.fat = 0; h.inXI = {}; s.y++; s.d = 0; if (h.inj) h.inj = 0; s.review = null; s.cards = []; return year(s)
@@ -194,3 +194,24 @@ export { HOMES, nid }
 EV.otrial = s => { if (hurt(s)) { note(s, 'You were hurt on the day of the open nets.', 'miss'); return } s.trial = trialOf(s, 't20'); s.trial.team = ri(s, 0, 5); return 'trial' }
 EV.ftrial = s => { if (hurt(s) || !s.h.reg) return; s.trial = trialOf(s, 't20'); s.trial.fr = s.h.reg.f; return 'trial' }
 export { heroB, heroW, heroMain, choose, good, C, S, T, IPL, STATES, XI, SQ, GN, GROUP, SKILL }
+/** The shirt you wear today: the highest side whose season is on, or your club. */
+export function wearing(s) { let best = 'c' + s.club, lv = 0; for (const [k, key] of Object.entries(s.h.with)) { const c = s.comps[k]; if (!c || !key || c.done || COMP[k].lv <= lv || k === 'club' || k === 'shield') continue; if (s.d >= c.rounds[0].d - 12) { best = key; lv = COMP[k].lv } } return best }
+/** Dates worth a mark on the calendar, only the ones that concern you now. */
+export function dates(s) {
+  const h = s.h, N = { trial: h.a < 19 ? 'District trial' : 'State under-23 trial', otrial: 'Open nets for the T20 league', ftrial: 'IPL side trial', review: 'End of the year' }, out = []; for (const e of s.ev) { if (e.z) continue; let n = N[e.t]; if (e.t === 'dlist' && (h.known >= 3 || h.a < 19)) n = 'District squad named'; if (e.t === 'tlist' && (h.known >= 5 || s.trial?.k === 't20' || s.ev.some(x => x.t === 'otrial'))) n = 'T20 league squads named'
+    if (e.t === 'jlist' && (h.known >= 2 || h.with.dist || h.with.league) && !h.with.ranji) n = `State under-19 squad named`; if (e.t === 'klist' && h.known >= 3 && h.a >= 19) n = 'State under-23 squad named'; if (e.t === 'slist' && h.known >= 5) n = `State squad named, ${COMP[e.c].s}`; if (e.t === 'auction' && (h.reg || h.known >= 7 && h.fr == null)) n = 'IPL auction'; if (e.t === 'keep' && h.fr != null) n = 'IPL sides say who stays'; if (n) out.push({ d: e.d, n, t: e.t }) } return out
+}
+/** What comes next for you, a match or a date. */
+export const upNext = s => { const m = next(s), e = dates(s).filter(x => x.d >= s.d && x.t !== 'review' || x.d === s.d).sort((a, b) => a.d - b.d)[0] || dates(s).at(-1); return m && (!e || m.d <= e.d) ? { m, d: m.d } : { e, d: e?.d ?? 364 } }
+/** The one next step up, when it is decided, and where you stand for it now. */
+export function ladder(s) {
+  const h = s.h, st = STATES[s.st], D = dates(s), on = t => D.find(e => e.t === t)?.d, w = h.with, mk = (n, key, f, when, x = {}) => { const l = C.squad(s, key).filter(p => p.id !== 'hero'); h.inc = 0; const q = queue([...l, h], h, f, x.Q || SQ); return { n, at: q.at, of: q.of, g: q.g, ahead: q.ahead.slice(-3).reverse().map(p => p.n), names: q.L.slice(0, q.of).map(p => p.n), when, ...x } }
+  const xi = (k, n) => { const key = w[k], c = s.comps[k]; return key && !c.done && c.rounds.at(-1).d >= s.d ? mk(n, key, COMP[k].f, null, { Q: XI, xi: 1 }) : null }
+  if (h.known < 2 && h.a < 19 && !w.dist && on('trial') != null) { const y = h.yr[1]?.od; return { n: `${st.d[s.di]} under-19 squad`, when: on('trial'), trial: 1, club: y?.m ? y.k / y.m : null, m: y?.m || 0 } }
+  if (w.ipl && !s.comps.ipl.done) return xi('ipl', 'The IPL eleven') || mk('The IPL eleven', w.ipl, 't20', null, { Q: XI, xi: 1 })
+  for (const k of ['ranji', 'vht', 'smat']) if (w[k]) return xi(k, `${st.n} eleven`)
+  if (h.known >= 5 || h.sen) { const e = D.find(e => e.t === 'slist'); return mk(`${st.n} senior squad`, 's' + s.st, 'od', e?.d) }
+  if (w.league && !s.comps.league.done) return xi('league', `${tn(s, w.league)} eleven`)
+  if (h.a < 19) { if (w.cooch && s.comps.cooch.rounds[0].d - 5 < s.d) return xi('cooch', `${st.n} under-19 eleven`); if (w.mankad && !s.comps.mankad.done) return xi('mankad', `${st.n} under-19 eleven`); return mk(`${st.n} under-19 squad`, 'j' + s.st, 'od', on('jlist')) }
+  if (h.a < 23) return w.ck && !s.comps.ck.done ? xi('ck', `${st.n} under-23 eleven`) || mk(`${st.n} under-23 squad`, 'k' + s.st, 'fc') : mk(`${st.n} under-23 squad`, 'k' + s.st, 'fc', on('klist')); return mk(`${st.n} senior squad`, 's' + s.st, 'od', on('slist'))
+}
