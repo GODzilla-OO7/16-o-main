@@ -92,9 +92,9 @@ export default function ModeSelect({
             {onPlayNow && (
               <>
                 <button className="sx sx-btn hm-play" onClick={onCareer}>
-                  <Icon name="play" /><span>{career ? 'Continue career' : 'Career story'}</span>
+                  <Icon name="play" /><span>Story mode</span>
                 </button>
-                <p className="hm-hook">{career ? `${career.label ? career.label + ': ' : ''}${career.p.name}, season ${career.season + 1} of 10` : 'Create a player. Live ten seasons. Every choice follows you.'}</p>
+                <p className="hm-hook">{career ? `${career.label ? career.label + ': ' : ''}${career.p.name}, season ${career.season + 1} of 10` : 'Three stories. Pick one. Every choice follows you.'}</p>
                 <button className="sx sx-btn quiet" onClick={onStory}><Icon name="ball" /><span>{run ? `Unbeaten run: ${run.ch}-0` : 'Unbeaten run'}</span></button>
                 <button className="sx sx-btn quiet" onClick={onPlayNow}><Icon name="bolt" /><span>Quick match</span></button>
               </>

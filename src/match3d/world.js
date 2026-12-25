@@ -38,9 +38,11 @@ export class World {
  }`.replace('#include', '\n#include') }); c.addPass(this.grade)
   }
   size(w, h) { if (this.comp) { this.comp.setPixelRatio(this.dpr); this.comp.setSize(w, h); this.grade.uniforms.px.value.set(1 / (w * this.dpr), 1 / (h * this.dpr)) } this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix() }
-  async load({ stadium = 'crown', time = 'night', pitch = 'flat', mow = 'stripes', crowd = 1, colours = ['#B8F23C', '#FF8A1F', '#2EC5FF'] }) {
+  async load({ stadium = 'crown', time = 'night', pitch = 'flat', mow = 'stripes', crowd = 1, colours = ['#B8F23C', '#FF8A1F', '#2EC5FF'], place }) {
+    this.place = place
     this.l = L[time] || L.night; const l = this.l; this.r.toneMappingExposure = l.exp; rim.value.setRGB(...l.rim); this.scene.fog = new THREE.Fog(l.fog, 130, 620)
     this.sky(l); this.lights(l); this.ground(mow, pitch, l); this.props()
+    if (place === 'school') { const { school } = await import('./school.js'), P = school(this.scene, this.nt); this.crowd(P, 1, colours); this.scene.remove(this.scene.children.at(-1)); this.firework = () => {}; this.particles(); this.post(); return }
     const [g, seats] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/3d/stadium_${stadium}.glb`), fetch(`/3d/seats_${stadium}.bin`).then(r => r.arrayBuffer())])
     this.stadium(g.scene, l); this.crowd(new Float32Array(seats), crowd, colours); this.particles(); this.post(); this.led(['16-0', 'GO UNBEATEN']); this.screen({})
   }
@@ -73,7 +75,7 @@ export class World {
       s.fragmentShader = 'varying vec3 wp; uniform sampler2D nt; uniform float mode;\n' + s.fragmentShader.replace('#include <map_fragment>', `vec2 p=wp.xz; float r=length(p); float w=.035*r*.06+.03;
         float a=smoothstep(-w,w,sin(p.y*.5236)); float b=smoothstep(-w,w,sin(p.x*.5236)); float ring=smoothstep(-w,w,sin(r*.5712)); float band=mode<.5?a:(mode<1.5?ring:mix(a,1.-a,b));
         float n1=texture2D(nt,p*.9).r, n2=texture2D(nt,p*.067+.3).r, n3=texture2D(nt,p*.011).r; float fade=exp(-distance(cameraPosition,wp)*.035);
-        vec3 gA=vec3(.075,.255,.030), gB=vec3(.135,.375,.050); vec3 col=mix(gA,gB,band); float d0=distance(cameraPosition,wp); float near=exp(-d0*.09);
+        ${this.place === 'school' ? 'vec3 gA=vec3(.36,.235,.12), gB=vec3(.40,.27,.14);' : 'vec3 gA=vec3(.075,.255,.030), gB=vec3(.135,.375,.050);'} vec3 col=mix(gA,gB,band); float d0=distance(cameraPosition,wp); float near=exp(-d0*.09);
         float bl=texture2D(nt,vec2(p.x*3.1,p.y*.8)).r*.6+texture2D(nt,vec2(p.x*1.3+.4,p.y*2.7)).r*.4;
         col*=mix(1.,.55+.80*n1,.25+.65*fade); col*=mix(1.,.45+1.05*bl,near); col*=.80+.34*n2; col*=.84+.30*n3; col=mix(col,col*vec3(1.25,1.12,.62),smoothstep(.62,.95,n2*n3*1.7)*.45);
         float sq=smoothstep(.4,0.,max(abs(p.x)-9.,abs(p.y)-12.)); col=mix(col,col*vec3(1.12,1.05,.95),sq*.6);

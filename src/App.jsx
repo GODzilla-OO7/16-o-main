@@ -46,7 +46,7 @@ const WeeklyCup = lazyScreen(() => import('./components/WeeklyCup.jsx'))
 const SeasonHub = lazyScreen(() => import('./season/SeasonHub.jsx'))
 const Match3D = lazyScreen(() => import('./match3d/Match3D.jsx'))
 const SpinDraft = lazyScreen(() => import('./story/SpinDraft.jsx'))
-const Career = lazyScreen(() => import('./career/Career.jsx'))
+const Stories = lazyScreen(() => import('./stories/Stories.jsx'))
 const Story = lazyScreen(() => import('./story/Story.jsx'))
 const Practice = lazyScreen(() => import('./match3d/Practice.jsx'))
 const Locker = lazyScreen(() => import('./match3d/Locker.jsx'))
@@ -1002,7 +1002,7 @@ export default function App() {
   if (exhibition) return (
     <Match3D key={exhibition.key} {...exhibition.match} onQuit={() => setExhibition(null)} onDone={() => setExhibition(null)} />
   )
-  if (career) return <Career onHome={() => setCareer(false)} />
+  if (career) return <Stories onHome={() => setCareer(false)} onUnbeaten={() => { setCareer(false); setStory({}) }} />
   if (story) return (
     <Story xi={story.xi} onHome={() => { setStory(null); if (phase !== 'menu') handlePlayAgain() }}
       onDraft={() => { setStory(null); storyDraftRef.current = true; seasonModeRef.current = false; handleModeSelect('ipl') }} />

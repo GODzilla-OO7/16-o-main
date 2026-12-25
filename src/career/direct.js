@@ -4,7 +4,7 @@
 import { about } from './stage.js'
 /** Where someone is when a scene happens somewhere they are not. */
 const FROM = { zara: () => 'box', dad: bg => FIELD.has(bg) ? 'bus' : null, mum: bg => FIELD.has(bg) || bg === 'dressing' ? 'stands' : null, dada: bg => FIELD.has(bg) || bg === 'dressing' ? 'stands' : null, tara: bg => FIELD.has(bg) ? 'stands' : null, kane: bg => FIELD.has(bg) || bg === 'dressing' ? 'party' : null }
-const FIELD = new Set(['stadium', 'rain', 'gold']), PLACE = { stadium: 'ground', gold: 'ground' }, ALONE = new Set(['box', 'bus', 'stands']), HOME = { dad: 'home', mum: 'home', doc: 'hospital', kane: 'party', rex: 'dressing', dada: 'street', sami: 'street', dev: 'hotel', tara: 'night', ricky: 'party', me: 'home', zara: 'box' }
+const FIELD = new Set(['stadium', 'rain', 'gold']), PLACE = { stadium: 'ground', gold: 'ground' }, ALONE = new Set(['box', 'bus', 'stands']), HOME = { dad: 'home', mum: 'home', doc: 'hospital', kane: 'party', rex: 'dressing', dada: 'street', sami: 'street', dev: 'hotel', tara: 'night', ricky: 'party', me: 'home', zara: 'box', raghav: 'workshop', usha: 'school', kabir: 'school', bala: 'school' }
 export const homeOf = who => HOME[who] || 'night'
 /** Fixed spots: [x, z, turn, height, pose]. */
 const SPOT = { bus: { dad: [0, 0, 0, 0, 'drive'] }, box: { zara: [0, -1.55, 0, 0, null] } }

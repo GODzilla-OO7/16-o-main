@@ -38,7 +38,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   useEffect(() => {
     let live = true, raf = 0; const L = locker(), set = L.set, diff = DIFF[set.difficulty] || DIFF.normal
     const mobile = matchMedia('(pointer: coarse)').matches, quality = set.quality === 'auto' ? (mobile && (navigator.hardwareConcurrency || 4) <= 4 ? 'low' : 'high') : set.quality
-    const kit = story?.kit || userKit(), okit = oppKit(oppName, kit), total = story ? 20 : oversProp || set.overs
+    const kit = story?.kit || userKit(), okit = story?.okit || oppKit(oppName, kit), total = story ? 20 : oversProp || set.overs
     const g = G.current = { live: true, L, set, diff, kit, okit, total, meter: 0, fever: 0, streak: 0, pts: 0, coins: 0, played: 0, playedRuns: 0, tok: 0, speed: 1, story, perk: id => !!story?.perks?.includes(id) }
     if (g.perk('crowd')) g.meter = 50
     try { g.hint = !localStorage.getItem('m3-swiped') } catch { g.hint = false } // swipe arrows: only the first time you ever bat
@@ -47,7 +47,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
       try {
         w = g.w = new World(cv.current, { quality }); w.size(innerWidth, innerHeight); j = g.j = new Juice(jc.current)
         await Promise.all([loadCast(), audio.load('match').catch(() => 0)]); if (!live) return
-        await w.load({ ...(story ? { stadium: ['royal', 'coast', 'crown'][story.no % 3], time: story.boss ? 'night' : ['day', 'sunset', 'night'][story.no % 3] } : { stadium: set.stadium, time: set.time }), pitch: set.pitch, mow: set.mow, crowd: set.crowd, colours: [kit.c1, kit.c2, okit.c1] }); if (!live) return
+        await w.load({ ...(story ? { stadium: ['royal', 'coast', 'crown'][story.no % 3], time: story.time || (story.boss ? 'night' : ['day', 'sunset', 'night'][story.no % 3]), place: story.place } : { stadium: set.stadium, time: set.time }), pitch: story?.place ? 'dusty' : set.pitch, mow: set.mow, crowd: set.crowd, colours: [kit.c1, kit.c2, okit.c1] }); if (!live) return
         d = g.d = new Director(w, { audio, flightScale: diff.flight * (story ? .92 : 1) * (g.perk('calm') ? .85 : 1), helmet: set.helmet }); d.trailCol = trailCol(); d.noReplay = !set.replays; d.noRing = set.ring === false
         d.teams({ bat: { kit, players: userXI }, bowl: { kit: okit, players: oppXI }, userBats: true, field: 'balanced' }); d.setup({ striker: userXI[0].name, nonStriker: userXI[1].name, bowler: [...oppXI].sort((a, b) => b.bowling - a.bowling)[0].name }); d.cam = 'orbit'; d.cut = true
         audio.startMatch(); audio.setIntensity(.25); audio.setCrowd(.35); let t0 = performance.now(), slow = 0, n = 0

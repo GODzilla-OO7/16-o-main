@@ -19,6 +19,8 @@ import { Week, MatchDay, SimDays, Sheet, Vitals } from './Weeks.jsx'
 import { startMusic } from '../utils/audioEngine.js'
 const Match3D = lazy(() => import('../match3d/Match3D.jsx')), Preview = lazy(() => import('./Preview.jsx')), Film = lazy(() => import('./Film.jsx')), Lot = lazy(() => import('./Lot.jsx')), Stage = lazy(() => import('./Stage.jsx'))
 export const Tools = createContext(() => {})
+/** Another story can bring its own people and clothes: { cast, dress(c) }. */
+export const People = createContext(null)
 /** Who wears cricket kit in a scene, and which. */
 const dress = c => { const club = c.season >= 8 ? NIGHT : kitFor(c.p.team), nat = beatsOf(c)[c.beat]?.m?.nat; const me = nat ? kitFor(c.p.nation) : club, same = beside({ nat }, c).map(p => p.id); return { hero: { name: c.p.name, no: c.p.no }, tint: [me.c1, me.c2], kits: { me, rex: c.season < 5 ? club : me, dev: nat && c.season < 3 ? null : same.includes('dev') ? me : kitFor(foe({ opp: 'T2' }, c)) } } }
 const NIGHT = { c1: '#15161c', c2: '#ffd23f', c3: '#fff', ink: '#ffd23f', pattern: 'slash', sponsor: 'N1GHT' }
@@ -28,14 +30,14 @@ const MOOD = { street: 'warm', home: 'warm', hotel: 'warm', hospital: 'warm', dr
 // ── Scenes ───────────────────────────────────────────────────────────────
 export function Cine({ lines, c, bg = 'stadium', head, x, live, film, onDone, from = 0, all, solo }) {
   const L = useMemo(() => all ? lines : lines.filter(l => ok(l[2], c)), [lines]), [i, setI] = useState(from), [n, setN] = useState(0), [noFilm, setNoFilm] = useState(false), [up, setUp] = useState(false), l = L[i] // eslint-disable-line react-hooks/exhaustive-deps
-  const plan = useMemo(() => !film && L.length && can3d(live) ? direct(L, bg, { solo }) : null, []), look = useMemo(() => plan && dress(c), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const own = useContext(People), plan = useMemo(() => !film && L.length && can3d(live) ? direct(L, bg, { solo }) : null, []), look = useMemo(() => plan && (own?.dress || dress)(c), []) // eslint-disable-line react-hooks/exhaustive-deps
   const text = l ? say(l[1], c, x) : '', fx = l?.[3] || ''
   useEffect(() => { if (!l) { onDone(); return } audio.play({ shake: 'stumps', flash: 'sting_wicket', heart: 'ball_bounce' }[fx] || 'ui_tap', { vol: fx ? .8 : .25 }); if (fx === 'shake') navigator.vibrate?.(60); setN(0); const t = setInterval(() => setN(v => { if (v >= text.length) clearInterval(t); return v + 2 }), 24); return () => clearInterval(t) }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!live || !plan) return; globalThis.__stage = true; return () => { globalThis.__stage = false } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (live) audio.duck(.55, 3); else audio.scene(MOOD[bg]) }, [bg]) // eslint-disable-line react-hooks/exhaustive-deps
   const menu = useContext(Tools)
   if (!l) return null
-  const next = () => n < text.length ? setN(text.length) : i + 1 < L.length ? setI(i + 1) : onDone(), [nm, rl] = CAST[l[0]], kind = film && (film.lot ? 2 : 1), acted = plan && !noFilm, F = acted && up ? { who: null, at: 'film' } : figure(l, kind, up && !noFilm), shot = film && shotOf(l, kind)
+  const next = () => n < text.length ? setN(text.length) : i + 1 < L.length ? setI(i + 1) : onDone(), [nm, rl] = own?.cast[l[0]] || CAST[l[0]], kind = film && (film.lot ? 2 : 1), acted = plan && !noFilm, F = acted && up ? { who: null, at: 'film' } : figure(l, kind, up && !noFilm), shot = film && shotOf(l, kind)
   return <div className={`st-scene cr-cine ${bg} ${fx} ${film || acted ? 'film' : ''} ${live ? 'inmatch' : ''}`} key={fx && !film && !acted ? i : 'c'} role="button" tabIndex={0} onClick={next} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && next()}>
     {film && !noFilm ? <><Suspense fallback={null}>{film.lot ? <Lot hero={film.hero} shot={shot} onReady={() => setUp(true)} onFail={() => setNoFilm(true)} /> : <Film {...film} shot={shot} onReady={() => setUp(true)} onFail={() => setNoFilm(true)} />}</Suspense>{F.at === 'full' && <Face key={F.who} who={F.who} c={c} />}</> : acted ? <><Suspense fallback={null}><Stage plan={plan} i={i} {...look} onReady={() => setUp(true)} onFail={() => setNoFilm(true)} /></Suspense>{F.at === 'full' && <Face key={F.who} who={F.who} c={c} />}{fx && <i key={i} className={`cr-fx ${fx}`} aria-hidden="true" />}</> : <><div className="cr-set" aria-hidden="true"><i /><i /><i /></div><Face key={F.who} who={F.who} c={c} /></>}
     {head && i === 0 && <div className="st-chap"><b>{head[0]}</b><h2>{head[1]}</h2></div>}
@@ -43,12 +45,12 @@ export function Cine({ lines, c, bg = 'stadium', head, x, live, film, onDone, fr
     <div className="cr-tools" onClick={e => e.stopPropagation()}><button className="ui-link" onClick={menu}>Menu</button><button className="ui-link st-skip-b" onClick={onDone}>Skip</button></div></div>
 }
 export function Choice({ d, c, onPick, small, live }) {
-  const [did, setDid] = useState(null), menu = useContext(Tools), [up, setUp] = useState(false), [no, setNo] = useState(false), who = d.who === 'n' ? 'me' : d.who
-  const plan = useMemo(() => !live && can3d() ? direct([[who, '', 0, '', '', d.pose || (who === 'zara' ? 'mic@press' : '')]], homeOf(who)).map(p => ({ ...p, cam: 'ask' })) : null, []), look = useMemo(() => plan && dress(c), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const [did, setDid] = useState(null), menu = useContext(Tools), [up, setUp] = useState(false), [no, setNo] = useState(false), who = d.who === 'n' ? 'me' : d.who, own = useContext(People)
+  const plan = useMemo(() => !live && can3d() ? direct([[who, '', 0, '', '', d.pose || (who === 'zara' ? 'mic@press' : '')]], homeOf(who)).map(p => ({ ...p, cam: 'ask' })) : null, []), look = useMemo(() => plan && (own?.dress || dress)(c), []) // eslint-disable-line react-hooks/exhaustive-deps
   if (did) return <Cine lines={[did.say || ['n', 'There is no taking it back.', 0, '', 'me']]} c={c} bg={homeOf(did.say?.[0] || 'me')} live={live} onDone={() => onPick(did)} />
   return <div className={`st-scene cr-cine cr-choice night ${up && !no ? 'film' : ''}`}><div className="cr-tools"><button className="ui-link" onClick={menu}>Menu</button></div>{plan && !no && <Suspense fallback={null}><Stage plan={plan} i={0} {...look} onReady={() => setUp(true)} onFail={() => setNo(true)} /></Suspense>}{!(up && !no) && <Face who={d.who} c={c} />}<div className="cr-opts">{!(up && !no) && <Face who={d.who} c={c} inset />}<h2>{say(d.q, c)}</h2>{d.o.map((q, i) => <button key={q.l} className="st-opt" style={{ '--c': ['#ff8a1f', '#2ec5ff', '#b8f23c'][i] }} onClick={() => { audio.play('ui_confirm'); setDid(q) }}><b>{q.l}</b><span>{q.d}</span></button>)}{!small && <p>This will follow you.</p>}</div></div>
 }
-const Cup = () => <svg viewBox="0 0 200 240" className="cr-cup" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stopColor="#8f5a00" /><stop offset=".35" stopColor="#ffd23f" /><stop offset=".55" stopColor="#fff6c9" /><stop offset="1" stopColor="#b06f00" /></linearGradient></defs><path fill="none" stroke="url(#cg)" strokeWidth="11" d="M52 48C8 40 14 108 72 116M148 48c44-8 38 60-20 68" /><path fill="url(#cg)" d="M46 26h108c0 70-18 108-44 118v28h22l12 26H56l12-26h22v-28C64 134 46 96 46 26z" /><path fill="#1b1f3f" d="M44 198h112v26H44z" /></svg>
+export const Cup = () => <svg viewBox="0 0 200 240" className="cr-cup" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stopColor="#8f5a00" /><stop offset=".35" stopColor="#ffd23f" /><stop offset=".55" stopColor="#fff6c9" /><stop offset="1" stopColor="#b06f00" /></linearGradient></defs><path fill="none" stroke="url(#cg)" strokeWidth="11" d="M52 48C8 40 14 108 72 116M148 48c44-8 38 60-20 68" /><path fill="url(#cg)" d="M46 26h108c0 70-18 108-44 118v28h22l12 26H56l12-26h22v-28C64 134 46 96 46 26z" /><path fill="#1b1f3f" d="M44 198h112v26H44z" /></svg>
 // ── Create a player ──────────────────────────────────────────────────────
 /** Make a player, or change how yours looks (`init`). */
 function Create({ onDone, onHome, init }) {
