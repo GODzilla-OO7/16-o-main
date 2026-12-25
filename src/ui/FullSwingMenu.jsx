@@ -46,6 +46,8 @@ export default function FullSwingMenu({
   const [lastTeam] = useState(() => read('quick_xi'))
 
   useEffect(() => onOffline(setOff), [])
+  // The music button floats bottom-right over the play button. Lift it while the board is up, and put it back on leave.
+  useEffect(() => { document.body.classList.add('fsw-menu'); return () => document.body.classList.remove('fsw-menu') }, [])
   useEffect(() => { fetchTotalPlays().then(n => { if (n != null) setPlays(n) }) }, [])
   useEffect(() => { if (sheet) document.body.style.overflow = 'hidden'; else document.body.style.overflow = ''; return () => { document.body.style.overflow = '' } }, [sheet])
 

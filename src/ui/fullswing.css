@@ -21,9 +21,8 @@
 .fsw-mid { flex: 1; min-height: 10px; }
 
 .fsw .sw-reel { flex: none; height: 336px; margin: 0 0 4px; }
-.fsw .sw-row b { font-size: 3.4rem; }
 
-.fsw-cta { position: relative; z-index: 6; padding: 6px 14px 0; }
+.fsw-cta { position: relative; z-index: 6; padding: 24px 14px 0; }
 .fsw-cta .sw-btn.big { min-height: 74px; font-size: 2.05rem; }
 
 .fsw-foot { position: relative; z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .7rem; margin: 9px 12px 0; font-size: .72rem; font-weight: 700; font-style: normal; color: #AEB9EE; text-align: center; }
@@ -63,3 +62,12 @@
 }
 
 .fsw-badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #FFC21A; color: #0A1138; font-size: .74rem; font-style: normal; font-weight: 900; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px #0A1550; }
+
+/* The music button is fixed bottom-right and lands on the play button. Lift it clear while the board is up;
+   the class is on <body> for as long as the menu is mounted, so no other screen is touched. */
+.fsw-menu .music-fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 6.7rem) !important; }
+
+/* Row type follows the width, so the longest name plus its label never reaches the right edge
+   (at a fixed size, "Quick match" lit clipped its label below about 377px). */
+.fsw .sw-row b { font-size: clamp(2.6rem, 12.4vw, 3.35rem); }
+.fsw .sw-row em { font-size: clamp(1rem, 4.1vw, 1.25rem); }
