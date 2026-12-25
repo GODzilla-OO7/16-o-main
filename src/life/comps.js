@@ -1,5 +1,5 @@
 // Competitions: who is in them, when they play, how a table works, and how a season of Indian cricket is laid out.
-import { STATES, HOMES, IPL } from './places.js'
+import { STATES, HOMES, IPL, namesIn } from './places.js'
 import * as S from './sim.js'
 import { R, mix, hash, make, shape, choose, side, clamp, look, gauss, GROUP, rank } from './people.js'
 /** Days since 1 June of the season's first year. */
@@ -60,10 +60,10 @@ export function squad(s, key) {
   const L = cache(s); if (L[key]) return L[key].filter(p => !out(s, p)); const t = key[0], i = id(key), st = t === 'c' || t === 'd' || t === 't' ? s.st : i, S_ = STATES[st]; let l
   if (t === 's') l = s.sen[i]
   else if (t === 'f') l = s.fr[i].map(x => person(s, x)).filter(Boolean)
-  else if (t === 'c') { const g = mix(hash(`${s.seed}:club${i}`)), q = clubQ(S_.q) + (i === s.club ? 0 : gauss(g) * 4); l = i === s.club ? s.mates : gen(s, key, 14, q, S_.names, [17, 36]) }
+  else if (t === 'c') { const g = mix(hash(`${s.seed}:club${i}`)), q = clubQ(S_.q) + (i === s.club ? 0 : gauss(g) * 4); l = i === s.club ? s.mates : gen(s, key, 14, q, namesIn(st, s.di), [17, 36]) }
   else if (t === 'j') l = i === s.st ? s.u19 : gen(s, key, 16, youthQ(S_.q) + 1, S_.names, [16, 18])
   else if (t === 'k') l = i === s.st ? s.u23 : gen(s, key, 16, u23Q(S_.q) + 1, S_.names, [19, 22])
-  else if (t === 'd') { const own = [...s.u19, ...s.u23].filter(p => p.dis === i && p.a < 19); l = [...own, ...gen(s, key, 14, distQ(S_.q), S_.names, [16, 18])] }
+  else if (t === 'd') { const own = [...s.u19, ...s.u23].filter(p => p.dis === i && p.a < 19); l = [...own, ...gen(s, key, 14, distQ(S_.q), namesIn(st, i), [16, 18])] }
   else l = [...s.sen[s.st].filter((_, k) => k % 6 === i), ...s.u23.filter((_, k) => k % 6 === i), ...gen(s, key, 11, u23Q(S_.q) - 5, S_.names, [19, 33])]
   L[key] = l; return l.filter(p => !out(s, p))
 }
