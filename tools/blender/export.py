@@ -15,8 +15,10 @@ def vnorm(V, F):
     # weld normals across duplicated positions
     key = {}; r = np.round(V * 2e4).astype(int)
     for i, k in enumerate(map(tuple, r)): key.setdefault(k, []).append(i)
-    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
-def pack(V, F, UV, W=None, M=None, N=None):
+    l = np.linalg.norm(n, axis=1, keepdims=True); out = n / np.maximum(l, 1e-12)
+    out[l[:, 0] < 1e-12] = [0, 1, 0]   # points of collapsed faces: a zero normal would turn into NaN pixels, which bloom spreads into black blocks
+    return out
+def pack(V, F, UV, W=None, M=None, N=None, A=None):
     n = vnorm(V, F) if N is None else N; seen = {}; vi, uv, idx = [], [], []
     for f, u in zip(F, UV):
         c = []
@@ -26,11 +28,12 @@ def pack(V, F, UV, W=None, M=None, N=None):
             c.append(seen[k])
         for i in range(1, len(c) - 1): idx += [c[0], c[i], c[i + 1]]
     vi = np.array(vi); uv = np.array(uv); o = dict(n=len(vi), pos=put((V[vi] * 10000).round().astype('<i2')), nor=put((n[vi] * 127).round().astype('i1')), uv=put(((np.stack([uv[:, 0], 1 - uv[:, 1]], 1) + .25) / 1.5 * 65535).clip(0, 65535).round().astype('<u2')), idx=put(np.array(idx, '<u2')))
+    if A is not None: o['ax'] = put((A[vi] * 255).clip(0, 255).round().astype('u1'))   # shade, two free coordinates (hair strands, skin warmth), 0 where gear can cover it
     if W is not None:
         w = W[vi]; j = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, j, 1); ww /= ww.sum(1, keepdims=True); q = (ww * 255).round().astype(int); q[:, 0] += 255 - q.sum(1); o['ji'] = put(np.vectorize(lambda a: ix[NM[a]])(j).astype('u1')); o['jw'] = put(q.astype('u1'))
     if M: o['m'] = {k: [float(np.abs(d).max() / 127), put((d[vi] / (np.abs(d).max() / 127)).round().astype('i1'))] for k, d in M.items()}
     return o
-H = dict(joints=[[n, ix.get(PAR[n], -1), *(J[n] - (J[PAR[n]] if PAR[n] else 0)).round(5).tolist()] for n in ORDER], parts={k: pack(p['V'], p['F'], p['UV'], p['W'], p.get('M')) for k, p in _D['parts'].items()}, clips={}, eye=_D['eye'].tolist())
+H = dict(joints=[[n, ix.get(PAR[n], -1), *(J[n] - (J[PAR[n]] if PAR[n] else 0)).round(5).tolist()] for n in ORDER], parts={k: pack(p['V'], p['F'], p['UV'], p['W'], p.get('M'), A=p.get('A')) for k, p in _D['parts'].items()}, clips={}, eye=_D['eye'].tolist())
 # ── Bat: local frame origin = grip, -Y to the toe, +Z the face ──
 def loft(rows):
     m = len(rows[0]); V = np.array(rows).reshape(-1, 3); F = []
@@ -56,21 +59,7 @@ hF = outw(hV, hF); bF = outw(bV, bF); hU = [np.array([[.03, .5 + (V_[1]) * 1.0] 
 def bu(f):
     p = bv[f]; n = np.cross(p[1] - p[0], p[2] - p[0]); front = n[2] > 0; return np.stack([(.30 if front else .70) + p[:, 0] / .055 * .18 * (1 if front else -1), np.clip((-p[:, 1] - .16) / .60, 0, 1)], 1)
 bU = [bu(f) for f in bf_]; H['bat'] = [pack(hV, hF, hU, N=hN), pack(bv, bf_, bU)]
-for c in CL:
-    n = c.n; Q = np.zeros((n, len(ORDER), 4))
-    for i in range(n):
-        for k, nm_ in enumerate(ORDER): L = c.D[i][nm_] if PAR[nm_] is None else c.D[i][PAR[nm_]].T @ c.D[i][nm_]; Q[i, k] = Ro.from_matrix(L).as_quat()
-    for i in range(1, n): s = np.sign((Q[i] * Q[i - 1]).sum(-1)); s[s == 0] = 1; Q[i] *= s[:, None]
-    st = [k for k in range(len(ORDER)) if np.abs(Q[:, k] - Q[0, k]).max() < 2e-4]; an = [k for k in range(len(ORDER)) if k not in st]
-    o = dict(n=n, dur=c.dur, loop=c.loop, marks=c.marks, an=an, q=put((Q[:, an] * 32767).round().astype('<i2')), st=st, qs=put((Q[0, st] * 32767).round().astype('<i2')), root=put((np.array(c.root) * 5000).round().astype('<i2')))
-    if c.bat[0] is not None:
-        B = []
-        for G, bd, bf in c.bat: y = -bd; z = nrm(bf - bd * (bf @ bd)); B.append([*(np.array(G) * 5000), *(Ro.from_matrix(np.stack([np.cross(y, z), y, z], 1)).as_quat() * 32767)])
-        B = np.array(B)
-        for i in range(1, n):
-            if B[i, 3:] @ B[i - 1, 3:] < 0: B[i, 3:] *= -1
-        o['bat'] = put(B.round().astype('<i2'))
-    H['clips'][c.name] = o
+H['clips'] = write_clips(CL, put)
 h = json.dumps(H, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); raw = struct.pack('<I', len(h)) + h + bytes(buf); g = gzip.compress(raw, 9); open(OUT + '/cricketer.bin', 'wb').write(g); print('raw', len(raw), 'gz', len(g), 'clips', len(CL))
 if '--blend' in sys.argv:
     from bl import *; reset(); 
