@@ -12,6 +12,8 @@ export const OSN = [
   ['Zimbabwe', w('Brighton Farai Innocent Kudzai Munashe Panashe Simba Tafadzwa Tinotenda Wesley'), w('Chigumba Dube Gumbo Mapfumo Moyo Ncube Nyathi Sibanda Tshuma Zvobgo')],
   ['Pakistan', w('Ahsan Bilal Danish Faizan Hamza Junaid Kashif Moiz Rizwan Zohaib'), w('Abbasi Bukhari Chaudhry Dar Gillani Khokhar Lodhi Mirza Qureshi Sheikh')],
 ]
+/** The eight Big Bash sides: name, colours, short name. */
+export const BBL = [['Adelaide Strikers', '#0084d6', '#0b2a5b', 'ADS'], ['Brisbane Heat', '#1fa39a', '#5a2c83', 'BRH'], ['Hobart Hurricanes', '#6b2c91', '#f05a9d', 'HBH'], ['Melbourne Renegades', '#c4161c', '#1b1b1f', 'MLR'], ['Melbourne Stars', '#00833e', '#0f3d24', 'MLS'], ['Perth Scorchers', '#f26722', '#23262f', 'PRS'], ['Sydney Sixers', '#d6418f', '#2a1030', 'SYS'], ['Sydney Thunder', '#7ac143', '#17301a', 'SYT']]
 /** The sides India play, how strong each one is, and its colours. */
 const Q = [76, 75, 74, 74, 69, 69, 68, 66, 60, 70], K = [['#f2c230', '#0f5b3a'], ['#1f3f8f', '#c8202f'], ['#0f7a4b', '#f2c230'], ['#15181c', '#c9d1d6'], ['#7a1230', '#f2b632'], ['#1c3c94', '#f2b632'], ['#1566c0', '#c8202f'], ['#0b6b4a', '#d8303a'], ['#c8202f', '#f2c230'], ['#0b5d3b', '#e9f2c9']]
 export const NAT = OSN.map((o, i) => [o[0], K[i], Q[i]])

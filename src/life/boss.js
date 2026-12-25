@@ -4,18 +4,18 @@ import { STATES, HOMES, IPL } from './places.js'
 import * as C from './comps.js'
 import * as S from './sim.js'
 import { R, mix, make, shape, clamp, good, look, rank, choose, order, side, queue, clubNames, shown, GROUP, GN, SQ, XI } from './people.js'
-import { NAT, natSide } from './abroad.js'
+import { NAT, natSide, BBL, OSN } from './abroad.js'
 import { world, ageAll, r_, ri, chance } from './life.js'
 import { val } from './ipl.js'
 import { can, listed } from './folk.js'
 import * as T from './words.js'
 const { COMP, md, tn, fmtD } = C, avg = l => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length), dm = { day: 'numeric', month: 'long' }
 export const CR = 1e7, PURSE = 130 * CR, MIN = 18, MAX = 25, OS = 8, FLOOR = 3e6
-export const kind = k => ({ f: 'ipl', s: 'state', j: 'young', k: 'young', n: 'nation', o: 'nation' })[k[0]]
+export const kind = k => ({ f: 'ipl', b: 'bbl', s: 'state', j: 'young', k: 'young', n: 'nation', o: 'nation' })[k[0]]
 export const rate = (p, f = 'od') => Math.round(shown(good(p, f)))
-const STARTS = { ipl: [12, 15], state: [10, 1], young: [10, 1], nation: [9, 14] }
+const STARTS = { ipl: [12, 15], state: [10, 1], young: [10, 1], nation: [9, 14], bbl: [11, 20] }
 /** Which competitions run in this world for this job. */
-const comps = s => { const k = kind(s.my), L = ['ranji', 'smat', 'vht', 'ipl']; if (s.my[0] === 'j') L.push('mankad', 'cooch'); if (s.my[0] === 'k') L.push('ck'); if (k === 'nation') { const w = s.y % 4 === 3 ? 'wc' : s.y > 2026 && s.y % 2 === 0 ? 'twc' : null; if (w) L.push(w, 'i6', 'i7', 'i8', 'i9'); else L.push('i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'i7', 'i8', 'i9') } return L }
+const comps = s => { const k = kind(s.my), L = ['ranji', 'smat', 'vht', 'ipl']; if (s.my[0] === 'j') L.push('mankad', 'cooch'); if (s.my[0] === 'k') L.push('ck'); if (k === 'bbl') L.push('bbl'); if (k === 'nation') { const w = s.y % 4 === 3 ? 'wc' : s.y > 2026 && s.y % 2 === 0 ? 'twc' : null; if (w) L.push(w, 'i6', 'i7', 'i8', 'i9'); else L.push('i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'i7', 'i8', 'i9') } return L }
 export function newBoss(name, my, seed = Date.now() | 0) {
   const st = 'sjk'.includes(my[0]) ? +my.slice(1) : my[0] === 'f' ? IPL[+my.slice(1)].st : 36, s = { v: 3, mode: 'boss', id: 'b' + Date.now().toString(36), seed, rs: seed, y: 2026, d: 0, sv: 0, st, di: 0, club: 0, label: name, me: { n: name, a: 38, rep: 50 }, my, nid: 1, comps: {}, ev: [], inbox: [], press: [], log: [], cards: [], sen: [], u19: [], u23: [], mates: [], os: [], fr: [], con: {}, nt: {}, past: [], trust: 60, warned: 0, trip: null }
   world(s); s.clubs = clubNames(r_(s), st, 0); s.fr.forEach((l, f) => fit(s, l, f)); take(s, my, 1); return s
@@ -32,6 +32,7 @@ function fit(s, l, f) { const w = l.map(i => worth(s, C.person(s, i))), k = Math
 // ── Taking a job ──
 export function take(s, key, first) {
   s.my = key; s.xi = {}; s.plan = { go: 1, at: 1 }; s.trust = 60; s.warned = 0; s.since = s.y; s.sv++; if ('sjk'.includes(key[0]) && s.st !== +key.slice(1)) { s.st = +key.slice(1); s.u19 = []; s.u23 = []; if (!first) ageFill(s) } if (key[0] === 'o' && !s.real && !s.nt[key]) { const r = mix(s.seed + 5); s.nt[key] = natSide(r, key, +key.slice(1), make, shape, 34).map(p => ({ ...p, id: s.nid++ })) }
+  if (key[0] === 'b') { if (first) bbYear(s, 1); s.wcap = Math.max(2.3e6, wages(s) + 15e4) }
   if (first) { year(s, md(s.y, ...STARTS[kind(key)])); if (kind(key) === 'ipl') { release(s, -1); note(s, `The auction is tomorrow. You have ${T.money(purse(s, +key.slice(1)))} to spend.`) } if (!first) return }
   s.log.push({ y: s.y, d: s.d, t: `Took charge of ${tn(s, key)}` }); s.want = expect(s)
 }
@@ -40,7 +41,7 @@ const EVN = { squad: 'Name your squad', keep: 'Say who you keep', auction: 'IPL 
 /** Start a season's calendar, from a day in it. */
 function year(s, from = 0) {
   s.d = from; s.comps = {}; s.fin = {}; s.pick = {}; s.ev = []; s.sv++; for (const k of comps(s)) { const c = C.build(s, k); if (c.rounds[0].d < from) delete s.comps[k] }
-  const E = (m, d, t, x) => { const q = md(s.y, m, d); if (q >= from) s.ev.push({ d: q, t, ...x }) }, me = kind(s.my) === 'ipl'
+  const E = (m, d, t, x) => { const q = md(s.y, m, d); if (q >= from) s.ev.push({ d: q, t, ...x }) }, me = ['ipl', 'bbl'].includes(kind(s.my))
   E(11, 15, 'keep'); E(12, 16, 'auction'); E(5, 31, 'review'); if (!me) for (const [k, c] of Object.entries(s.comps)) if (mine(s, k)) s.ev.push({ d: Math.max(from, c.rounds[0].d - 8), t: 'squad', c: k })
   s.ev.sort((a, b) => a.d - b.d); s.want = expect(s)
 }
@@ -69,7 +70,7 @@ function over(s, c) {
   s.trust = clamp(s.trust + sc * (D.tm === 'n' ? 5 : 7) + (won && D.tm !== 'n' ? 10 : 0), 0, 100); s.me.rep = clamp(s.me.rep + sc * (D.tm === 'n' ? .6 : 1.4) + (won && D.tm !== 'n' ? 4 : 0), 5, 99); if (won) { (s.me.cups ||= []).push({ y: s.y, n: N, t: tn(s, s.my) }); s.log.push({ y: s.y, d: s.d, t: `Won the ${N} with ${tn(s, s.my)}` }); note(s, `You won the ${N}.`, 'win') } else note(s, D.tm === 'n' ? c.win ? `You lost the ${N}.` : `The ${N} ended level.` : `The ${N} is over. You went out ${ko ? `in the ${ko.toLowerCase()}` : `${T.nth(at)} of ${n}`}.`, 'miss')
   if (s.trust < 30 && !s.warned) { s.warned = 1; post(s, BOARD(s), 'We need to talk', `We asked for more in the ${N}. If the rest of the season goes the same way, we will look for someone else in June.`) }
 }
-export const BOARD = s => ({ ipl: 'The owners', state: 'The state association', young: 'The state association', nation: 'The board' })[kind(s.my)]
+export const BOARD = s => ({ ipl: 'The owners', bbl: 'The club', state: 'The state association', young: 'The state association', nation: 'The board' })[kind(s.my)]
 /** What the people above you expect, from how strong you are against the others. */
 function expect(s) { const o = {}; for (const [k, c] of Object.entries(s.comps)) if (mine(s, k)) { const f = COMP[k].f, g = c.groups[C.groupOf(c, s.my)], P = g.map(x => ({ x, v: avg(C.eleven(s, x, f).map(p => good(p, f))) })).sort((a, b) => b.v - a.v), at = P.findIndex(q => q.x === s.my) + 1, n = g.length; o[k] = COMP[k].tm === 'n' ? { t: at === 1 ? 'Win the series.' : 'Do not lose the series.' } : { at, v: at === 1 ? 2.7 : at <= 2 ? 2.2 : at <= 4 ? 1.6 : at <= n / 2 ? 1 : .4, t: at === 1 ? 'Reach the semi-finals.' : at <= 2 ? c.groups.length > 1 ? 'Reach the quarter-finals.' : 'Reach the last four.' : at <= 4 ? c.groups.length > 1 ? 'Finish in the top three.' : 'Reach the last four.' : at <= n / 2 + 1 ? `Finish in the top ${Math.ceil(n / 2)}.` : 'Stay off the bottom.' } } return o }
 // ── Your eleven ──
@@ -78,10 +79,10 @@ export function pool(s, k) { const P = s.pick[k]; if (P) { const l = P.map(i => 
 /** Your eleven in batting order: what you set, with the gaps filled when somebody is hurt. */
 export function eleven(s, k) {
   const f = COMP[k].f, l = pool(s, k), auto = () => { let x = choose(l, f); if (s.my[0] === 'f') x = C.four(x, l, f); return order(x, f) }, set = s.xi[k]; if (!set) return auto(); const by = new Map(l.map(p => [p.id, p])), out = set.map(i => by.get(i)).filter(Boolean); if (out.length === 11) return out
-  const left = rank(l.filter(p => !out.includes(p)), f); while (out.length < 11 && left.length) { const need = !out.some(p => p.r === 'wicket-keeper') ? 'wk' : out.filter(p => p.w > 25 && p.r !== 'wicket-keeper').length < 5 ? 'b' : 0, os = s.my[0] === 'f' && out.filter(p => p.os).length >= 4, i = left.findIndex(p => !(os && p.os) && (need === 'wk' ? p.r === 'wicket-keeper' : need === 'b' ? ['ar', 'pace', 'spin'].includes(GROUP[p.r]) : 1)); out.push(...left.splice(i < 0 ? 0 : i, 1)) } return out.length === 11 ? out : auto()
+  const left = rank(l.filter(p => !out.includes(p)), f); while (out.length < 11 && left.length) { const need = !out.some(p => p.r === 'wicket-keeper') ? 'wk' : out.filter(p => p.w > 25 && p.r !== 'wicket-keeper').length < 5 ? 'b' : 0, os = 'fb'.includes(s.my[0]) && out.filter(p => far(s, p)).length >= inXI(s), i = left.findIndex(p => !(os && far(s, p)) && (need === 'wk' ? p.r === 'wicket-keeper' : need === 'b' ? ['ar', 'pace', 'spin'].includes(GROUP[p.r]) : 1)); out.push(...left.splice(i < 0 ? 0 : i, 1)) } return out.length === 11 ? out : auto()
 }
 /** Why an eleven is not allowed, or null. */
-export function wrong(s, xi) { const wk = xi.some(p => p.r === 'wicket-keeper'), b = xi.filter(p => ['ar', 'pace', 'spin'].includes(GROUP[p.r])).length; return xi.length !== 11 ? `You have ${xi.length} of 11.` : !wk ? 'You need a wicketkeeper.' : b < 5 ? `You need five people who bowl. You have ${b}.` : s.my[0] === 'f' && xi.filter(p => p.os).length > 4 ? 'Only four overseas players can play.' : null }
+export function wrong(s, xi) { const wk = xi.some(p => p.r === 'wicket-keeper'), b = xi.filter(p => ['ar', 'pace', 'spin'].includes(GROUP[p.r])).length; return xi.length !== 11 ? `You have ${xi.length} of 11.` : !wk ? 'You need a wicketkeeper.' : b < 5 ? `You need five people who bowl. You have ${b}.` : 'fb'.includes(s.my[0]) && xi.filter(p => far(s, p)).length > inXI(s) ? `Only ${inXI(s) === 4 ? 'four' : 'three'} overseas players can play.` : null }
 // ── Matches ──
 function begin(s, m) { const c = s.comps[m.c], M = m.r.M[m.i], f = COMP[m.c].f, u = M[0] === s.my ? 0 : 1, S2 = C.setup(s, c, M); S2[u] = { sd: { ...side(s.my, tn(s, s.my), eleven(s, m.c), f, 1, 1), ...s.plan } }; return C.begin(s, c, S2, r_(s), !!m.ko) }
 export function quick(s, m = next(s)) { return settle(s, m, S.run(begin(s, m), r_(s))) }
@@ -132,6 +133,32 @@ export function sell(s, id, o) { const f = +s.my.slice(1), p = C.person(s, id); 
 export const guests = s => s.sen[s.st].filter(p => p.from != null)
 export function outside(s) { const q = STATES[s.st].q; return s.sen.flatMap((l, i) => i === s.st ? [] : rank(l, 'od').slice(11).map(p => ({ p, st: i }))).filter(x => good(x.p, 'od') < q + 9).sort((a, b) => good(b.p, 'od') - good(a.p, 'od')).slice(0, 40) }
 export function invite(s, id) { if (guests(s).length >= 3) return 'You already have three from other states.'; const x = outside(s).find(q => q.p.id === id); if (!x) return 'He is staying where he is.'; const at = queue([...s.sen[s.st], x.p], x.p, 'od'); if (!at.in) return `He stays with his own state. He would be ${T.nth(at.at)} in line for ${at.of} places with you.`; s.sen[x.st] = s.sen[x.st].filter(p => p.id !== id); x.p.from = x.st; s.sen[s.st].push(x.p); s.sv++; s.log.push({ y: s.y, d: s.d, t: `${x.p.n} joined from ${STATES[x.st].n}` }); return null }
+// ── The Big Bash ──
+// A club signs people itself, under a wage limit in Australian dollars. Squads hold 16 to 20, at most six from outside Australia, and three of those can play.
+const far = (s, p) => s.my[0] === 'b' ? p.os !== 'Australia' : p.os, inXI = s => s.my[0] === 'b' ? 3 : 4
+export const wage = (s, p) => Math.round(clamp(38e3 * Math.exp((val(s, p) - 62) * .105), 38e3, 42e4) / 5e3) * 5e3, dollars = n => `A$${Math.round(n).toLocaleString('en-AU')}`
+const club = (s, i) => s.bb[i].map(x => C.person(s, x)).filter(Boolean)
+export const bbMen = s => club(s, +s.my.slice(1)), wages = s => bbMen(s).reduce((a, p) => a + wage(s, p), 0), room = s => Math.max(2.3e6, s.wcap || 0) - wages(s)
+export const signOpen = s => s.d <= md(s.y, 12, 10)
+/** Who has no Big Bash club and would get a game with you. */
+export function free(s) { const t = new Set(s.bb.flat()), M = bbMen(s); return s.os.filter(p => !t.has(p.id) && p.a < 39 && queue([...M, p], p, 't20').in).sort((a, b) => val(s, b) - val(s, a)).slice(0, 80) }
+export function sign(s, id) {
+  const p = C.person(s, id), M = bbMen(s); if (!signOpen(s)) return 'Signings are closed until June.'; if (M.length >= 20) return 'Your squad is full. Let somebody go first.'; if (far(s, p) && M.filter(q => far(s, q)).length >= 6) return 'You have six overseas players.'; if (wage(s, p) > room(s)) return `You are ${dollars(wage(s, p) - room(s))} short.`
+  s.bb[+s.my.slice(1)].push(id); s.sv++; s.log.push({ y: s.y, d: s.d, t: `Signed ${p.n}` }); news(s, { p: 'The Morning Wicket', h: `${p.n} signs for ${tn(s, s.my)}`, b: [`${tn(s, s.my)} have added ${p.n}, ${p.a}, to their Big Bash squad.`] }); return null
+}
+export function letGo(s, id) { const M = bbMen(s), p = C.person(s, id), i = +s.my.slice(1); if (!signOpen(s)) return 'Squads are fixed until the season ends.'; if (M.length <= 13) return 'You need to keep 13.'; if (p.r === 'wicket-keeper' && M.filter(q => q.r === p.r).length < 2) return 'He is your only keeper.'; s.bb[i] = s.bb[i].filter(x => x !== id); s.sv++; return null }
+/** Between seasons: people retire, some contracts end at the other clubs, and every gap is filled. */
+function bbYear(s, first) {
+  const me = s.my[0] === 'b' ? +s.my.slice(1) : -1, r = r_(s), want = { bat: 5, wk: 2, ar: 3, pace: 4, spin: 2 }, rl = { bat: 'middle-order', wk: 'wicket-keeper', ar: 'all-rounder', pace: 'pace-bowler', spin: 'spin-bowler' }
+  if (!first) s.bb = s.bb.map((l, i) => { const P = l.map(x => C.person(s, x)).filter(Boolean).sort((a, b) => val(s, b) - val(s, a)); return (i === me ? P : P.slice(0, Math.max(11, P.length - 4))).map(p => p.id) })
+  for (let n = 0; n < 12; n++) for (let i = 0; i < 8; i++) {
+    const M = club(s, i), c = {}; M.forEach(p => { c[GROUP[p.r]] = (c[GROUP[p.r]] || 0) + 1 }); const g = Object.keys(want).find(g => (c[g] || 0) < want[g]); if (M.length >= 16 && (!g || i === me && c.wk)) continue
+    const t = new Set(s.bb.flat()), os = M.filter(p => p.os !== 'Australia').length; let p = s.os.filter(p => !t.has(p.id) && p.a < 38 && (!g || GROUP[p.r] === g) && (os < 3 || p.os === 'Australia') && val(s, p) < 78 && val(s, p) > 58).sort((a, b) => val(s, b) - val(s, a))[0]
+    if (!p) { const [, f, l] = OSN[0], used = new Set(s.os.map(q => q.n)); p = make(r, { id: s.nid++, names: 'hindi', q: 64, role: g ? rl[g] : shape(n), age: ri(s, 19, 22) }); for (let k = 0; k < 60; k++) { p.n = `${f[Math.floor(r() * f.length)]} ${l[Math.floor(r() * l.length)]}`; if (!used.has(p.n)) break } p.os = 'Australia'; p.no = 'x'; s.os.push(p) }
+    s.bb[i].push(p.id); s.sv++
+  }
+  if (me >= 0) s.wcap = Math.max(2.3e6, wages(s) + 15e4)
+}
 // ── What stops the calendar ──
 const EV = {
   squad(s, e) { if (s.pick[e.c] || !s.comps[e.c]) return null; const f = COMP[e.c].f, l = squadPool(s, e.c); s.sel = { c: e.c, ids: choose(l, f, SQ).map(p => p.id) }; return 'squad' },
@@ -145,10 +172,10 @@ export const squadWrong = ids => ids.length !== 16 ? `You have ${ids.length} of 
 export function nameSquad(s) { const q = s.sel, k = q.c, before = new Set(Object.entries(s.pick).filter(([c]) => COMP[c].f === COMP[k].f).at(-1)?.[1] || []), P = q.ids.map(i => C.person(s, i)); s.pick[k] = q.ids; s.sel = null; const e = s.ev.find(x => x.t === 'squad' && x.c === k); if (e) e.z = 1; const out = squadPool(s, k).filter(p => !q.ids.includes(p.id))[0]; news(s, { p: 'The Morning Wicket', h: `${tn(s, s.my)} name squad for the ${name(s, k)}`, b: [`In the squad: ${P.slice(0, 6).map(p => p.n).join(', ')} and ${P.length - 6} others.`, before.size ? `New since the last squad: ${P.filter(p => !before.has(p.id)).map(p => p.n).join(', ') || 'nobody'}.` : '', out ? `${out.n} was the best player left out.` : ''].filter(Boolean) }) }
 // ── The end of the year, and other jobs ──
 /** How good a name a side asks for in a manager. */
-export const wants = (s, key) => { const i = +key.slice(1); return key[0] === 'f' ? 62 : key === 'n0' ? 82 : key[0] === 'o' ? Math.round(NAT[i][2] - 6) : key[0] === 's' ? Math.round(STATES[i].q - 12) : 20 }
-function review(s) { const out = s.trust < 22, L = Object.entries(s.fin).filter(([k]) => COMP[k].tm !== 'n').map(([k, v]) => ({ n: name(s, k), want: s.want[k]?.t, ...v })), S_ = Object.entries(s.fin).filter(([k]) => COMP[k].tm === 'n'), jobs = []; for (const key of allJobs()) if (key !== s.my && wants(s, key) <= s.me.rep && R(s) < (key[0] === 's' ? .12 : .3)) jobs.push(key); if (out) { if (!jobs.length) jobs.push('s' + any_(s, HOMES.filter(t => t.q < 58 && 's' + t.id !== s.my)).id); s.me.rep = clamp(s.me.rep - 6, 5, 99) } s.review = { y: s.y, out, L, won: S_.filter(([, v]) => v.won).length, series: S_.length, jobs: jobs.sort((a, b) => wants(s, b) - wants(s, a)).slice(0, 5) } }
+export const wants = (s, key) => { const i = +key.slice(1); return key[0] === 'f' ? 62 : key[0] === 'b' ? 52 : key === 'n0' ? 82 : key[0] === 'o' ? Math.round(NAT[i][2] - 6) : key[0] === 's' ? Math.round(STATES[i].q - 12) : 20 }
+function review(s) { const out = s.trust < 22, L = Object.entries(s.fin).filter(([k]) => COMP[k].tm !== 'n').map(([k, v]) => ({ n: name(s, k), want: s.want[k]?.t, ...v })), S_ = Object.entries(s.fin).filter(([k]) => COMP[k].tm === 'n'), jobs = []; for (const key of allJobs()) if (key !== s.my && (key[0] !== 'b' || s.bb) && wants(s, key) <= s.me.rep && R(s) < (key[0] === 's' ? .12 : .3)) jobs.push(key); if (out) { if (!jobs.length) jobs.push('s' + any_(s, HOMES.filter(t => t.q < 58 && 's' + t.id !== s.my)).id); s.me.rep = clamp(s.me.rep - 6, 5, 99) } s.review = { y: s.y, out, L, won: S_.filter(([, v]) => v.won).length, series: S_.length, jobs: jobs.sort((a, b) => wants(s, b) - wants(s, a)).slice(0, 5) } }
 const any_ = (s, l) => l[Math.floor(R(s) * l.length)]
-export const allJobs = () => [...IPL.map((_, i) => 'f' + i), 'n0', ...NAT.map((_, i) => 'o' + i), ...HOMES.map(t => 's' + t.id), ...HOMES.map(t => 'j' + t.id)]
-export function nextYear(s, job) { const f = s.review; if (f.out && !job) return 'You need a new job.'; ageAll(s); for (const k in s.nt) s.nt[k] = older(s, s.nt[k], k); s.fr = s.fr.map(l => l.filter(i => C.person(s, i))); const live = new Set(s.fr.flat()); for (const i in s.con) if (!live.has(+i)) delete s.con[i]; s.past.unshift({ y: s.y, my: s.my, won: (s.me.cups || []).filter(c => c.y === s.y).length }); s.me.a++; s.y++; s.review = null; s.auc = null; s.cards = []; s.d = 0; if (job) take(s, job); s.trust = job ? 60 : clamp(s.trust * .6 + 26, 0, 100); s.warned = 0; s.xi = {}; year(s); return null }
+export const allJobs = () => [...IPL.map((_, i) => 'f' + i), 'n0', ...NAT.map((_, i) => 'o' + i), ...BBL.map((_, i) => 'b' + i), ...HOMES.map(t => 's' + t.id), ...HOMES.map(t => 'j' + t.id)]
+export function nextYear(s, job) { const f = s.review; if (f.out && !job) return 'You need a new job.'; ageAll(s); for (const k in s.nt) s.nt[k] = older(s, s.nt[k], k); s.fr = s.fr.map(l => l.filter(i => C.person(s, i))); if (s.bb) bbYear(s); const live = new Set(s.fr.flat()); for (const i in s.con) if (!live.has(+i)) delete s.con[i]; s.past.unshift({ y: s.y, my: s.my, won: (s.me.cups || []).filter(c => c.y === s.y).length }); s.me.a++; s.y++; s.review = null; s.auc = null; s.cards = []; s.d = 0; if (job) take(s, job); s.trust = job ? 60 : clamp(s.trust * .6 + 26, 0, 100); s.warned = 0; s.xi = {}; year(s); return null }
 function older(s, l, key) { for (const p of l) { p.a++; const d = p.a <= 23 ? 2.2 : p.a <= 27 ? .9 : p.a <= 31 ? -.2 : p.a <= 34 ? -1.8 : -3.5, k = d + (R(s) - .5) * 3; if (p.b >= p.w - 6) p.b = Math.round(clamp(p.b + k, 5, 96)); if (p.w >= p.b - 6) p.w = Math.round(clamp(p.w + k, 3, 96)); p.f = 0; p.inj = 0 } const L = l.filter(p => p.a < 36 || R(s) > .4); if (L.length < 34) { const N = natSide(mix(s.seed + s.y * 13), key, +key.slice(1), make, shape, 40).filter(p => !L.some(q => q.n === p.n)); while (L.length < 34 && N.length) { const p = N.pop(); L.push({ ...p, a: ri(s, 19, 23), id: s.nid++ }) } } return L }
-export { C, S, T, GN, SQ, XI, STATES, HOMES, IPL, NAT, COMP, GROUP }
+export { BBL, C, S, T, GN, SQ, XI, STATES, HOMES, IPL, NAT, COMP, GROUP }

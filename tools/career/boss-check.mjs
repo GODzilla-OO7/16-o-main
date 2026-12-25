@@ -9,6 +9,7 @@ for(let n=0;n<N;n++){const s=B.newBoss('Asha Menon',jobs[n%jobs.length],n*37+5+o
   else if(w==='keep'){const f=+s.my.slice(1);B.drop(s,f,s.fr[f].slice(0,6));s.kept=s.y}
   else if(w==='auction'){let k=0;while(!s.auc.done&&k++<40){if(!B.canBid(s)&&k%2)B.bid(s);else B.hammer(s)}B.skip(s,1);sane(s,'auction');const f=+s.my.slice(1);if(s.fr[f].length<18)F('short squad',[s.fr[f].length,B.purse(s,f)/1e7]);out.push(`top ${B.T.money(Math.max(...s.auc.sold.map(x=>x.p)))} ${s.auc.sold.length} sold, me ${s.fr[f].length}`)}
   else if(w==='review')break;else if(w===null){F('no review',s.d);break}
+  if(B.kind(s.my)==='bbl'){if(g%5===0){const f=B.free(s);if(f[0])B.sign(s,f[g%f.length].id);if(g%2)B.letGo(s,B.bbMen(s).at(-1).id)}const a=s.bb.flat();if(new Set(a).size!==a.length)F('one man two clubs',s.y);if(B.room(s)<-1e5)F('wages',B.room(s))}
   if(B.kind(s.my)==='ipl'&&B.windowOpen(s)&&g%9===0){const f=+s.my.slice(1),o=B.offers(s,s.fr[f][0]);if(o[0])B.sell(s,s.fr[f][0],o[0]);const t=s.fr[(f+1)%10][3];if(t)B.buy(s,t);sane(s,'trade')}}
  if(g>=400)F('stuck',[s.my,s.d,s.stop]);for(const p of [...s.press,...s.inbox])if(/undefined|NaN|\bnull\b/.test(JSON.stringify(p.b||p.text)+p.h))F('press',p.h||p.text)
  const r=s.review;if(!r)break;out.push(`${s.y}:trust ${s.trust|0} rep ${s.me.rep|0} ${r.L.map(x=>`${x.n.slice(0,6)} ${x.won?'WON':x.ko||x.at+'/'+x.of}(${x.want})`).join(' ')}${r.series?` series ${r.won}/${r.series}`:''}${r.out?' OUT':''}`);B.nextYear(s,r.out?r.jobs[0]:0);if(r.out)out.push('-> '+s.my)}
