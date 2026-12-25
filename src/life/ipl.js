@@ -5,7 +5,7 @@ import * as T from './words.js'
 import { R, make, good, look, rank, choose, GROUP, SQ, clamp, heroMain, shape } from './people.js'
 import { post, news, note, first, trialOf, wantRole } from './life.js'
 import { ASK } from './asks.js'
-const val = (s, p) => good(p, 't20') + (p.a <= 22 ? 2.5 : p.a >= 33 ? -3 : 0) + (p.f || 0) * .5 + (p.id === 'hero' ? (s.h.cred || 0) * .8 : 0)
+export const val = (s, p) => good(p, 't20') + (p.a <= 22 ? 2.5 : p.a >= 33 ? -3 : 0) + (p.f || 0) * .5 + (p.id === 'hero' ? (s.h.cred || 0) * .8 : 0)
 const men = (s, f) => s.fr[f].map(i => C.person(s, i)).filter(Boolean)
 /** The weakest man a franchise has in your job: you must look better than him to be worth a place. */
 const cut = (s, f, g) => { const l = men(s, f).filter(p => !p.os && GROUP[p.r] === g).map(p => val(s, p)).sort((a, b) => a - b); return l[0] ?? 60 }

@@ -28,6 +28,8 @@ export const COMP = {
   ipl: { n: 'IPL', s: 'IPL', f: 't20', days: 1, lv: 9, tm: 'f', pts: 2, on: Array.from({ length: 14 }, (_, i) => { const d = 27 + i * 4; return d <= 31 ? [3, d] : d <= 61 ? [4, d - 31] : [5, d - 61] }), ko: [['Semi-final', 5, 26], ['Final', 5, 30]] },
   // India, on the dates of 2026-27. The matches in the later years keep the shape and change the opponents.
   i1: { n: 'ODIs', s: 'ODI', f: 'od', days: 1, lv: 10, tm: 'n', pts: 2, opp: 0, on: [[9, 27], [9, 30], [10, 3]] },
+  wc: { n: 'World Cup', s: 'World Cup', f: 'od', days: 1, lv: 11, tm: 'w', pts: 2, on: every([10, 9], 9, 3), ko: [['Semi-final', 11, 9], ['Final', 11, 14]] },
+  twc: { n: 'T20 World Cup', s: 'T20 World Cup', f: 't20', days: 1, lv: 11, tm: 'w', pts: 2, on: every([10, 17], 9, 2), ko: [['Semi-final', 11, 7], ['Final', 11, 10]] },
   i2: { n: 'T20Is', s: 'T20I', f: 't20', days: 1, lv: 10, tm: 'n', pts: 2, opp: 0, on: [[10, 6], [10, 9], [10, 11], [10, 14], [10, 17]] },
   i3: { n: 'T20Is', s: 'T20I', f: 't20', days: 1, lv: 10, tm: 'n', pts: 2, opp: 1, away: 1, on: [[10, 22], [10, 24], [10, 27], [10, 30], [11, 1]] },
   i4: { n: 'ODIs', s: 'ODI', f: 'od', days: 1, lv: 10, tm: 'n', pts: 2, opp: 1, away: 1, on: [[11, 4], [11, 7], [11, 10], [11, 13], [11, 15]] },
@@ -38,7 +40,7 @@ export const COMP = {
   i9: { n: 'Tests', s: 'Test', f: 'fc', days: 5, lv: 10, tm: 'n', opp: 4, on: [[1, 21], [1, 29], [2, 11], [2, 19], [2, 27]] },
 }
 const VS = [[4, 3, 5, 8, 0], [7, 2, 3, 6, 1], [6, 1, 4, 7, 2], [5, 0, 2, 8, 3]] // who India meet, year by year
-export const foe = (s, k) => VS[(s.y - 2026) % 4][COMP[k].opp], tour = (s, k) => `${COMP[k].n} ${COMP[k].away ? 'in' : 'against'} ${NAT[foe(s, k)][0]}`
+export const foe = (s, k) => VS[(s.y - 2026) % 4][COMP[k].opp], nat = s => s.my?.[0] === 'o' ? s.my : 'n0', foeK = (s, k) => 'o' + foe(s, k) === nat(s) ? 'n0' : 'o' + foe(s, k), tour = (s, k) => `${COMP[k].n} ${COMP[k].away ? 'in' : 'against'} ${tn(s, foeK(s, k))}`
 export const LV = { 1: 1, 2: 3, 3: 5, 4: 7, 5: 7, 7: 9, 9: 12, 10: 14 } // how hard the 3D match plays at each level
 const rr = n => { const T = [...Array(n).keys()], out = []; for (let k = 0; k < n - 1; k++) { const g = []; for (let i = 0; i < n / 2; i++) g.push(k % 2 ? [T[i], T[n - 1 - i]] : [T[n - 1 - i], T[i]]); out.push(g); T.splice(1, 0, T.pop()) } return out }
 const id = k => +k.slice(1)
@@ -46,7 +48,7 @@ export const tn = (s, k) => { const i = id(k); return k[0] === 'c' ? s.clubs[i] 
 export const short = (s, k) => k[0] === 'j' || k[0] === 'k' || k[0] === 's' ? STATES[id(k)].n : tn(s, k)
 const blank = () => ({ p: 0, w: 0, l: 0, d: 0, pt: 0, rf: 0, bf: 0, ra: 0, ba: 0 })
 export function build(s, key) {
-  const C = COMP[key]; let groups; if (C.tm === 'c') groups = [s.clubs.map((_, i) => 'c' + i)]; else if (C.tm === 'd') groups = [[0, 1, 2, 3].map(i => 'd' + i)]; else if (C.tm === 't') groups = [[0, 1, 2, 3, 4, 5].map(i => 't' + i)]; else if (C.tm === 'n') groups = [[C.away ? 'o' + foe(s, key) : 'n0', C.away ? 'n0' : 'o' + foe(s, key)]]; else if (C.tm === 'f') groups = [IPL.map((_, i) => 'f' + i)]; else groups = ['A', 'B', 'C', 'D', 'P'].map(g => STATES.filter(t => t.g === g).map(t => C.tm + t.id))
+  const C = COMP[key]; let groups; if (C.tm === 'c') groups = [s.clubs.map((_, i) => 'c' + i)]; else if (C.tm === 'd') groups = [[0, 1, 2, 3].map(i => 'd' + i)]; else if (C.tm === 't') groups = [[0, 1, 2, 3, 4, 5].map(i => 't' + i)]; else if (C.tm === 'n') groups = [[C.away ? foeK(s, key) : nat(s), C.away ? nat(s) : foeK(s, key)]]; else if (C.tm === 'w') groups = [['n0', ...NAT.map((_, i) => 'o' + i)]]; else if (C.tm === 'f') groups = [IPL.map((_, i) => 'f' + i)]; else groups = ['A', 'B', 'C', 'D', 'P'].map(g => STATES.filter(t => t.g === g).map(t => C.tm + t.id))
   let on = C.on?.map(([m, d]) => md(s.y, m, d)); if (C.lv === 1) { const a = key === 'club' ? md(s.y, 6, 7) : key === 'shield' ? md(s.y, 11, 1) : md(s.y, 3, 14); on = []; for (let d = a; on.length < (key === 'club' ? 14 : 7); d++) if (wday(s, d) === 0) on.push(d) }
   const rounds = on.map(d => ({ d, M: [] })); groups.forEach(g => { const L = rr(g.length); on.forEach((_, k) => { if (key === 'ipl' ? k < 14 : C.tm === 'n' ? true : k < L.length * (key === 'club' ? 2 : 1)) L[k % L.length].forEach(([a, b]) => rounds[k].M.push(k >= L.length ? [g[b], g[a]] : [g[a], g[b]])) }) })
   const c = { k: key, groups, rounds, T: Object.fromEntries(groups.flat().map(k => [k, blank()])), P: {}, ko: (C.ko || []).map(([n, m, d]) => ({ n, d: md(s.y, m, d), M: null })) }
@@ -66,7 +68,7 @@ export const allRounds = c => [...c.rounds, ...c.ko.filter(k => k.M)]
 // ── Squads ──
 const memo = new WeakMap(), cache = s => { let m = memo.get(s); if (!m || m.y !== s.y || m.v !== s.sv) memo.set(s, m = { y: s.y, v: s.sv, L: {} }); return m.L }
 /** Everybody with a lasting life in this world, by number. */
-export const person = (s, id) => { const L = cache(s); if (!L.idx) L.idx = new Map([...s.sen.flat(), ...s.u19, ...s.u23, ...s.mates, ...s.os].map(p => [p.id, p])); return L.idx.get(id) }
+export const person = (s, id) => { const L = cache(s); if (!L.idx) L.idx = new Map([...s.sen.flat(), ...s.u19, ...s.u23, ...s.mates, ...s.os, ...Object.values(s.nt || {}).flat()].map(p => [p.id, p])); return L.idx.get(id) }
 /** Names already in use around you, so nobody shares one. */
 export const known = s => new Set([s.h?.n, ...(s.sen[s.st] || []), ...s.u19, ...s.u23, ...s.mates].map(p => p?.n || p))
 const gen = (s, key, n, q, names, age, roles) => { const r = mix(hash(`${s.seed}:${s.y}:${key}`)), used = known(s); return Array.from({ length: n }, (_, i) => make(r, { id: `${key}:${i}`, names, q, role: roles?.[i] || shape(i), age: age[0] + Math.floor(r() * (age[1] - age[0] + 1)), used })) }
@@ -77,6 +79,7 @@ export const youthQ = q => 40 + (q - 40) * .5, u23Q = q => 47 + (q - 47) * .62, 
 export function squad(s, key) {
   const L = cache(s); if (L[key]) return L[key].filter(p => !out(s, p)); const t = key[0], i = id(key), st = t === 'c' || t === 'd' || t === 't' ? s.st : i, S_ = STATES[st]; let l
   if (t === 'n') { const P = rank(s.sen.flat().map(p => ({ ...p, f: 0 })), 'od'), n = { bat: 9, wk: 3, ar: 6, pace: 7, spin: 6 }; l = P.filter(p => n[GROUP[p.r]]-- > 0).map(p => person(s, p.id)) }
+  else if (t === 'o' && s.nt?.[key]) l = s.nt[key]
   else if (t === 'o') { const r = mix(hash(`${s.seed}:${s.y}:${key}`)); l = natSide(r, key, i, make, shape) }
   else if (t === 's') l = s.sen[i]
   else if (t === 'f') l = s.fr[i].map(x => person(s, x)).filter(Boolean)
@@ -92,7 +95,8 @@ export const out = (s, p) => p.inj && p.inj > s.y * 400 + s.d
 const kick = (s, k) => (hash(`${s.seed}${s.y}${k}`) % 100) / 50
 /** An eleven for a match. `you` is in the pool when you are with this side and fit. */
 export function eleven(s, key, f, you) { const l = squad(s, key).filter(p => p.id !== 'hero'); for (const g of ['wk', 'pace', 'spin']) if (l.filter(p => GROUP[p.r] === g).length < (g === 'wk' ? 1 : 2)) { const q = [...(key === 's' + s.st ? s.u23 : key === 'k' + s.st ? s.u19 : [])].filter(p => GROUP[p.r] === g && !out(s, p) && !l.includes(p)); l.push(...q.slice(0, 2)) } if (you) l.push(you); let xi = choose(l, f); if (key[0] === 'f') xi = four(xi, l, f); return xi }
-function four(xi, l, f) { let o = xi.filter(p => p.os).sort((a, b) => look(a, f) - look(b, f)); while (o.length > 4) { const p = o.shift(), r = rank(l.filter(q => !q.os && !xi.includes(q) && GROUP[q.r] === GROUP[p.r]), f)[0] || rank(l.filter(q => !q.os && !xi.includes(q)), f)[0]; if (!r) break; xi = xi.map(q => q === p ? r : q) } return xi }
+export { four }
+function four(xi, l, f) { const K = p => p.r === 'wicket-keeper' && xi.filter(q => q.r === 'wicket-keeper').length < 2 ? 40 : 0; let o = xi.filter(p => p.os).sort((a, b) => look(a, f) + K(a) - look(b, f) - K(b)); while (o.length > 4) { const p = o.shift(), r = rank(l.filter(q => !q.os && !xi.includes(q) && GROUP[q.r] === GROUP[p.r]), f)[0] || rank(l.filter(q => !q.os && !xi.includes(q)), f)[0]; if (!r) break; xi = xi.map(q => q === p ? r : q) } return xi }
 export function setup(s, c, m, you) { const C = COMP[c.k], sides = m.slice(0, 2).map(k => { const mine = you && you.k === k, xi = eleven(s, k, C.f, mine ? s.h : null); return { xi, sd: side(k, tn(s, k), xi, C.f, kick(s, k)) } }); return sides }
 export const begin = (s, c, S2, r, ko, toss) => S.start(COMP[c.k].f, S2[0].sd, S2[1].sd, { days: ko && COMP[c.k].koDays || COMP[c.k].days, R: r, toss, pitch: COMP[c.k].pitch || 0 })
 /** Put a finished match into the table, the run lists and everybody's form. */

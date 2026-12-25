@@ -27,7 +27,9 @@ function bowler(m, i, R) {
   // in short cricket the best four or five must be able to finish their overs
   let r = R() * sum; for (const [k, v] of c) if ((r -= v) <= 0) return k; return c[0][0]
 }
-function tempo(m, i, R) {
+/** A side can be told to push or to hold back: S[t].go with the bat, S[t].at with the ball. */
+function tempo(m, i, R) { return tempo0(m, i, R) * (m.S[i.t].go || 1) }
+function tempo0(m, i, R) {
   const F = FMT[m.f], hand = 10 - i.wk; if (!F.ov) { if (!i.target) return m.inn.length === 3 && tot(m, i.t) - tot(m, 1 - i.t) > 220 ? 1.35 : 1; const need = i.target - i.runs, rr = need / Math.max(1, m.left); return m.left > 60 && rr < .75 ? clamp(.8 + rr * .6, .8, 1.25) : rr < 1.3 && hand > 3 ? clamp(rr * 1.9, .7, 1.9) : .55 }
   const n = LIM(m), left = n - i.balls, base = m.f === 't20' ? 1.32 : .87, late = left < n * .2 ? 1.28 : left < n * .4 ? 1.04 : i.balls < n * .3 ? 1 : .92, own = late * (hand > 5 ? 1.06 : hand > 3 ? .98 : .8)
   if (!i.target) return own; const need = (i.target - i.runs) / Math.max(1, left) / base; return clamp(need > 1 ? need * .75 + own * .25 : Math.max(need * .85 + .15, .7), .62, 1.9)
@@ -36,7 +38,7 @@ function tempo(m, i, R) {
 export function ball(m, R) {
   const i = cur(m), F = FMT[m.f]; if (i.balls % 6 === 0) { i.last = i.b; i.b = bowler(m, i, R); i.x = tempo(m, i, R) }
   const st = m.S[i.t].xi[i.s], bw = m.S[1 - i.t].xi[i.b], B = i.bat[i.s], W = i.bowl[i.b], x = i.x, d = clamp(bw.w - st.b, -55, 65), set = B[1] < 8 ? 1.4 : B[1] < 25 ? 1.1 : B[1] > 110 && F.ov ? 1.15 : .92
-  const late = !F.ov && m.inn.length > 2 ? 1.2 : 1, soft = Math.exp(-d * .009), pw = clamp(F.w * Math.exp(d * .021) * set * late * (1 + m.pitch * .12) * x ** 1.35, .002, .4), u = R(); let r = 0, w = false
+  const late = !F.ov && m.inn.length > 2 ? 1.2 : 1, at = m.S[1 - i.t].at || 1, soft = Math.exp(-d * .009) * at ** 1.1, pw = clamp(F.w * at * Math.exp(d * .021) * set * late * (1 + m.pitch * .12) * x ** 1.35, .002, .4), u = R(); let r = 0, w = false
   if (u < pw) w = true; else { let v = (u - pw) / (1 - pw); const p4 = F.r.four * soft * x ** 1.25 * (1 - m.pitch * .06), p6 = F.r.six * Math.exp(-d * .016) * x ** 1.9, p2 = F.r.two * soft, p1 = Math.min(.5, F.r.one * Math.exp(-d * .004) * x ** .5); if (v < p6) r = 6; else if ((v -= p6) < p4) r = 4; else if ((v -= p4) < p2) r = 2; else if ((v -= p2) < p1) r = 1; else if (v - p1 < .006) r = 3 }
   put(m, r, w, R); return { r, w }
 }

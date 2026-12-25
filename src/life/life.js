@@ -26,7 +26,7 @@ export function newLife(p, st, di, seed = Date.now() | 0) {
 const nid = s => s.nid++
 export const squadOf = (s, n, q, names, age) => { const r = r_(s), used = names === STATES[s.st].names || n === 13 ? C.known(s) : new Set(); return Array.from({ length: n }, (_, i) => make(r, { id: nid(s), names, q, role: shape(i), age: ri(s, ...age), used })) }
 const local = (s, p, di) => { p.dis = di; const k = namesIn(s.st, di); if (k !== STATES[s.st].names) p.n = nameOf(r_(s), k, C.known(s)); return p }
-function world(s) {
+export function world(s) {
   STATES.forEach((t, i) => s.sen[i] = squadOf(s, 17, t.q, t.names, [20, 34])); const t = STATES[s.st]; s.u23 = squadOf(s, 20, C.u23Q(t.q), t.names, [19, 22]); s.u19 = squadOf(s, 22, C.youthQ(t.q), t.names, [16, 18]); [...s.u23, ...s.u19].forEach((p, i) => local(s, p, i % 4))
   s.fr = IPL.map(() => []); overseas(s, 80); const L = s.sen.flat().sort((a, b) => good(b, 't20') - good(a, 't20')).slice(0, 170), O = [...s.os]; let k = 0; for (let n = 0; n < 15; n++) for (let f = 0; f < 10; f++) { const i = need(s, f, L); s.fr[f].push(L.splice(i, 1)[0].id) } for (let n = 0; n < 8; n++) for (let f = 0; f < 10; f++) s.fr[f].push(O[k++].id)
   s.sv++
@@ -189,13 +189,16 @@ function trialList(s, key, t) {
 import { IPLs } from './ipl.js'
 // ── The end of a year ──
 /** 31 May to 1 June: everybody is a year older, and the squads move on. */
-export function nextYear(s) {
-  const h = s.h, g = r_(s), was_mv = s.moving != null; if (s.moving != null) { const L_ = clubNames(g, s.moving, 0); s.st = s.moving; s.di = 0; s.moving = null; s.u19 = []; s.u23 = []; s.mates = []; s.clubs = L_; s.club = 3; h.capt = null; first(s, 'move:' + s.st, `Moved to ${STATES[s.st].n}`); s.sv++ } const t = STATES[s.st]; s.past.unshift({ y: s.y, a: h.a, yr: h.yr, lv: Math.max(1, ...Object.keys(h.yr).map(Number)), cups: (h.cups || []).filter(c => c.y === s.y).length }); s.past.length = Math.min(s.past.length, 25)
+export function ageAll(s, t = STATES[s.st], g = r_(s)) {
   const old = p => { p.a++; const d = p.a <= 20 ? 3.4 : p.a <= 23 ? 2.2 : p.a <= 27 ? .9 : p.a <= 31 ? -.2 : p.a <= 34 ? -1.8 : -3.5, k = d + gauss(g) * 1.6; if (p.b >= p.w - 6) p.b = Math.round(clamp(p.b + k, 5, 96)); if (p.w >= p.b - 6) p.w = Math.round(clamp(p.w + k, 3, 96)); p.f = 0; p.inj = 0 }
   const gone = new Set(); for (const p of [...s.sen.flat(), ...s.u19, ...s.u23, ...s.mates, ...s.os]) { old(p); if (p.a > 35 && R(s) < .3 + (p.a - 35) * .2) gone.add(p.id) }
   s.sen = s.sen.map((l, i) => { const q = STATES[i], keep = rank(l.filter(p => !gone.has(p.id)), 'od'), cut = keep.length >= 16 ? keep.slice(0, 15) : keep, up = []; if (i === s.st) while (cut.length + up.length < 17 && s.u23.length) { const w = wantRole(cut.concat(up)), k = s.u23.findIndex(p => GROUP[p.r] === w && p.a > 20), p = k < 0 ? make(g, { id: nid(s), names: q.names, q: q.q - 2, role: roleOf(s, w), age: 22, used: C.known(s) }) : s.u23.splice(k, 1)[0]; up.push(p) } const used = new Set([...cut.map(p => p.n), ...(i === s.st ? C.known(s) : [])]); while (cut.length + up.length < 17) up.push(make(g, { id: nid(s), names: q.names, q: q.q - 1, role: roleOf(s, wantRole(cut.concat(up))), age: ri(s, 20, 24), used })); return [...cut, ...up] })
   s.u23 = s.u23.filter(p => p.a < 23); s.u23.push(...s.u19.filter(p => p.a >= 19)); s.u19 = s.u19.filter(p => p.a < 19); const used = C.known(s), fill = (l, n, q, age, club) => { rank(l, 'od'); while (l.length > n) l.splice(l.indexOf(rank(l, 'od').at(-1)), 1); while (l.length < n) l.push(club ? make(g, { id: nid(s), names: namesIn(s.st, s.di), q, role: roleOf(s, wantRole(l)), age: ri(s, ...age), used }) : local(s, make(g, { id: nid(s), names: t.names, q, role: roleOf(s, wantRole(l)), age: ri(s, ...age), used }), ri(s, 0, 3))) }
-  fill(s.u23, 20, C.u23Q(t.q), [19, 21]); fill(s.u19, 22, C.youthQ(t.q), [16, 17]); s.mates = s.mates.filter(p => !gone.has(p.id) && R(s) > .08); fill(s.mates, 13, C.clubQ(t.q), [17, 30], 1); s.os = s.os.filter(p => !gone.has(p.id)); overseas(s, 80); s.sv++; const all = new Set([...s.sen.flat(), ...s.os].map(p => p.id)); s.fr = s.fr.map(l => l.filter(i => all.has(i))); IPLs.top(s)
+  fill(s.u23, 20, C.u23Q(t.q), [19, 21]); fill(s.u19, 22, C.youthQ(t.q), [16, 17]); s.mates = s.mates.filter(p => !gone.has(p.id) && R(s) > .08); fill(s.mates, 13, C.clubQ(t.q), [17, 30], 1); s.os = s.os.filter(p => !gone.has(p.id)); overseas(s, 80); s.sv++; const all = new Set([...s.sen.flat(), ...s.os].map(p => p.id)); s.fr = s.fr.map(l => l.filter(i => all.has(i))); if (s.h) IPLs.top(s)
+}
+export function nextYear(s) {
+  const h = s.h, g = r_(s), was_mv = s.moving != null; if (s.moving != null) { const L_ = clubNames(g, s.moving, 0); s.st = s.moving; s.di = 0; s.moving = null; s.u19 = []; s.u23 = []; s.mates = []; s.clubs = L_; s.club = 3; h.capt = null; first(s, 'move:' + s.st, `Moved to ${STATES[s.st].n}`); s.sv++ } const t = STATES[s.st]; s.past.unshift({ y: s.y, a: h.a, yr: h.yr, lv: Math.max(1, ...Object.keys(h.yr).map(Number)), cups: (h.cups || []).filter(c => c.y === s.y).length }); s.past.length = Math.min(s.past.length, 25)
+  ageAll(s, t, g)
   h.a++; h.f *= .4; h.cred *= .6; h.fat = 0; h.inXI = {}; s.y++; s.d = 0; h.busy = 0; s.req = null; s.looked = null; h.up = 0; if (h.inj) h.inj = 0; s.review = null; s.cards = []; const jn = s.joins; s.joins = null; if (jn && !was_mv) join(s, jn.key); return year(s)
 }
 export const wantRole = l => { const c = { bat: 0, wk: 0, ar: 0, pace: 0, spin: 0 }; l.forEach(p => c[GROUP[p.r]]++); const W = { bat: 6, wk: 2, ar: 3, pace: 4, spin: 3 }; return Object.keys(W).sort((a, b) => c[a] / W[a] - c[b] / W[b])[0] }

@@ -49,7 +49,7 @@ export function choose(list, f, Q = XI) {
 }
 const W = { opener: 0, 'middle-order': 1, 'wicket-keeper': 1.6, 'all-rounder': 2, 'spin-bowler': 3, 'pace-bowler': 3 }
 export const order = (xi, f) => [...xi].sort((a, b) => (W[a.r] - (a.up || 0)) * 14 - bat(a, f) * .5 - ((W[b.r] - (b.up || 0)) * 14 - bat(b, f) * .5))
-export const side = (k, n, xi, f, kick = 0) => ({ k, n, xi: order(xi, f).map(p => ({ id: p.id, n: p.n, r: p.r, b: Math.round(clamp(bat(p, f) + (p.f || 0) * .7 + kick, 4, 97)), w: Math.round(clamp(bowl(p, f) + (p.f || 0) * .5 + kick, 2, 97)), ...(p.id === 'hero' ? { fd: p.sk.fld } : {}) })) })
+export const side = (k, n, xi, f, kick = 0, set) => ({ k, n, xi: (set ? xi : order(xi, f)).map(p => ({ id: p.id, n: p.n, r: p.r, b: Math.round(clamp(bat(p, f) + (p.f || 0) * .7 + kick, 4, 97)), w: Math.round(clamp(bowl(p, f) + (p.f || 0) * .5 + kick, 2, 97)), ...(p.id === 'hero' ? { fd: p.sk.fld } : {}) })) })
 /** Where you stand for a place: who is ahead of you in your group, and how many places there are. */
 export function queue(list, h, f, Q = XI) { const g = GROUP[h.r], L = rank(list.filter(p => GROUP[p.r] === g), f), at = L.findIndex(p => p.id === h.id); return { g, of: Q[g], at: at + 1, L, ahead: L.slice(0, at), in: at >= 0 && at < Q[g] } }
 const AREA = ['Civil Lines', 'Railway Colony', 'Model Town', 'Station Road', 'Lake View', 'Old Market', 'Riverside', 'Rose Garden', 'College Road', 'Clock Tower', 'Temple Street', 'Fort Road']
