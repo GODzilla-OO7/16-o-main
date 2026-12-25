@@ -25,7 +25,7 @@ export const COMP = {
   ranji: { n: 'Ranji Trophy', s: 'Ranji Trophy', f: 'fc', days: 4, lv: 7, tm: 's', on: [[10, 11], [10, 18], [10, 25], [11, 1], [1, 17], [1, 24], [1, 31]], ko: [['Quarter-final', 2, 9], ['Semi-final', 2, 17], ['Final', 2, 26]], koDays: 5 },
   smat: { n: 'Syed Mushtaq Ali Trophy', s: 'State T20', f: 't20', days: 1, lv: 7, tm: 's', pts: 4, on: every([11, 14], 7, 2), ko: [['Quarter-final', 12, 1], ['Semi-final', 12, 4], ['Final', 12, 6]] },
   vht: { n: 'Vijay Hazare Trophy', s: 'State one-day', f: 'od', days: 1, lv: 7, tm: 's', pts: 4, on: [[12, 14], [12, 18], [12, 20], [12, 23], [12, 26], [12, 28], [12, 31]], ko: [['Quarter-final', 1, 3], ['Semi-final', 1, 6], ['Final', 1, 8]] },
-  ipl: { n: 'IPL', s: 'IPL', f: 't20', days: 1, lv: 9, tm: 'f', pts: 2, on: Array.from({ length: 14 }, (_, i) => { const d = 28 + i * 4; return d <= 31 ? [3, d] : d <= 61 ? [4, d - 31] : [5, d - 61] }), ko: [['Semi-final', 5, 27], ['Final', 5, 31]] },
+  ipl: { n: 'IPL', s: 'IPL', f: 't20', days: 1, lv: 9, tm: 'f', pts: 2, on: Array.from({ length: 14 }, (_, i) => { const d = 27 + i * 4; return d <= 31 ? [3, d] : d <= 61 ? [4, d - 31] : [5, d - 61] }), ko: [['Semi-final', 5, 26], ['Final', 5, 30]] },
   // India, on the dates of 2026-27. The matches in the later years keep the shape and change the opponents.
   i1: { n: 'ODIs', s: 'ODI', f: 'od', days: 1, lv: 10, tm: 'n', pts: 2, opp: 0, on: [[9, 27], [9, 30], [10, 3]] },
   i2: { n: 'T20Is', s: 'T20I', f: 't20', days: 1, lv: 10, tm: 'n', pts: 2, opp: 0, on: [[10, 6], [10, 9], [10, 11], [10, 14], [10, 17]] },
