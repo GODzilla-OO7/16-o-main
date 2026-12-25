@@ -34,8 +34,8 @@ function overseas(s, n) { const r = r_(s), used = new Set(s.os.map(p => p.n)); w
 // ── The year ──
 export function year(s) {
   const h = s.h, y = s.y; s.comps = {}; s.lists = {}; s.fl = {}; s.trial = null; h.with = {}; h.yr = {}; h.done = []; h.a0 = h.a; s.sv++
-  s.tl = teamsOf(s); C.build(s, 'club'); C.build(s, 'shield'); C.build(s, 'dist'); C.build(s, 'league'); for (const k of ['mankad', 'cooch', 'ck', 'ranji', 'smat', 'vht', 'ipl']) C.build(s, k)
-  h.with.club = h.with.shield = 'c' + s.club
+  s.tl = teamsOf(s); C.build(s, 'club'); C.build(s, 'shield'); C.build(s, 'summer'); C.build(s, 'dist'); C.build(s, 'league'); for (const k of ['mankad', 'cooch', 'ck', 'ranji', 'smat', 'vht', 'ipl']) C.build(s, k)
+  h.with.club = h.with.shield = h.with.summer = 'c' + s.club
   const E = (m, d, t, x) => s.ev.push({ d: md(y, m, d), t, ...x }); s.ev = []
   if (h.a < 23 && !(h.known >= 3 && h.a < 19) && h.known < 5) E(7, 11, 'trial'); if (h.a < 19) E(7, 15, 'dlist'); if (!h.fr && h.known < 6) E(7, 16, 'open')
   E(7, 24, 'tlist'); if (h.a < 19) { E(9, 18, 'jlist', { c: 'mankad' }); E(11, 19, 'jlist', { c: 'cooch' }) } if (h.a >= 17 && h.a < 23) { E(10, 7, 'klist', { c: 'ck' }); E(1, 15, 'klist', { c: 'ck', again: 1 }) }
@@ -157,7 +157,7 @@ export const EV = {
     if (x.in) { for (const j of ['mankad', 'cooch', 'ck']) if (h.with[j] && clash(s, j, e.c)) delete h.with[j]; camp(s); if (!had) { post(s, `${STATES[s.st].n} selectors`, 'Senior squad', `You are in the ${STATES[s.st].n} squad for the ${COMP[e.c].n}.${x.left ? ` ${x.left} makes way.` : ''} Being in the fifteen does not mean you play. That is the captain's call on the day.`); news(s, T.stateNews(s, e.c)) } } return 'list'
   },
   keep(s) { return IPLs.keep(s) }, register(s) { return IPLs.register(s) }, auction(s) { return IPLs.auction(s) },
-  review(s) { s.review = T.review(s); return 'review' },
+  review(s) { const h = s.h; if (!s.fl.moveAsk && s.moving == null && h.a >= 20 && h.known >= 4 && !h.yr[7] && h.fr == null) { s.fl.moveAsk = 1; const v = heroMain(h, 'od') + h.cred, L = HOMES.filter(t => t.id !== s.st && v > t.q - 3 && t.q < STATES[s.st].q).sort((a, b) => b.q - a.q); if (L.length) { s.ask = ASK.state.make(s, { st: L[0].id }); s.ev.push({ d: 364, t: 'review' }); return 'ask' } } s.review = T.review(s); return 'review' },
 }
 const clash = (s, a, b) => { const A = s.comps[a], B = s.comps[b]; return A.rounds.some(r => r.d >= s.d && B.rounds.some(q => Math.abs(q.d - r.d) < 5)) }
 // ── Trials ──
@@ -180,7 +180,7 @@ import { IPLs } from './ipl.js'
 // ── The end of a year ──
 /** 31 May to 1 June: everybody is a year older, and the squads move on. */
 export function nextYear(s) {
-  const h = s.h, g = r_(s), t = STATES[s.st]; s.past.unshift({ y: s.y, a: h.a, yr: h.yr, lv: Math.max(1, ...Object.keys(h.yr).map(Number)), cups: (h.cups || []).filter(c => c.y === s.y).length }); s.past.length = Math.min(s.past.length, 25)
+  const h = s.h, g = r_(s); if (s.moving != null) { const L_ = clubNames(g, s.moving, 0); s.st = s.moving; s.di = 0; s.moving = null; s.u19 = []; s.u23 = []; s.mates = []; s.clubs = L_; s.club = 3; h.capt = null; first(s, 'move:' + s.st, `Moved to ${STATES[s.st].n}`); s.sv++ } const t = STATES[s.st]; s.past.unshift({ y: s.y, a: h.a, yr: h.yr, lv: Math.max(1, ...Object.keys(h.yr).map(Number)), cups: (h.cups || []).filter(c => c.y === s.y).length }); s.past.length = Math.min(s.past.length, 25)
   const old = p => { p.a++; const d = p.a <= 20 ? 3.4 : p.a <= 23 ? 2.2 : p.a <= 27 ? .9 : p.a <= 31 ? -.2 : p.a <= 34 ? -1.8 : -3.5, k = d + gauss(g) * 1.6; if (p.b >= p.w - 6) p.b = Math.round(clamp(p.b + k, 5, 96)); if (p.w >= p.b - 6) p.w = Math.round(clamp(p.w + k, 3, 96)); p.f = 0; p.inj = 0 }
   const gone = new Set(); for (const p of [...s.sen.flat(), ...s.u19, ...s.u23, ...s.mates, ...s.os]) { old(p); if (p.a > 35 && R(s) < .3 + (p.a - 35) * .2) gone.add(p.id) }
   s.sen = s.sen.map((l, i) => { const q = STATES[i], keep = rank(l.filter(p => !gone.has(p.id)), 'od'), cut = keep.length >= 16 ? keep.slice(0, 15) : keep, up = []; if (i === s.st) while (cut.length + up.length < 17 && s.u23.length) { const w = wantRole(cut.concat(up)), k = s.u23.findIndex(p => GROUP[p.r] === w && p.a > 20), p = k < 0 ? make(g, { id: nid(s), names: q.names, q: q.q - 2, role: roleOf(s, w), age: 22, used: C.known(s) }) : s.u23.splice(k, 1)[0]; up.push(p) } const used = new Set([...cut.map(p => p.n), ...(i === s.st ? C.known(s) : [])]); while (cut.length + up.length < 17) up.push(make(g, { id: nid(s), names: q.names, q: q.q - 1, role: roleOf(s, wantRole(cut.concat(up))), age: ri(s, 20, 24), used })); return [...cut, ...up] })
@@ -195,7 +195,7 @@ EV.otrial = s => { if (hurt(s)) { note(s, 'You were hurt on the day of the open 
 EV.ftrial = s => { if (hurt(s) || !s.h.reg) return; s.trial = trialOf(s, 't20'); s.trial.fr = s.h.reg.f; return 'trial' }
 export { heroB, heroW, heroMain, choose, good, C, S, T, IPL, STATES, XI, SQ, GN, GROUP, SKILL }
 /** The shirt you wear today: the highest side whose season is on, or your club. */
-export function wearing(s) { let best = 'c' + s.club, lv = 0; for (const [k, key] of Object.entries(s.h.with)) { const c = s.comps[k]; if (!c || !key || c.done || COMP[k].lv <= lv || k === 'club' || k === 'shield') continue; if (s.d >= c.rounds[0].d - 12) { best = key; lv = COMP[k].lv } } return best }
+export function wearing(s) { let best = 'c' + s.club, lv = 0; for (const [k, key] of Object.entries(s.h.with)) { const c = s.comps[k]; if (!c || !key || c.done || COMP[k].lv <= lv || COMP[k].lv === 1) continue; if (s.d >= c.rounds[0].d - 12) { best = key; lv = COMP[k].lv } } return best }
 /** Dates worth a mark on the calendar, only the ones that concern you now. */
 export function dates(s) {
   const h = s.h, N = { trial: h.a < 19 ? 'District trial' : 'State under-23 trial', otrial: 'Open nets for the T20 league', ftrial: 'IPL side trial', review: 'End of the year' }, out = []; for (const e of s.ev) { if (e.z) continue; let n = N[e.t]; if (e.t === 'dlist' && (h.known >= 3 || h.a < 19)) n = 'District squad named'; if (e.t === 'tlist' && (h.known >= 5 || s.trial?.k === 't20' || s.ev.some(x => x.t === 'otrial'))) n = 'T20 league squads named'

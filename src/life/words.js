@@ -35,7 +35,7 @@ export const stateNews = (s, c) => ({ p: paper(s, COMP[c].lv), h: `${last(s.h.n)
 /** The reason behind a yes or a no, in numbers you can check. */
 export function why(s, x, c) {
   const g = x.q.g, h = s.h, one_ = GN[g][0], many = GN[g][1], place = `You were ${nth(x.q.at)} of the ${many}, and ${x.q.of} got in.`
-  if (x.total != null) return [place, x.in ? `Your trial mark was ${x.total}. The last ${one_} picked had ${x.cut}.` : `Your trial mark was ${x.total}. You needed ${x.cut}.`]
+  if (x.total != null) return [place, x.in ? `Your trial mark was ${x.total.toFixed(1)}. The last ${one_} picked had ${x.cut.toFixed(1)}.` : `Your trial mark was ${x.total.toFixed(1)}. You needed ${x.cut.toFixed(1)}.`]
   const P = Object.values(s.comps).filter(k => k.P.hero && COMP[k.k].lv >= 2).sort((a, b) => COMP[b.k].lv - COMP[a.k].lv)[0], n = P && `The selectors looked at your ${P.P.hero.r} runs${P.P.hero.w ? ` and ${P.P.hero.w} wickets` : ''} in the ${compN(s, P.k)}.`
   return [n, place, x.in ? x.left && `${x.left} just missed out.` : x.ahead.length && `Ahead of you: ${x.ahead.slice(0, 3).join(', ')}.`, h.f > 1.5 ? 'Your recent form helped.' : h.f < -1.5 ? 'Your recent scores counted against you.' : ''].filter(Boolean)
 }

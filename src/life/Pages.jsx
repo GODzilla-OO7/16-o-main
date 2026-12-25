@@ -20,7 +20,7 @@ export function Calendar({ s, act, forward, back, go }) {
     {day != null && <Sheet title={D(s, day)} onClose={() => setDay(null)}>{x.f && <p><b>{C.tn(s, x.f.key)} v {C.tn(s, x.f.opp)}</b><br />{T.COMPN(s, x.f.c)}{x.f.ko ? `, ${x.f.ko.toLowerCase()}` : ''}. {x.f.days > 1 ? `${x.f.days} days.` : ''}</p>}{x.e.map(e => <p key={e.n}><b>{e.n}</b><br />{NOTE[e.t]}</p>)}{!x.f && !x.e.length && <p>Nothing on that day.</p>}{day > s.d ? <Btn onClick={() => { setDay(null); forward(day) }}>Go to this day</Btn> : <p>That is today.</p>}</Sheet>}
   </Page>
 }
-const SH = { club: 'Club', shield: 'Club', dist: 'District', league: 'T20', mankad: 'U19', cooch: 'U19', ck: 'U23', ranji: 'Ranji', smat: 'State', vht: 'State', ipl: 'IPL' }, EV = { trial: 'Trial', otrial: 'Nets', ftrial: 'Trial', dlist: 'List', tlist: 'List', jlist: 'List', klist: 'List', slist: 'List', auction: 'Auction', keep: 'Lists', review: 'Year end' }
+const SH = { club: 'Club', shield: 'Club', summer: 'Club', dist: 'District', league: 'T20', mankad: 'U19', cooch: 'U19', ck: 'U23', ranji: 'Ranji', smat: 'State', vht: 'State', ipl: 'IPL' }, EV = { trial: 'Trial', otrial: 'Nets', ftrial: 'Trial', dlist: 'List', tlist: 'List', jlist: 'List', klist: 'List', slist: 'List', auction: 'Auction', keep: 'Lists', review: 'Year end' }
 // ── Team ──
 export function Team({ s, back }) {
   const live = Object.keys(s.h.with).filter(k => s.h.with[k] && s.comps[k] && !s.comps[k].done).sort((a, b) => C.COMP[b].lv - C.COMP[a].lv || s.comps[a].rounds[0].d - s.comps[b].rounds[0].d), [k0, set] = useState(live[0]), [v, setV] = useState('xi'), k = live.includes(k0) ? k0 : live[0]; if (!k) return <Page title="Team" back={back}><p>Your season with this side is over. The next one starts in June.</p></Page>

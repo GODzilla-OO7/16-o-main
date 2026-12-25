@@ -1,0 +1,9 @@
+import * as L from '../../src/life/life.js'
+import {answer} from '../../src/life/asks.js'
+const kinds={},miss={};let t=0,n=0
+for(const role of ['opener','middle-order','wicket-keeper','all-rounder','pace-bowler','spin-bowler'])for(const st of [22,33]){let s=L.newLife({name:'Kabir Rao',role},st,1,st*7+role.length);
+for(let y=0;y<3;y++){for(let g=0;g<400;g++){const w=L.go(s,364,'mine');if(w==='ask')answer(s,0);else if(w==='trial')while(s.trial.got.length<2)L.testDone(s,L.testSim(s));else if(w==='review')break;else if(w==='match'){const m=L.next(s),a=performance.now(),P=L.prepare(s,m,s.fl.go?undefined:L.bats(s.h)?['chase']:['defend']);t+=performance.now()-a;n++;const k=role+':'+L.C.COMP[m.c].f;if(!P){miss[k]=(miss[k]||0)+1;L.quick(s,m);continue}const q=k+':'+P.mo.kind+(P.mo.new?'N':'');kinds[q]=(kinds[q]||0)+1;const M=P.mo,won=Math.random()<.6,bat=M.kind==='chase'||M.kind==='survive';let runs,wk;if(M.kind==='chase'){runs=won?M.need+(Math.random()*3|0):Math.max(0,M.need-1-(Math.random()*8|0));wk=won?0:1}else if(M.kind==='survive'){wk=won?0:1;runs=Math.random()*8|0}else if(M.kind==='defend'){runs=won?Math.max(0,M.need-2):M.need+1;wk=Math.random()*2|0}else{wk=won?M.need:0;runs=6}
+ const o={won,runs,wkts:wk,balls:won||bat&&M.kind==='chase'?M.balls:Math.min(M.balls,4),hero:bat?{runs:Math.min(runs,4),balls:3,out:wk>0&&Math.random()<.5,bat:true}:{runs:0,balls:0,wkts:wk?1:0,conceded:runs>>1,bowled:Math.min(6,M.balls)}};if(M.kind==='survive'&&!won)o.balls=3;s.fl.go=1;const c=L.played(s,o);if(/NaN|undefined/.test(JSON.stringify(c)))console.log('BAD',q);if((M.kind==='chase'||M.kind==='defend')&&(c.w>0)!==won)console.log('WRONG',q,won,c.res,c.sc,M,runs)
+ for(const i of c.inn){const sum=i.bat.reduce((a,b)=>a+b[1],0);if(sum!==parseInt(i.sc))console.log('SUM',q,sum,i.sc);const bw=i.bowl.reduce((a,b)=>a+b[2],0);if(bw!==sum)console.log('BOWLSUM',q,bw,sum)}}}
+L.nextYear(s)}}
+console.log(kinds,'MISS',miss,(t/n).toFixed(0)+'ms per setup')

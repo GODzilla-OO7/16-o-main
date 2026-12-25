@@ -12,6 +12,7 @@ const every = (a, n, step) => Array.from({ length: n }, (_, i) => [a[0], a[1] + 
 export const COMP = {
   club: { n: 'District League', s: 'Club', f: 'od40', days: 1, lv: 1, tm: 'c', pts: 2, pitch: 1.1 },
   shield: { n: 'Winter Shield', s: 'Club', f: 'od40', days: 1, lv: 1, tm: 'c', pts: 2, pitch: .6 },
+  summer: { n: 'Summer Cup', s: 'Club', f: 't20', days: 1, lv: 1, tm: 'c', pts: 2 },
   dist: { n: 'Inter-District Trophy', s: 'District', f: 'od', days: 1, lv: 2, tm: 'd', pts: 4, on: [[8, 24], [8, 27], [8, 30]], ko: [['Final', 9, 4]], pitch: .5 },
   league: { n: 'T20 League', s: 'T20 league', f: 't20', days: 1, lv: 4, tm: 't', pts: 2, on: [[7, 30], [8, 2], [8, 5], [8, 8], [8, 11]], ko: [['Final', 8, 15]] },
   mankad: { n: 'Vinoo Mankad Trophy', s: 'Under-19 one-day', f: 'od', days: 1, lv: 3, tm: 'j', pts: 4, on: every([10, 8], 7, 2), ko: [['Quarter-final', 10, 23], ['Semi-final', 10, 25], ['Final', 10, 27]] },
@@ -30,10 +31,10 @@ export const short = (s, k) => k[0] === 'j' || k[0] === 'k' || k[0] === 's' ? ST
 const blank = () => ({ p: 0, w: 0, l: 0, d: 0, pt: 0, rf: 0, bf: 0, ra: 0, ba: 0 })
 export function build(s, key) {
   const C = COMP[key]; let groups; if (C.tm === 'c') groups = [s.clubs.map((_, i) => 'c' + i)]; else if (C.tm === 'd') groups = [[0, 1, 2, 3].map(i => 'd' + i)]; else if (C.tm === 't') groups = [[0, 1, 2, 3, 4, 5].map(i => 't' + i)]; else if (C.tm === 'f') groups = [IPL.map((_, i) => 'f' + i)]; else groups = ['A', 'B', 'C', 'D', 'P'].map(g => STATES.filter(t => t.g === g).map(t => C.tm + t.id))
-  let on = C.on?.map(([m, d]) => md(s.y, m, d)); if (key === 'club' || key === 'shield') { const a = key === 'club' ? md(s.y, 6, 7) : md(s.y, 11, 1); on = []; for (let d = a; on.length < (key === 'club' ? 14 : 7); d++) if (wday(s, d) === 0) on.push(d) }
+  let on = C.on?.map(([m, d]) => md(s.y, m, d)); if (C.lv === 1) { const a = key === 'club' ? md(s.y, 6, 7) : key === 'shield' ? md(s.y, 11, 1) : md(s.y, 3, 14); on = []; for (let d = a; on.length < (key === 'club' ? 14 : 7); d++) if (wday(s, d) === 0) on.push(d) }
   const rounds = on.map(d => ({ d, M: [] })); groups.forEach(g => { const L = rr(g.length); on.forEach((_, k) => { if (key === 'ipl' ? k < 14 : k < L.length * (key === 'club' ? 2 : 1)) L[k % L.length].forEach(([a, b]) => rounds[k].M.push(k >= L.length ? [g[b], g[a]] : [g[a], g[b]])) }) })
   const c = { k: key, groups, rounds, T: Object.fromEntries(groups.flat().map(k => [k, blank()])), P: {}, ko: (C.ko || []).map(([n, m, d]) => ({ n, d: md(s.y, m, d), M: null })) }
-  if (key === 'club') c.ko = [{ n: 'Final', d: on[13] + 7, M: null }]; if (key === 'shield') c.ko = [{ n: 'Final', d: on[6] + 7, M: null }]; return s.comps[key] = c
+  if (key === 'club') c.ko = [{ n: 'Final', d: on[13] + 7, M: null }]; if (key === 'shield' || key === 'summer') c.ko = [{ n: 'Final', d: on[6] + 7, M: null }]; return s.comps[key] = c
 }
 const nrr = t => t.bf ? t.rf / t.bf * 6 - t.ra / Math.max(1, t.ba) * 6 : 0
 export const table = (c, g) => [...c.groups[g]].map(k => ({ k, ...c.T[k], n: nrr(c.T[k]) })).sort((a, b) => b.pt - a.pt || b.w - a.w || b.n - a.n || (a.k < b.k ? -1 : 1))

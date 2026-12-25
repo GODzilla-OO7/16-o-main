@@ -8,7 +8,7 @@ import { Btn, tap } from './bits.jsx'
 const { C, T, GN } = L
 export const Shirt = ({ on, me, n }) => <svg viewBox="0 0 40 40" className={`lf-shirt ${me ? 'me' : on ? 'on' : ''}`} aria-hidden="true"><path d="M13 5 4 10l3 9 5-2v18h16V17l5 2 3-9-9-5c-2 4-12 4-14 0z" />{n && <text x="20" y="28" textAnchor="middle">{n}</text>}</svg>
 /** Places in the side as shirts on pegs. Yours is the bright one, on a peg or waiting under them. */
-export const Pegs = ({ at, of }) => { const N = Math.max(of, Math.min(at, of + 3)); return <div className="lf-pegs">{Array.from({ length: N }, (_, i) => <span key={i} className={i >= of ? 'out' : ''}><Shirt on={i < of} me={i + 1 === at} />{i === of - 1 && <i />}</span>)}{at > N && <em>You are {T.nth(at)}</em>}</div> }
+export const Pegs = ({ at, of }) => { const N = Math.max(of, Math.min(at, of + 3)); return <div className="lf-pegs">{Array.from({ length: N }, (_, i) => <span key={i} className={i >= of ? 'out' : ''}><Shirt on={i < of} me={i + 1 === at} />{i === of - 1 && <i />}</span>)}</div> }
 export const daysTo = (s, d) => d <= s.d ? 'Today' : d === s.d + 1 ? 'Tomorrow' : C.fmtD(s, d)
 export default function Home({ s, act, go, forward, onMenu }) {
   const h = s.h, key = L.wearing(s), k = kit(s, key), N = L.upNext(s), st = L.ladder(s), a = aimNow(s), m = N.m, now = N.d <= s.d, out = L.hurt(s), back = out ? h.inj - s.y * 400 : 0, B = m && C.COMP[m.c], X = m && L.lineup(s, m)
