@@ -32,6 +32,7 @@ export function frame(S, H, t, port) {
   if (S.cam === 'lie') return { P: [h[0] - 1.05 + drift, h[1] + .75, h[2] + 1.15], L: [h[0], h[1] - .12, h[2] + .1], f: port ? 44 : 32 }
   if (S.cam === 'two' || S.cam === 'wide') return wide(D * (S.cam === 'wide' ? 1.45 : 1) - .12 * ease(t / 6))
   if (S.cam === 'open') { if (t < 2.4) return wide(D * 1.12 - .3 * ease(t / 2.4)); return close(2.0 - .15 * ease((t - 2.4) / 5), .1) }
+  if (S.cam === 'ask') { const q = close(port ? 2.7 : 2.1, .12); if (port) q.L[1] -= .1; else { const a = c.yaw * 1.12; q.L[0] += Math.cos(a) * .42; q.L[2] -= Math.sin(a) * .42 } return q }   // room for the answers
   if (S.cam === 'over') return close(2.3 - .1 * ease(t / 6), -.24)
   if (S.cam === 'push') return close(2.5 - .4 * ease(t / 5), -.16)
   return S.cam === 'tight' ? close(1.5 - .08 * ease(t / 5), -.08) : close(1.95 - .12 * ease(t / 6), .1)

@@ -1,6 +1,6 @@
 // Who is on screen for every line of the story. Pure data, so tools/story/check.mjs can walk all ten seasons.
 /** People each film camera can see. A speaker who is off camera gets a small portrait beside their name. */
-export const SHOTS = { wide: ['dad', 'me', 'dev'], dad: ['dad'], you: ['me'], dev: ['dev'], up: [], under: ['dev'], look: ['dev'], drop: ['dev'], after: ['me', 'rex'] }
+export const SHOTS = { wide: ['dad', 'me', 'dev'], dad: ['dad'], you: ['me'], dev: ['dev'], mum: ['mum'], dada: ['dada'], up: [], under: ['dev'], look: ['dev'], drop: ['dev'], after: ['me', 'rex'] }
 export const FACES = ['mum', 'dad', 'sami', 'dev', 'dada', 'tara', 'ricky', 'kane', 'rex', 'zara', 'doc']
 export const shotOf = (l, film) => l[4] || (film === 2 ? 'wide' : 'after')
 /** The person a line is about: the speaker, or for the narrator the one named on the line. */

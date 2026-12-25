@@ -36,7 +36,7 @@ export class Acting {
     this._g ||= V(); this.t += dt; const t = this.t + this.seed * 7.3, P = POSES[this.pose], v = this.v, k = this.snap ? 1 : 1 - Math.exp(-dt * 6.5), mv = (o, to) => o + (to - o) * k; this.snap = false
     for (const n of KEYS) v[n] = mv(v[n], P[n] || 0)
     const g = this.talk, G = S(t * 1.9 + this.line) * .5 + S(t * 3.1) * .5, beat = Math.max(0, S(t * 1.15 + this.line * 2)) // talking hands: come up, open, settle
-    let R = P.r, L = P.l, ER = P.er, EL = P.el, wr = R ? 1 : 0, wl = L ? 1 : 0; const free = g && !P.r && !P.sit
+    let R = P.r, L = P.l, ER = P.er, EL = P.el, wr = R ? 1 : 0, wl = L ? 1 : 0; const free = g && !P.r && !P.sit && !this.own
     if (free) { const up = sm(beat); R = [-.22 - .05 * G, 1.0 + .16 * up + .03 * G, .24 + .13 * up]; wr = .25 + .75 * up; if (this.line % 3 === 0) { L = [.22 - .05 * G, 1.0 + .15 * up - .03 * G, .24 + .12 * up]; wl = wr } }
     if (R) { v.r.lerp(a.fromArray(R), k); v.er.lerp(a.fromArray(ER || [-.7, -.8, -.2]), k) } if (L) { v.l.lerp(a.fromArray(L), k); v.el.lerp(a.fromArray(EL || [.7, -.8, -.2]), k) } v.wr = mv(v.wr, wr); v.wl = mv(v.wl, wl)
     const A = this.a, bones = A.bones, root = bones[0]; if (v.lie > .5) { A.body.rotation.set(-Math.PI / 2, 0, 0) }
@@ -52,5 +52,10 @@ export class Acting {
     if (v.wr > .02) { hand(v.r, 1); this._g.y -= drop; this.reach('upperarm_r', 'lowerarm_r', 'hand_r', this._g.clone(), v.er, v.wr) } if (v.wl > .02) { hand(v.l, 2); this._g.y -= drop; this.reach('upperarm_l', 'lowerarm_l', 'hand_l', this._g.clone(), v.el, v.wl) }
   }
 }
-/** The look thread's own scene clips win when the model has them (talk, sit, phone ...). */
-export const sceneClip = n => { try { return clipInfo(`s_${n}`) ? `s_${n}` : null } catch { return null } }
+/** When the cast has its own acting clips (s_talk, s_call ...), a pose uses them and the reaching above rests. Sitting, props and the rest stay as they are. */
+const CLIP = { listen: 's_listen', phone: 's_call', text: 's_phone', worry: 's_worry', joy: 's_joy', angry: 's_anger', shake: 's_handshake', hug: 's_hug' }, has = n => { try { return !!clipInfo(n) } catch { return false } }
+export const acts = () => has('s_stand')
+export const clipFor = (pose, talk, n) => { const c = talk && pose === 'idle' ? ['s_talk', 's_talk2', 's_talk3'][n % 3] : pose === 'idle' ? 's_stand' : CLIP[pose]; return c && has(c) ? c : null }
+export const walkClip = () => has('s_walk') ? 's_walk' : 'walk'
+/** What the face does: mouth corners and brows, by pose. */
+export const FACE = { sad: [-.6, .5], cry: [-1, .8], worry: [-.35, .6], think: [0, -.2], angry: [-.6, -.9], shock: [-.2, 1], joy: [1, .5], wave: [.8, .3], heart: [.3, .4], cup: [1, .6], hug: [.5, .3], slump: [-.6, .4], floor: [-.6, .5], folded: [-.1, -.25], point: [-.1, -.35], open: [.35, .3], shake: [.3, .1], pray: [-.2, .4] }

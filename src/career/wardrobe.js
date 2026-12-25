@@ -3,6 +3,8 @@ import * as THREE from 'three'
 export const LOOK = { mum: 'Career Mum', dad: 'Career Dad', sami: 'Sami Career', dev: 'Dev Arora', dada: 'Dada Sen', tara: 'Tara Bose', ricky: 'Ricky Vance', kane: 'Victor Kane', rex: 'Rex Malik', zara: 'Zara Khan', doc: 'Doctor Iyer' }
 const plain = (c1, c2, trousers) => ({ c1, c2, c3: c1, ink: c1, pattern: 'plain', sponsor: ' ', trousers })
 const OWN = { me: plain('#d8d3c4', '#a89f88', '#3b4a63'), dad: plain('#6d6a55', '#4b4838', '#2f3340'), mum: plain('#c9486a', '#e6b84a', '#7a2f4a'), dev: plain('#7e2a26', '#5a1d1a', '#2b2f3d'), dada: plain('#e6e0d0', '#2f6a9a', '#6a6456'), tara: plain('#24477c', '#16305a', '#23242c'), ricky: plain('#e8e4f4', '#7a4ac0', '#20202a'), kane: plain('#15151d', '#7a1228', '#101016'), rex: plain('#3a3f4c', '#c8283c', '#23262f'), zara: plain('#8e1a34', '#4e0a1c', '#1c1c26'), doc: plain('#eef4f2', '#79c4b4', '#5aa89a'), sami: plain('#2f7a54', '#1c4a34', '#33363f') }
+/** Cut of their own clothes, for a cast that has them. */
+export const WEAR = { me: 'hoodie', mum: 'kurta', dad: 'shirt', dada: 'kurta', dev: 'shirt', tara: 'blouse', zara: 'blouse', kane: 'suit', ricky: 'suit', doc: 'coat', sami: 'hoodie', rex: 'shirt' }
 const PLAY = new Set(['dressing', 'ground', 'rain', 'nets'])
 /** Club or country kit where cricket happens, their own clothes everywhere else. */
 export const outfit = (id, set, kits) => PLAY.has(set) && kits[id] ? { kit: kits[id], key: 'kit' } : { kit: OWN[id] || OWN.me, key: 'own' }
