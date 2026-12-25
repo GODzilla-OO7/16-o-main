@@ -22,14 +22,14 @@ const { STATES, HOMES, C, T } = L
 const DARK = { c1: '#f2efe6', c2: '#8a6a3a', c3: '#ffffff', ink: '#2a2c34', pattern: 'plain', sponsor: '' }
 const crowdOf = lv => lv >= 9 ? 1 : lv === 7 ? .3 : .12
 /** What has to be seen before the home page comes back, in order. It is read from the save, so nothing is lost if the phone goes off. */
-const pending = s => s.trip && !s.seen && (s.trip.M.length || s.trip.items.length || s.trip.to > s.trip.from + 1) ? 'trip' : s.ask ? 'ask' : s.trial && !s.trial.shut ? 'trial' : s.show ? 'list' : s.auc && !s.auc.shut ? 'auction' : s.review ? 'review' : null
+const pending = s => s.trip && !s.seen && (s.trip.M.length || s.trip.items.length) ? 'trip' : s.ask ? 'ask' : s.trial && !s.trial.shut ? 'trial' : s.show ? 'list' : s.auc && !s.auc.shut ? 'auction' : s.review ? 'review' : null
 export default function Life({ onHome }) {
   const [s, setS] = useState(null), [, tick] = useState(0), [step, setStep] = useState('start'), [p, setP] = useState(null), [st, setSt] = useState(null), [view, setView] = useState('home'), [arg, setArg] = useState(null), [menu, setMenu] = useState(false), [ask, setAsk] = useState(null), [full, setFull] = useState(false), [list, setList] = useState(index), top = useRef(null)
   const keep = x => setFull(!save(x, `${x.h.a}, ${teamNow(x)}`)), act = f => { const r = f(s); keep(s); tick(n => n + 1); return r }, go = (v, a = null) => { setView(v); setArg(a) }
   const open = x => { if (!x) return; setLook(x.h.n, row({ ...x.face, role: x.h.r })); setS(x); setView('home'); setStep('hub'); keep(x) }
   useEffect(() => { document.title = '16-0 · Career'; return () => { document.title = '16-0 · Can you go unbeaten?' } }, [])
   useEffect(() => { top.current?.scrollIntoView?.({ block: 'start' }) }, [view, arg, s?.d, s?.seen, s?.ask, s?.show])
-  const forward = (to, how) => act(s => { s.how ??= 'mine'; L.go(s, to, how || s.how) })
+  const forward = (to, how) => { act(s => { s.how ??= 'mine'; s.notice = null; L.go(s, to, how || s.how) }); setView(s.stop === 'match' ? 'ground' : 'home') }
   // ── Playing ──
   const game = useMemo(() => {
     if (step !== 'match' || !s) return null; const me = s.h.n, asXI = l => l.map(q => ({ id: q.id, name: q.n, role: q.r, nationality: 'India', batting: Math.round(48 + q.b * .48), bowling: q.w < 22 ? 10 : Math.round(46 + q.w * .5), overall: 70 })), looks = l => l.forEach(q => q.id !== 'hero' && setLook(q.n, face(q))); setLook(me, row({ ...s.face, role: s.h.r })); const saved = live.get(s.id)
@@ -57,7 +57,7 @@ export default function Life({ onHome }) {
 }
 export const teamNow = s => C.tn(s, L.wearing(s))
 const trialEnd = s => { if (s.trial.total != null && s.trial.fr != null && s.h.reg) s.h.reg.mark = s.trial.total }
-function Hello({ s, m, onGo }) { return <div className="lf lf-hello" style={{ '--a': kit(s, m.key).c1, '--b': kit(s, m.key).c2 }}><main><h1>You are 17.</h1><p>You play for <b>{C.tn(s, m.key)}</b> in the {L.C.fmtD(s, 0, { month: 'long' })} heat, on a public ground, for nothing.</p><p>The first match of the year is on {C.fmtD(s, m.d)}, against {C.tn(s, m.opp)}.</p><Btn onClick={onGo}>Go to the ground</Btn></main></div> }
+function Hello({ s, m, onGo }) { return <div className="lf lf-hello" style={{ '--a': kit(s, m.key).c1, '--b': kit(s, m.key).c2 }}><main><h1>You are 17.</h1><p>You play for <b>{C.tn(s, m.key)}</b> on a public ground with trees for a boundary. Nobody gets paid.</p><p>The first match of the year is on {C.fmtD(s, m.d)}, against {C.tn(s, m.opp)}.</p><Btn onClick={onGo}>Go to the ground</Btn></main></div> }
 const crowd = q => q >= 64 ? 'Very hard to get into' : q >= 60 ? 'Hard to get into' : q >= 55 ? 'A fair chance' : 'Quicker way in, weaker side'
 function Where({ st, setSt, onBack, onDone }) {
   const [q, setQ] = useState(''), X = HOMES.filter(t => t.n.toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => a.n < b.n ? -1 : 1), t = st != null && STATES[st]

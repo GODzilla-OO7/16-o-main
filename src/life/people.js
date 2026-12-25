@@ -13,7 +13,7 @@ export const GN = { bat: ['batter', 'batters'], wk: ['keeper', 'keepers'], ar: [
 export const XI = { bat: 4, wk: 1, ar: 2, pace: 2, spin: 2 }, SQ = { bat: 5, wk: 2, ar: 3, pace: 3, spin: 3 }
 const SHAPE = ['opener', 'opener', 'middle-order', 'middle-order', 'wicket-keeper', 'all-rounder', 'all-rounder', 'pace-bowler', 'pace-bowler', 'spin-bowler', 'spin-bowler', 'middle-order', 'pace-bowler', 'all-rounder', 'spin-bowler', 'wicket-keeper', 'opener', 'pace-bowler', 'middle-order', 'spin-bowler', 'all-rounder', 'middle-order']
 export const shape = i => SHAPE[i % SHAPE.length]
-export function nameOf(r, key, used) { const [f, l] = NAMES[key] || NAMES.hindi; let n; for (let i = 0; i < 40; i++) { n = `${pick(r, f)} ${pick(r, l)}`; if (!TAKEN.has(n) && !used?.has(n)) break } used?.add(n); return n }
+export function nameOf(r, key, used) { const [f, l] = NAMES[key] || NAMES.hindi; let n; for (let i = 0; i < 40; i++) { n = `${pick(r, f)} ${pick(r, l)}`; if (!TAKEN.has(n) && !used?.has(n) && (i > 25 || !used?.has('~' + n.split(' ').at(-1)))) break } used?.add(n); used?.add('~' + n.split(' ').at(-1)); return n }
 /** q is the standard of the side: a good player for it is a few points above, the last man in a few below. */
 export function make(r, { id, names, q, role, age, used }) {
   const e = q + gauss(r) * 6, o = { id, n: nameOf(r, names, used), r: role, a: age, b: 10, w: 8, l: Math.round(gauss(r) * 5), f: 0 }
