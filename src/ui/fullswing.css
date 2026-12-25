@@ -1,0 +1,65 @@
+/* Full swing menu: the board. Dresses the package parts (swing.css) into the a1 screen. */
+.fsw { background: #0A1550; overflow: hidden; }
+.fsw > div:last-child {
+  display: flex; flex-direction: column; min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 0 calc(env(safe-area-inset-bottom, 0px) + 4px);
+}
+.fsw .sw-crowd { animation-duration: 18s; }
+
+/* The ball, out on the off side, behind the rows */
+.fsw-ball { position: absolute; left: -10px; top: 21dvh; width: 118px; z-index: 1; pointer-events: none; filter: drop-shadow(0 10px 16px rgba(3, 6, 28, .55)); }
+
+.fsw-top { position: relative; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 12px; }
+.fsw-mark { margin: 0; font-size: 3.1rem; letter-spacing: -.035em; }
+.fsw-streak { display: inline-flex; align-items: center; gap: .15rem; font-size: 1.15rem; font-weight: 900; color: #FFD450; text-shadow: 1px 2px 0 #0A1138; }
+.fsw-streak .ui-icon { width: 1.05em; height: 1.05em; }
+.fsw-gap { flex: 1; }
+.fsw .sw-btn.sm { font-size: 1.05rem; min-height: 46px; }
+.fsw .sw-btn.fsw-cog { padding: .2rem .75rem; }
+.fsw-cog .sw-go { display: none; }
+
+.fsw-mid { flex: 1; min-height: 10px; }
+
+.fsw .sw-reel { flex: none; height: 336px; margin: 0 0 4px; }
+.fsw .sw-row b { font-size: 3.4rem; }
+
+.fsw-cta { position: relative; z-index: 6; padding: 6px 14px 0; }
+.fsw-cta .sw-btn.big { min-height: 74px; font-size: 2.05rem; }
+
+.fsw-foot { position: relative; z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .7rem; margin: 9px 12px 0; font-size: .72rem; font-weight: 700; font-style: normal; color: #AEB9EE; text-align: center; }
+.fsw-off { color: #FFD450; }
+
+/* Sheets: the second level of a row, on the same screen. */
+.fsw-scrim { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: flex-end; justify-content: center; background: rgba(4, 8, 34, .74); }
+.fsw-sheet {
+  width: 100%; max-width: 430px; max-height: 88dvh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; outline: none;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: #0A1138; border-top: 4px solid #FFA03A;
+  animation: fsw-up .22s var(--sw-ease) both;
+}
+@keyframes fsw-up { from { transform: translateY(20px); opacity: .55 } }
+.fsw-sheet header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fsw-x { width: 44px; height: 44px; display: grid; place-items: center; flex: none; border: 0; border-radius: 3px; background: #fff; color: #0A1138; cursor: pointer; box-shadow: 0 4px 0 #D5DBFF; }
+.fsw-x .ui-icon { width: 22px; height: 22px; }
+.fsw-x:focus-visible { outline: 3px solid var(--sw-gold); outline-offset: 3px; }
+
+.fsw-item { display: flex; flex-direction: column; gap: .12rem; padding: .7rem 1rem; --d: 5px; }
+.fsw-item .sw-p { font-size: 1.5rem; }
+.fsw-item .sw-s { color: rgba(255, 255, 255, .8); }
+.fsw-item.t-white .sw-s { color: rgba(10, 17, 56, .72); }
+.fsw-item:focus-visible { outline: 3px solid var(--sw-gold); outline-offset: 3px; }
+
+.fsw-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .85rem; }
+.fsw-steps li { display: flex; gap: .7rem; align-items: flex-start; }
+.fsw-steps .ui-icon { width: 26px; height: 26px; flex: none; margin-top: 2px; color: #FFD450; }
+.fsw-steps b { font-size: 1.25rem; }
+.fsw-steps p { margin: .1rem 0 0; font-size: 1rem; font-weight: 600; font-style: normal; color: #C9D2FF; }
+
+@media (max-height: 720px) {
+  .fsw .sw-reel { height: 300px; }
+  .fsw-mark { font-size: 2.7rem; }
+  .fsw-cta .sw-btn.big { min-height: 68px; }
+}
+
+.fsw-badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #FFC21A; color: #0A1138; font-size: .74rem; font-style: normal; font-weight: 900; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px #0A1550; }

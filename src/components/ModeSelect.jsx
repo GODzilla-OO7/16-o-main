@@ -19,7 +19,7 @@ const TOURNAMENTS = [
   { id: 't20-wc', name: 'T20', sub: 'World Cup',               icon: 'bolt',   cls: 't20' },
 ]
 
-const STEPS = [
+export const STEPS = [
   { icon: 'spin',   title: 'Spin and draft',        body: 'Each spin lands on a real squad from history. Pick one player, then spin again until you have eleven. Rerolls are limited.' },
   { icon: 'user',   title: 'Pick a coach',          body: 'One last spin. A coach who has won this tournament makes the whole team stronger.' },
   { icon: 'bat',    title: 'Bat with a swipe',      body: 'Swipe where you want to hit. Time it as the ball arrives: early or late gives the fielders a chance.' },

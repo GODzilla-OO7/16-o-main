@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, Component, lazy, Suspense } from 'react'
 import { MODE_CONFIG, POSITIONS } from './data/players.js'
 import ModeSelect from './components/ModeSelect.jsx'
+import FullSwingMenu from './ui/FullSwingMenu.jsx'
+
 import DraftSettings from './components/DraftSettings.jsx'
 import ManagerSelect from './components/ManagerSelect.jsx'
 import WheelSpin from './components/WheelSpin.jsx'
@@ -22,6 +24,8 @@ import { useAuth, saveGameResult, saveAwards, fetchProfile, incrementTotalPlays,
 import { generateTournament } from './utils/sharedTournament.js'
 import { getSupabase } from './lib/supabase.js'
 import { resolveShortUrl } from './lib/shortUrl.js'
+// The Full swing board is the menu on this branch. ?menu=classic keeps the old menu one tap away for comparison.
+const CLASSIC_MENU = /[?&]menu=classic/.test(typeof location === 'undefined' ? '' : location.search)
 
 // Screens most players never open load on demand, so the home screen starts faster.
 function lazyScreen(load) {
@@ -1009,7 +1013,7 @@ export default function App() {
   if (phase === 'menu')     return (
     <>
       {askNew && <ConfirmLeaveModal message={`You have a ${savedSeason?.label ?? 'season'} in progress (${savedSeason?.w}-${savedSeason?.l}). It is only replaced if you play your new XI's matches.`} onYes={() => { const m = askNew; setAskNew(null); seasonModeRef.current = false; handleModeSelect(m) }} onNo={() => setAskNew(null)} />}
-      <ModeSelect
+      {CLASSIC_MENU ? <ModeSelect
         onCareer={() => setCareer(true)}
         onStory={() => setStory({})}
         onPlayNow={() => setQuickDraft(true)}
@@ -1017,10 +1021,10 @@ export default function App() {
         savedSeason={savedSeason}
         onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}
         onSeason={async () => {
-          const { loadSeason } = await import('./season/store.js')
-          const saved = await loadSeason(user)
-          if (saved) { setSeasonDraft(null); setPhase('season') }
-          else { seasonModeRef.current = true; handleModeSelect('ipl') }
+        const { loadSeason } = await import('./season/store.js')
+        const saved = await loadSeason(user)
+        if (saved) { setSeasonDraft(null); setPhase('season') }
+        else { seasonModeRef.current = true; handleModeSelect('ipl') }
         }}
         onH2H={() => setShowH2H(true)}
         onDailyChallenge={() => setShowDailyChallenge(true)}
@@ -1035,7 +1039,33 @@ export default function App() {
         newAwards={newAwards}
         streak={streak}
         streakBonus={streakBonus}
-      />
+      /> : <FullSwingMenu
+        onCareer={() => setCareer(true)}
+        onStory={() => setStory({})}
+        onPlayNow={() => setQuickDraft(true)}
+        onLocker={() => setShowLocker(true)}
+        savedSeason={savedSeason}
+        onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}
+        onSeason={async () => {
+        const { loadSeason } = await import('./season/store.js')
+        const saved = await loadSeason(user)
+        if (saved) { setSeasonDraft(null); setPhase('season') }
+        else { seasonModeRef.current = true; handleModeSelect('ipl') }
+        }}
+        onH2H={() => setShowH2H(true)}
+        onDailyChallenge={() => setShowDailyChallenge(true)}
+        onWeeklyCup={() => setShowWeeklyCup(true)}
+        onFriendsCup={() => setShowFriendsCup(true)}
+        onLiveCup={() => setShowLiveCup(true)}
+        user={user}
+        onSignIn={() => setShowAuth(true)}
+        onGoogleSignIn={signInWithGoogle}
+        onAccount={() => setShowUserProfile(true)}
+        onMedals={() => { setNewAwards([]); setShowProfile(true) }}
+        newAwards={newAwards}
+        streak={streak}
+        streakBonus={streakBonus}
+      />}
       {profileBtn}
       {globalOverlays}
     </>
