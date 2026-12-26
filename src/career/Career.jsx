@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, lazy, 
 import '../story/story.css'
 import './career.css'
 import './hub.css'
-import Hub, { Start, Menu, Teams, Bars } from './Hub.jsx'
+import Hub, { Menu, Teams, Bars } from './Hub.jsx'
 import { Doors, MakeManager, Desk, ManagerDesk } from './Desk.jsx'
 import { migrate, simRound, xiOf, winChance } from './economy.js'
 import { opponentXI } from '../season/engine.js'
@@ -12,7 +12,7 @@ import { PERKS, mission } from '../story/data.js'
 import { SKIN, setLook } from '../match3d/looks.js'
 import { Burst } from '../ui/Burst.jsx'
 import { teamStyle } from '../ui/teams.js'
-import { NATIONS, IPL, OPT, HAIR_W, DEF, row, kitFor, load, store, clamp, first, ok, pick, foe, mine, say, beside, squad, rivals, live, fixtures, table, record, saves } from './core.js'
+import { NATIONS, IPL, OPT, HAIR_W, DEF, row, kitFor, load, store, clamp, ok, pick, foe, mine, say, beside, squad, rivals, live, fixtures, table, record, saves } from './core.js'
 import { audio } from '../match3d/audio.js'
 import Face, { FixFace, warmFaces } from './Face.jsx'
 import { figure, shotOf } from './stage.js'
@@ -44,15 +44,15 @@ const Cup = () => <svg viewBox="0 0 200 240" className="cr-cup" aria-hidden="tru
 // ── Create a player ──────────────────────────────────────────────────────
 /** Make a player, or change how yours looks (`init`). */
 function Create({ onDone, onHome, init }) {
-  const [p, setP] = useState(() => init ? { ...DEF, ...init } : DEF), [fn, setFn] = useState(init ? first(init.name) : ''), [ln, setLn] = useState(init ? init.name.trim().split(' ').slice(1).join(' ') : ''), [err, setErr] = useState(false), [tab, setTab] = useState(0), snap = useRef(null), set = (k, v) => { audio.unlock(); audio.play('ui_tap'); setP(q => ({ ...q, [k]: v })) }
+  const [p, setP] = useState(() => init ? { ...DEF, ...init } : DEF), [nm, setNm] = useState(init ? init.name : ''), [err, setErr] = useState(false), [tab, setTab] = useState(0), snap = useRef(null), set = (k, v) => { audio.unlock(); audio.play('ui_tap'); setP(q => ({ ...q, [k]: v })) }
   const Chips = ({ k, list, val = p[k] }) => <div className="cr-chips">{list.map(o => { const [id, n, s] = Array.isArray(o) ? o : [o, o]; return <button key={id} className={val === id ? 'on' : ''} aria-pressed={val === id} onClick={() => set(k, id)}>{n}{s && <small>{s}</small>}</button> })}</div>
-  const full = `${fn} ${ln}`.trim().replace(/\s+/g, ' '), named = fn.trim() && ln.trim()
+  const full = nm.trim().replace(/\s+/g, ' '), named = full.length > 1
   const go = () => { if (!named) { setTab(0); return setErr(true) } const q = { ...p, name: full }; q.face_ = snap.current?.(); setLook(q.name, row(q)); audio.play('slot_win'); onDone(q) }
   const T = init ? ['You', 'Hair', 'Face', 'Body'] : ['You', 'Hair', 'Face', 'Body', 'Team'], end = T.length - 1
   return <div className="st cr-make"><header><button className="ui-link" onClick={onHome}>{init ? 'Cancel' : 'Back'}</button><h1>{init ? 'Edit appearance' : 'Create your player'}</h1></header>
     <div className="cr-main"><div className="cr-stage"><Suspense fallback={null}><Preview row={row(p)} kit={kitFor(p.team)} name={full || 'You'} no={p.no} close={tab === 2 ? 2 : tab === 1 ? 1 : 0} snap={snap} /></Suspense></div>
       <div className="cr-side"><nav>{T.map((t, i) => <button key={t} className={tab === i ? 'on' : ''} onClick={() => { audio.play('ui_swipe'); setTab(i) }}>{t}</button>)}</nav><div className="cr-form">
-        {tab === 0 && <><div className="cr-chips two">{[['m', 'Man'], ['w', 'Woman']].map(([v, n]) => <button key={v} className={p.sex === v ? 'on' : ''} aria-pressed={p.sex === v} onClick={() => { audio.unlock(); audio.play('ui_swipe'); setP(q => q.sex === v ? q : { ...q, sex: v, hair: v === 'w' ? 'highpony' : 'fade', beard: v === 'w' ? 'none' : 'stubble', height: v === 'w' ? 170 : 182, build: 'lean' }) }}>{n}</button>)}</div><div className="cr-two"><label>First name<input value={fn} maxLength={13} autoComplete="off" onChange={e => { setFn(e.target.value); setErr(false) }} /></label><label>Last name<input value={ln} maxLength={15} autoComplete="off" onChange={e => { setLn(e.target.value); setErr(false) }} /></label></div>{err && <p className="hb-err" role="alert">Fill in both names.</p>}{!init && <><h3>Age</h3><Chips k="age" list={OPT.age} /><h3>What you do</h3><Chips k="role" list={OPT.role} /></>}<h3>Plays</h3><Chips k="hand" list={OPT.hand} /><label>Shirt number<input type="number" inputMode="numeric" min="1" max="99" value={p.no} onChange={e => setP({ ...p, no: Math.max(1, Math.min(99, +e.target.value || 1)) })} /></label></>}
+        {tab === 0 && <><div className="cr-chips two">{[['m', 'Man'], ['w', 'Woman']].map(([v, n]) => <button key={v} className={p.sex === v ? 'on' : ''} aria-pressed={p.sex === v} onClick={() => { audio.unlock(); audio.play('ui_swipe'); setP(q => q.sex === v ? q : { ...q, sex: v, hair: v === 'w' ? 'highpony' : 'fade', beard: v === 'w' ? 'none' : 'stubble', height: v === 'w' ? 170 : 182, build: 'lean' }) }}>{n}</button>)}</div>{init ? <p className="cr-nm">You are <b>{full}</b>. The name is yours for the career; only the look changes here.</p> : <label>Your name<input value={nm} maxLength={26} autoComplete="off" placeholder="Kabir Rao" onChange={e => { setNm(e.target.value); setErr(false) }} /></label>}{err && <p className="hb-err" role="alert">Give yourself a name first.</p>}{!init && <><h3>Age</h3><Chips k="age" list={OPT.age} /><h3>What you do</h3><Chips k="role" list={OPT.role} /></>}<h3>Plays</h3><Chips k="hand" list={OPT.hand} /><label>Shirt number<input type="number" inputMode="numeric" min="1" max="99" value={p.no} onChange={e => setP({ ...p, no: Math.max(1, Math.min(99, +e.target.value || 1)) })} /></label></>}
         {tab === 1 && <><h3>Hairstyle</h3><Chips k="hair" list={p.sex === 'w' ? HAIR_W : OPT.hair} /><h3>Hair colour</h3><div className="cr-dots">{OPT.hc.map(([id, col]) => <button key={id} aria-label={id} aria-pressed={p.hc === id} className={p.hc === id ? 'on' : ''} style={{ background: col }} onClick={() => set('hc', id)} />)}</div>{p.sex !== 'w' && <><h3>Facial hair</h3><Chips k="beard" list={OPT.beard} /></>}</>}
         {tab === 2 && <><h3>Skin</h3><div className="cr-dots">{SKIN.map((col, i) => <button key={col} aria-label={`Skin tone ${i + 1}`} aria-pressed={p.skin === i + 1} className={p.skin === i + 1 ? 'on' : ''} style={{ background: col }} onClick={() => set('skin', i + 1)} />)}</div><h3>Face shape</h3><Chips k="face" list={OPT.face} /><h3>Nose</h3><Chips k="nose" list={OPT.nose} /></>}
         {tab === 3 && <><h3>Build</h3><Chips k="build" list={OPT.build} /><h3>Height: {p.height} cm</h3><input type="range" aria-label="Height" min="155" max="204" value={p.height} onChange={e => setP({ ...p, height: +e.target.value })} /><h3>Extras</h3><div className="cr-chips">{OPT.extra.map(([id, n]) => <button key={id} className={p.extra.includes(id) ? 'on' : ''} aria-pressed={p.extra.includes(id)} onClick={() => set('extra', p.extra.includes(id) ? p.extra.filter(x => x !== id) : [...p.extra, id])}>{n}</button>)}</div></>}

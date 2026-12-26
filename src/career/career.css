@@ -45,6 +45,8 @@
 .st-pick.cr-review { justify-content: flex-start; padding-top: calc(env(safe-area-inset-top) + 26px); padding-bottom: 40px; }
 
 .cr-form .cr-two label { margin-top: 0 !important; } .cr-form .cr-two { margin-top: 14px; }
+/* The name is given once, at creation. Editing the look shows it back instead of asking again. */
+.cr-form .cr-nm { margin: 14px 0 0; font-size: 14px; line-height: 1.35; color: #c3caea; } .cr-form .cr-nm b { color: #fff; font-weight: 700; }
 /* Someone is always on screen: a small portrait beside the name when the camera is elsewhere, or when the choices need the room. */
 .st-inset { position: relative; display: block; width: 66px; height: 66px; border-radius: 50%; overflow: hidden; background: #2b3da3; border: 3px solid var(--saffron); box-sizing: border-box; } .st-inset img { position: absolute; width: 175%; left: -37%; top: -28%; } .nar .st-inset { border-color: #8f9be0; }
 .cr-cine .st-say.ins { padding-left: 100px; } .st-say.ins .st-inset { position: absolute; left: 20px; top: 18px; } @media (min-width: 820px) { .cr-cine .st-say.ins { padding-left: 120px; } }
