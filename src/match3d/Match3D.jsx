@@ -14,6 +14,7 @@ import * as Sim from './sim.js'
 import * as F from './field.js'
 import { audio } from './audio.js'
 import { Juice, buzz } from './juice.js'
+import Coin from './Coin.jsx'
 import { locker, saveLocker, userKit, oppKit, trailCol, DIFF } from './locker.js'
 import { newInnings, simInnings, applyBall, startOverIfNeeded, oversText, matchOutcome, teamStrength, batRating, bowlRating, prepareSuperOver } from '../season/engine.js'
 import { stopMusic, startMusic } from '../utils/audioEngine.js'
@@ -28,7 +29,7 @@ export const Chips = ({ balls }) => <span className="m3-chips">{balls.map((l, i)
 
 export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, stage = 'Exhibition', ratingType, mods, overs: oversProp, story, onDone, onQuit }) {
   const cv = useRef(null), jc = useRef(null), pipEl = useRef(null), G = useRef(null), coinEl = useRef(null)
-  const [ui, setUi] = useState({ phase: 'load', pct: 'Building the stadium' }), [, tick] = useState(0), [pop, setPop] = useState(null), [menu, setMenu] = useState(false), [say, setSay] = useState(null), [loft, setLoft] = useState(!!story && story.kind !== 'survive'), loftR = useRef(!!story && story.kind !== 'survive'), [mode, setMode] = useState('auto'), modeR = useRef('auto'), [teach, setTeach] = useState(false), [fieldOpen, setFieldOpen] = useState(false), [shift, setShift] = useState(null)
+  const [ui, setUi] = useState({ phase: 'load', pct: 'Building the stadium' }), [, tick] = useState(0), [pop, setPop] = useState(null), [menu, setMenu] = useState(false), [say, setSay] = useState(null), [loft, setLoft] = useState(!!story && story.kind !== 'survive'), loftR = useRef(!!story && story.kind !== 'survive'), [mode, setMode] = useState('auto'), modeR = useRef('auto'), [tossed, setTossed] = useState(false), [teach, setTeach] = useState(false), [fieldOpen, setFieldOpen] = useState(false), [shift, setShift] = useState(null)
   const patch = useCallback(p => setUi(u => ({ ...u, ...p })), []), redraw = useCallback(() => tick(x => x + 1), [])
   useEffect(() => { loftR.current = loft; modeR.current = mode }, [loft, mode])
 
@@ -357,7 +358,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   const nextMode = () => { audio.play('ui_tap'); if (canFlick()) setMode(m => ({ auto: 'big', big: 'ground', ground: 'auto' })[m]); else setLoft(v => !v) }
   const toggleMenu = v => { const g = G.current; setMenu(v); g.menuOpen = v; g.paused = v; if (!v && g.pend) { const f = g.pend; g.pend = null; f() } }
 
-  const g = G.current, inn = g?.inn, P = ui.phase, L = locker(), code = n => n === userName ? 'YOU' : teamStyle(n).code
+  const g = G.current, inn = g?.inn, P = ui.phase, L = locker(), code = n => n === userName ? 'YOU' : teamStyle(n).code, needToss = !!story && !story.resume && !story.turn
   return (
     <div className={`m3 ${g?.fever > 0 ? 'fever' : ''}`} onClickCapture={() => flickR.current?.ask()}>
       <canvas ref={cv} className="m3-gl" />
@@ -372,7 +373,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
       {pop && <div key={pop.id} className={`m3-pop ${pop.cls}`} aria-live="polite"><b data-t={pop.t} style={pop.t.length > 5 && !/tim|small/.test(pop.cls) ? { fontSize: `clamp(2.6rem, ${Math.round(158 / pop.t.length)}vw, 11rem)` } : undefined}>{pop.t}</b>{pop.sub && <span>{pop.sub}</span>}</div>}
       {P === 'load' && <Loading oppName={oppName} stage={stage} msg={ui.pct} />}
       {P === 'error' && <div className="m3-sheet"><h2>The 3D match could not start</h2><p>This device or browser may not support WebGL. {ui.err}</p><button className="sx sx-btn" onClick={onQuit}>Go back</button></div>}
-      {P === 'toss' && story && <div className="m3-sheet"><small>{stage} · v {oppName}</small><h2>{story.resume ? 'Match in progress' : story.turn ? `${story.turn.k === 'bat' ? 'Bat' : 'Bowl'} over ${story.turn.over} first` : mission(story)}</h2>{story.turn && <p><b>{story.turn.k === 'bat' ? `Beat ${story.turn.par} runs` : `Keep them under ${story.turn.par}`}</b> and the finish gets easier. Then: {mission(story).toLowerCase()}.</p>}<p>{{ chase: `Look at the map for a gap with no fielders. ${WHEN()}, ${air === 'on' ? 'flick your finger that way in the air. A faster flick hits harder.' : HOW.that} Any direction works, even behind you.`, survive: 'You are batting. Do not get out. Ground shots are safer than big hits.', defend: `Pick a ball. ${bowlHow(air === 'on')}`, hunt: `Pick the ball the batter hates. ${bowlHow(air === 'on')}` }[story.turn ? (story.turn.k === 'bat' ? 'chase' : 'defend') : story.kind]}</p><button className="sx sx-btn" onClick={() => { audio.unlock(); audio.play('ui_confirm'); story.resume ? storyResume() : storyBegin() }}>{story.resume ? 'Carry on' : (story.turn ? story.turn.k === 'bat' : story.kind === 'chase' || story.kind === 'survive') ? 'Walk out to bat' : 'Take the ball'}</button>{canAir && <AirSetup air={air} A={airR.current} onToggle={airOn} />}{(air === 'on' || !isPhone || hasMotion) && <button className="ui-link" onClick={() => setTeach(true)}>Teach it your flick</button>}<button className="ui-link" onClick={onQuit}>Back</button></div>}
+      {P === 'toss' && story && <div className="m3-sheet"><small>{stage} · v {oppName}</small><h2>{story.resume ? 'Match in progress' : story.turn ? `${story.turn.k === 'bat' ? 'Bat' : 'Bowl'} over ${story.turn.over} first` : mission(story)}</h2>{story.turn && <p><b>{story.turn.k === 'bat' ? `Beat ${story.turn.par} runs` : `Keep them under ${story.turn.par}`}</b> and the finish gets easier. Then: {mission(story).toLowerCase()}.</p>}<p>{{ chase: `Look at the map for a gap with no fielders. ${WHEN()}, ${air === 'on' ? 'flick your finger that way in the air. A faster flick hits harder.' : HOW.that} Any direction works, even behind you.`, survive: 'You are batting. Do not get out. Ground shots are safer than big hits.', defend: `Pick a ball. ${bowlHow(air === 'on')}`, hunt: `Pick the ball the batter hates. ${bowlHow(air === 'on')}` }[story.turn ? (story.turn.k === 'bat' ? 'chase' : 'defend') : story.kind]}</p>{needToss && <StoryToss oppName={oppName} bat={story.kind === 'chase' || story.kind === 'survive'} onLanded={() => setTossed(true)} />}{(!needToss || tossed) && <button className="sx sx-btn" onClick={() => { audio.unlock(); audio.play('ui_confirm'); story.resume ? storyResume() : storyBegin() }}>{story.resume ? 'Carry on' : (story.turn ? story.turn.k === 'bat' : story.kind === 'chase' || story.kind === 'survive') ? 'Walk out to bat' : 'Take the ball'}</button>}{canAir && <AirSetup air={air} A={airR.current} onToggle={airOn} />}{(air === 'on' || !isPhone || hasMotion) && <button className="ui-link" onClick={() => setTeach(true)}>Teach it your flick</button>}<button className="ui-link" onClick={onQuit}>Back</button></div>}
       {P === 'toss' && !story && <Toss userName={userName} oppName={oppName} stage={stage} g={g} onGo={v => { audio.unlock(); audio.play('ui_confirm'); begin(v) }} onQuit={onQuit} />}
       {P === 'sim' && <div className="m3-feed"><p>{g.mine ? 'Your batters play on' : 'Your bowlers carry on'}</p><small>Highlights until {ui.to >= g.total ? 'the end of the innings' : `over ${ui.to + 1}, when you take over again`}</small>{ui.feed.slice(-4).map(f => <div key={f.n} className={g.clip?.n === f.n ? 'now' : ''}><em>{f.n}</em><Chips balls={f.balls} /><b>{f.score}</b></div>)}<small>Tap to skip</small></div>}
       {P === 'pick' && <div className="m3-sheet low"><h2>Who bowls over {Math.floor(((inn.b0 || 0) + inn.balls) / 6) + 1}?</h2><p>{inn.target ? `${inn.target - inn.runs} needed off ${inn.maxBalls - inn.balls}` : `${inn.runs}/${inn.wkts}`}</p><div className="m3-list">{ui.opts.map((b, i) => <button key={b.k} className="m3-row" onClick={() => pickBowler(b.k)}><i>{lookFor(b.name).number}</i><span><b>{b.name}</b><small>{b.role === 'spin-bowler' ? 'Spin' : lookFor(b.name).bowl === 'fast' ? 'Fast' : ['off', 'leg', 'slow', 'chinaman'].includes(lookFor(b.name).bowl) ? 'Spin' : 'Pace'} · {b.wkts}/{b.runs} ({oversText(b.balls)})</small></span><em>{Math.round(b.r)}</em></button>)}</div></div>}
@@ -422,16 +423,32 @@ function Hud({ g, inn, code, coinEl, onMenu, userName }) {
   </header>
 }
 function Loading({ oppName, stage, msg }) { return <div className="m3-load"><small>{stage}</small><h1><span>Your XI</span><i>v</i><span>{oppName}</span></h1><div className="m3-bar"><div /></div><p>{msg}</p></div> }
+/** Heads or tails: the call decides the toss, and the coin lands on the side it fell. */
+function useCoin(after) {
+  const [st, setSt] = useState('call'), [call, setCall] = useState(null), [res, setRes] = useState(null)
+  const go = c => { if (st !== 'call') return; audio.unlock(); audio.play('coin'); const r = Math.random() < .5 ? 'heads' : 'tails'; setCall(c); setRes(r); setSt('flip'); setTimeout(() => { setSt('done'); audio.play(r === c ? 'slot_win' : 'ui_tap'); after?.() }, 1550) }
+  return { st, call, res, go, won: !!call && call === res }
+}
+const FACE_WORD = res => res === 'heads' ? 'Heads' : 'Tails'
 function Toss({ userName, oppName, stage, g, onGo, onQuit }) {
-  const [st, setSt] = useState('call'), [won, setWon] = useState(false), [opp, setOpp] = useState(false), S = g.set
-  const call = () => { audio.unlock(); audio.play('coin'); setSt('flip'); setTimeout(() => { const w = Math.random() < .55; setWon(w); setOpp(Math.random() < .5); setSt('done'); audio.play(w ? 'slot_win' : 'ui_tap') }, 1250) }
+  const [opp, setOpp] = useState(false), S = g.set, { st, res, go, won } = useCoin(() => setOpp(Math.random() < .5))
   return <div className="m3-sheet"><small>{stage} · {STADIUMS.find(s => s.id === S.stadium)?.name} · {g.total} overs, you play {Math.min(S.play, g.total)} each innings</small><h2>{userName} v {oppName}</h2>
-    <div className={`m3-flip ${st}`}><div><b>16</b><b>0</b></div></div>
-    {st === 'call' && <div className="m3-two"><button className="sx sx-btn" onClick={call}>Heads</button><button className="sx sx-btn" onClick={call}>Tails</button></div>}
+    <Coin state={st} result={res} />
+    {st === 'call' && <><p>Call it.</p><div className="m3-two"><button className="sx sx-btn" onClick={() => go('heads')}>Heads</button><button className="sx sx-btn" onClick={() => go('tails')}>Tails</button></div></>}
     {st === 'flip' && <p>In the air…</p>}
-    {st === 'done' && won && <><p>You won the toss</p><div className="m3-two"><button className="sx sx-btn lime" onClick={() => onGo(true)}>Bat first</button><button className="sx sx-btn" onClick={() => onGo(false)}>Bowl first</button></div></>}
-    {st === 'done' && !won && <><p>{oppName} won the toss and chose to {opp ? 'bowl' : 'bat'}</p><button className="sx sx-btn" onClick={() => onGo(opp)}>{opp ? 'Go and bat' : 'Take the field'}</button></>}
+    {st === 'done' && won && <><p role="status">{FACE_WORD(res)}. You won the toss.</p><div className="m3-two"><button className="sx sx-btn lime" onClick={() => onGo(true)}>Bat first</button><button className="sx sx-btn" onClick={() => onGo(false)}>Bowl first</button></div></>}
+    {st === 'done' && !won && <><p role="status">{FACE_WORD(res)}. {oppName} won the toss and chose to {opp ? 'bowl' : 'bat'}.</p><button className="sx sx-btn" onClick={() => onGo(opp)}>{opp ? 'Go and bat' : 'Take the field'}</button></>}
     <button className="ui-link" onClick={onQuit}>Leave match</button></div>
+}
+/** The same coin before a career or story match, where the innings are already written. */
+function StoryToss({ oppName, bat, onLanded }) {
+  const { st, res, go, won } = useCoin(onLanded)
+  return <>
+    <Coin state={st} result={res} />
+    {st === 'call' && <><p>Call it.</p><div className="m3-two"><button className="sx sx-btn" onClick={() => go('heads')}>Heads</button><button className="sx sx-btn" onClick={() => go('tails')}>Tails</button></div></>}
+    {st === 'flip' && <p>In the air…</p>}
+    {st === 'done' && <p role="status">{FACE_WORD(res)}. {won ? `You won the toss and chose to ${bat ? 'bat' : 'bowl'}.` : `${oppName} won the toss and chose to ${bat ? 'bowl' : 'bat'}.`}</p>}
+  </>
 }
 const objective = (g, i, s) => { const b = i.maxBalls - i.balls, w = i.wkts - g.w0; return g.goal ? 'Target done. Enjoy it' : s.kind === 'chase' ? `${Math.max(0, i.target - i.runs)} needed off ${b}` : s.kind === 'defend' ? `They need ${i.target - i.runs} off ${b}` : s.kind === 'hunt' ? `${s.need - w} wicket${s.need - w > 1 ? 's' : ''} to get, ${b} balls` : `Survive ${b} more` }
 const WHEN = () => locker().set.ring === false ? 'As the ball reaches your bat' : 'When the white ring shrinks onto the green one'
