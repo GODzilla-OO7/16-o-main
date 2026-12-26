@@ -107,3 +107,33 @@ button.m3-rep { border: 0; cursor: pointer; z-index: 20; } .m3-rep small { displ
 @keyframes m3-gone { to { opacity: 0; visibility: hidden; } } .m3-once, .m3-freeze, .m3-obj { animation: m3-gone .4s 4s forwards; } .m3-once, .m3-once *, .m3-freeze, .m3-freeze *, .m3-obj { pointer-events: none !important; }
 .m3-ctl .m3-once { align-self: center; }
 .m3-feed .now { background: rgba(184, 242, 60, .16); box-shadow: -14px 0 0 rgba(184, 242, 60, .16), 14px 0 0 rgba(184, 242, 60, .16); }
+
+/* Field map: the captain's view between balls */
+.m3-fbtn { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 5px; background: rgba(10, 15, 44, .88); color: var(--flood); transform: skewX(var(--shear)); box-shadow: inset 0 0 0 2px rgba(150, 170, 255, .35); cursor: pointer; }
+.m3-fbtn > span { transform: skewX(8deg); display: flex; align-items: baseline; gap: 8px; font: italic 800 1.15rem/1 var(--display); }
+.m3-fbtn small { color: var(--mute); font: 400 .78rem/1 'Barlow', system-ui, sans-serif; }
+.m3-fbtn svg { width: 24px; height: 24px; fill: none; stroke: var(--lime); stroke-width: 1.8; flex: none; }
+.m3-fbtn:active { background: var(--lime); color: var(--ink); } .m3-fbtn:active svg { stroke: var(--ink); }
+.m3-sheet.field { gap: 10px; padding-top: 18px; }
+.m3-sheet.field h2 { font-size: 1.85rem; }
+.m3-fmap { background: radial-gradient(circle at 50% 44%, #17502a, #0a2413 72%); border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
+.m3-fmap svg { display: block; width: 100%; height: auto; touch-action: none; }
+.m3-fg { fill: rgba(26, 106, 51, .55); }
+.m3-frope { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 1.4; }
+.m3-fring { fill: none; stroke: rgba(255, 255, 255, .3); stroke-width: .9; stroke-dasharray: 2.6 2.6; }
+.m3-fpitch { fill: #d9bf8c; }
+.m3-fbat { fill: var(--sky); stroke: var(--ink); stroke-width: 1; }
+.m3-fix { fill: #7d89c4; stroke: var(--ink); stroke-width: 1.1; } .m3-fix.k { fill: var(--sky); }
+.m3-fgrp { cursor: grab; } .m3-fgrp:active { cursor: grabbing; }
+.m3-fman { fill: var(--gold); stroke: var(--ink); stroke-width: 1.6; }
+.m3-fgrp.on .m3-fman { fill: var(--lime); stroke: #fff; stroke-width: 2; }
+.m3-flab { fill: #fff; font: 700 3.3px 'Barlow', system-ui, sans-serif; text-anchor: middle; paint-order: stroke; stroke: rgba(5, 8, 30, .9); stroke-width: 1.3px; pointer-events: none; }
+.m3-fguide { stroke: var(--lime); stroke-width: 1; stroke-dasharray: 3 2.4; }
+.m3-finfo { display: flex; flex-direction: column; gap: 2px; font-size: .84rem; line-height: 1.25; color: #c5cdf5; min-height: 2.5em; }
+.m3-finfo b { color: var(--flood); font: italic 800 1rem/1.1 var(--display); }
+.m3-fside { fill: rgba(255, 255, 255, .45); font: 700 4px 'Barlow', system-ui, sans-serif; text-anchor: middle; }
+.m3-shift { position: absolute; z-index: 18; left: 50%; translate: -50% 0; top: calc(env(safe-area-inset-top) + 148px); max-width: min(94vw, 400px); display: flex; flex-direction: column; gap: 1px; padding: 7px 16px 8px; background: rgba(8, 12, 38, .94); border-left: 5px solid var(--lime); animation: m3-shiftin .35s var(--out) both; pointer-events: none; }
+.m3-shift b { font: italic 900 1.05rem/1 var(--display); color: var(--lime); letter-spacing: .02em; text-transform: uppercase; }
+.m3-shift span { font-size: .92rem; line-height: 1.25; color: #fff; }
+@keyframes m3-shiftin { 0% { opacity: 0; translate: -50% -14px; } }
+@media (min-width: 800px) { .m3-shift { top: calc(env(safe-area-inset-top) + 152px); } }
