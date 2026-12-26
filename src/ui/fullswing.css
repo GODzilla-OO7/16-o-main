@@ -5,7 +5,7 @@
    have at 900 wide, so the extra room goes to the ground either side and not into the type. */
 @media (min-width: 700px) {
   .fsw { max-width: none; }
-  .fsw-top, .fsw-reelwrap, .fsw-cta, .fsw-foot { width: 100%; max-width: 900px; margin-inline: auto; }
+  .fsw-top, .fsw-reelwrap, .fsw-cta { width: 100%; max-width: 900px; margin-inline: auto; }
   .fsw .sw-reel { height: 384px; }
   .fsw .sw-row b { font-size: clamp(3.35rem, min(4.6vw, 41.4px), 4.2rem); }
   .fsw .sw-row em { font-size: clamp(1.25rem, 1.75vw, 1.6rem); }
