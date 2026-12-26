@@ -49,7 +49,7 @@ export function MakeManager({ onHome, onDone }) {
 }
 
 // ── the player's desk ────────────────────────────────────────────────────
-const SECTIONS = [['money', 'Money'], ['spend', 'Spend'], ['agent', 'Agent'], ['train', 'Training'], ['market', 'Transfers'], ['goals', 'Goals'], ['record', 'Record']]
+const SECTIONS = [['money', 'Money'], ['spend', 'Spend'], ['agent', 'Agent'], ['train', 'Train'], ['market', 'Moves'], ['goals', 'Goals'], ['record', 'Record']]
 
 export function Desk({ c, put, onHome, onBack, onSave, saved }) {
   const [s, setS] = useState('money')

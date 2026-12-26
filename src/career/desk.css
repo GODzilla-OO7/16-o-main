@@ -13,8 +13,8 @@
 .dk-make .cr-form { padding-bottom: 40px; }
 
 .dk-page { padding-bottom: 44px; }
-.dk-seg { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
-.dk-seg button { flex: none; min-height: 36px; padding: 0 13px; border: 0; border-radius: 5px; cursor: pointer;
+.dk-seg { display: flex; gap: 3px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
+.dk-seg button { flex: 1 0 auto; min-height: 36px; padding: 0 6px; font-size: 12.5px; border: 0; border-radius: 5px; cursor: pointer;
   background: rgba(150, 170, 255, .1); color: #C5CDF5; font: italic 900 14px/1 var(--display); }
 .dk-seg button.on { background: var(--saffron); color: var(--ink); }
 
