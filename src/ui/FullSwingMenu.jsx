@@ -41,6 +41,8 @@ export default function FullSwingMenu({
   const wrapRef = useRef(null)
   const wheelAcc = useRef(0)
   const wheelLock = useRef(0)
+  const hoverLock = useRef(0)
+  const lastPt = useRef({ x: -1, y: -1 })
   const [sheet, setSheet] = useState(null)          // 'go' | 'friends' | 'dressing' | 'gear' | 'howto'
   const [plays, setPlays] = useState(null)
   const [off, setOff] = useState(offlineReady())
@@ -110,17 +112,24 @@ export default function FullSwingMenu({
       const dir = wheelAcc.current > 0 ? 1 : -1
       wheelAcc.current = 0
       wheelLock.current = now
+      hoverLock.current = now + 700
       step(dir)
     }
     let hoverTimer = 0
     const onMove = (e) => {
       if (e.pointerType !== 'mouse' || e.buttons !== 0) return
+      // A real mouse move changes the point. The browser also re-fires pointermove with the same point
+      // when the rows slide under a still cursor, and that must not chase the board.
+      const moved = Math.abs(e.clientX - lastPt.current.x) > 1 || Math.abs(e.clientY - lastPt.current.y) > 1
+      lastPt.current = { x: e.clientX, y: e.clientY }
+      if (!moved) return
+      if (Date.now() < hoverLock.current) return
       const el = e.target?.closest?.('.sw-row')
       if (!el) return
       const id = el.id.replace(/^sw-/, '')
       if (id === row) return
       clearTimeout(hoverTimer)
-      hoverTimer = setTimeout(() => pick(id), 110)
+      hoverTimer = setTimeout(() => { hoverLock.current = Date.now() + 700; pick(id) }, 110)
     }
     stage.addEventListener('wheel', onWheel, { passive: false })
     stage.addEventListener('pointermove', onMove)
