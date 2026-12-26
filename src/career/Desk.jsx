@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react'
 import './desk.css'
 import { IPL } from './core.js'
 import { teamStyle } from '../ui/teams.js'
-import { SPEND, cr, wallet, spendOn, offersFor, takeOffer, objectives, squadOf, xiOf, setXI, purseOf, market, bid, board, simRound, xiStrength, winChance } from './economy.js'
+import { SPEND, cr, wallet, spendOn, objectives, squadOf, xiOf, setXI, purseOf, market, bid, board, simRound, xiStrength, winChance } from './economy.js'
+import { STEPS, windowOf, openWindow, interest, ask, toClub, decide, release, buyoutCost, yearsLeft, uncontracted, auction, AGENT_CUT } from './transfers.js'
 
 const Badge = ({ team, lg }) => { const s = teamStyle(team), k = s; return <i className={`hb-badge ${lg ? 'lg' : ''}`} style={{ '--a': k.c1, '--b': k.c2 }}><b style={{ color: k.ink }}>{k.code}</b></i> }
 const Bar = ({ pct, c = 'var(--lime)' }) => <i className="dk-bar"><b style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: c }} /></i>
@@ -52,8 +53,11 @@ export function MakeManager({ onHome, onDone }) {
 const SECTIONS = [['money', 'Money'], ['spend', 'Spend'], ['agent', 'Agent'], ['train', 'Train'], ['market', 'Moves'], ['goals', 'Goals'], ['record', 'Record']]
 
 export function Desk({ c, put, onHome, onBack, onSave, saved }) {
-  const [s, setS] = useState('money')
-  const w = wallet(c), offers = offersFor(c), goals = objectives(c), sk = { all: 78 + c.season * 2 + (c.trainBonus || 0) }
+  const [s, setS] = useState('money'), [openBid, setOpenBid] = useState(null)
+  const w = wallet(c), goals = objectives(c), sk = { all: 78 + c.season * 2 + (c.trainBonus || 0) }
+  const tr = c.tr && c.tr.season === c.season ? c.tr : null, win = windowOf(c), step = tr?.step || 0
+  const bids = tr?.bids || [], chosen = bids.find(b => b.id === tr?.chosen)
+  const nextStep = (v, extra = {}) => put({ ...c, tr: { ...tr, ...v, ...extra } })
   return <div className="hb dk">
     <header className="hb-top"><button className="ui-link" onClick={onBack}>‹ Career</button><span>{c.label || 'My career'}</span><button className="ui-link" onClick={onSave}>{saved ? 'Saved' : 'Save'}</button></header>
     <main className="hb-page dk-page">
@@ -72,7 +76,9 @@ export function Desk({ c, put, onHome, onBack, onSave, saved }) {
           <li><span>Match fees · {w.games} games</span><b>{cr(w.matchFees)}</b></li>
           <li><span>Win bonuses · {w.wins} wins</span><b>{cr(w.bonuses)}</b></li>
           <li><span>Endorsements</span><b>{cr(w.endorsement)}</b></li>
-          <li className="tot"><span>Spent</span><b className="crim">−{cr(w.spent)}</b></li>
+          <li><span>Goal bonuses · {w.goalsMet} met</span><b className={w.goalsMet ? 'lime' : ''}>{cr(w.goalBonus)}</b></li>
+          {w.income > 0 && <li><span>Signing bonuses</span><b className="lime">{cr(w.income)}</b></li>}
+          <li className="tot"><span>Spent, agent and buy-outs</span><b className="crim">−{cr(w.spent)}</b></li>
         </ul>
         <p className="dk-note">Match fees and bonuses are paid off the season log, so every game you have played already earned something.</p>
         <button className="sx sx-btn" onClick={() => setS('spend')}>Spend it</button>
@@ -109,24 +115,69 @@ export function Desk({ c, put, onHome, onBack, onSave, saved }) {
       </>}
 
       {s === 'market' && <>
-        <h2>On the table</h2>
-        {offers.length === 0 && <p className="dk-note">No offers this week. Play, and they come.</p>}
-        <div className="dk-picks">{offers.map(o => <div key={o.id} className="dk-offer">
-          <div className="hd"><Badge team={o.club} /><div><b>{o.club}</b><span>{o.role}</span></div><i className={`dk-chip ${o.interest === 'Hot' ? 'gold' : ''}`}>{o.interest}</i></div>
-          <dl><div><dt>Season fee</dt><dd>{cr(o.fee)}</dd></div><div><dt>Years</dt><dd>{o.years}</dd></div></dl>
-          <div className="acts"><button className="sx sx-btn quiet" onClick={() => put({ ...c, offers: [...(c.offers || []), o.id] })}>Ask for more</button>
-            <button className="sx sx-btn lime" onClick={() => { const r = takeOffer(c, o.id); if (r.career) { put(r.career); setS('money') } }}>Sign</button></div>
-        </div>)}</div>
-        <h2>The auction</h2>
-        <ul className="dk-list"><li><span>Base price</span><b>{cr(2)}</b></li><li><span>Your agent's read</span><b>{cr((c.fame || 0) / 20 + 6)}</b></li><li><span>Retention</span><b>{c.p.team} can match the winning bid</b></li></ul>
-        <p className="dk-note">Sign now and the club pays nothing for you. Wait for the auction and they might not get the chance.</p>
+        <h2>The chain</h2>
+        <ol className="dk-chain">{STEPS.map(([n, d], i) => <li key={n} className={step === i + 2 ? 'now' : step > i + 2 ? 'done' : ''}><b>{i + 1}. {n}</b><span>{d}</span></li>)}</ol>
+        {!tr && <>
+          <h2>Windows</h2>
+          <ul className="dk-list"><li><span>Mid-season</span><b className={win.mid ? 'lime' : ''}>{win.mid ? 'Open' : win.played >= 2 ? 'Used' : 'After two matches'}</b></li>
+            <li><span>Season end</span><b className={win.end ? 'lime' : ''}>{win.end ? 'Open' : 'After the last match'}</b></li>
+            <li><span>Contract</span><b>{c.p.team} · {yearsLeft(c)} season{yearsLeft(c) === 1 ? '' : 's'} left</b></li></ul>
+          <div className="dk-picks">
+            {win.mid && <button className="dk-pick" onClick={() => { const r = openWindow(c, 'mid'); if (r.career) put(r.career) }}><div><b>Open the mid-season window</b><span>Clubs can talk to you until it shuts</span></div><em>Open</em></button>}
+            {win.end && <button className="dk-pick" onClick={() => { const r = openWindow(c, 'end'); if (r.career) put(r.career) }}><div><b>Open the season-end window</b><span>The long one. Every club in the league is listening</span></div><em>Open</em></button>}
+            {!win.mid && !win.end && !uncontracted(c) && <p className="dk-note">Both windows are shut this season. Play, and they open again.</p>}
+          </div>
+          {uncontracted(c) && <><h2>You are uncontracted</h2><p className="dk-note">Nobody holds your deal. The auction starts at base price and your old club can match the winning bid.</p>
+            <div className="dk-picks">{auction(c).map(b => <div key={b.id} className="dk-offer"><div className="hd"><Badge team={b.club} /><div><b>{b.club}</b><span>{b.role} · {b.years} seasons</span></div><i className="dk-chip gold">{cr(b.fee)}</i></div>
+              <div className="acts"><button className="sx sx-btn lime" onClick={() => { const r = decide({ ...c, tr: { season: c.season, window: 'auction', step: 6, bids: auction(c), chosen: b.id, windows: ['auction'], rounds: 0 } }, 'move'); if (r.career) put(r.career) }}>Sign at {cr(b.wage)}</button></div></div>)}</div></>}
+          <h2>Buy your way out</h2>
+          <p className="dk-note">Release: pay your own way out of the deal. The fee is what is left on your contract, and it comes out of your wallet, not the club's.</p>
+          <button className="sx sx-btn quiet" disabled={yearsLeft(c) <= 0 || buyoutCost(c) > w.balance} onClick={() => { const r = release(c, w.balance); if (r.career) put(r.career) }}>{yearsLeft(c) <= 0 ? 'Nothing left to buy out' : `Buy out for ${cr(buyoutCost(c))}`}</button>
+        </>}
+        {tr && step === 2 && <>
+          <h2>Clubs taking an interest</h2>
+          <ul className="dk-list">{interest({ ...c, tr }).map(x => <li key={x.club}><span>{x.club}<small className="dk-sub">{x.why}</small></span><b>{x.heat}</b></li>)}</ul>
+          <button className="sx sx-btn" onClick={() => nextStep({ step: 3 })}>Let the bids land</button>
+        </>}
+        {tr && step === 3 && <>
+          <h2>The bids</h2>
+          <div className="dk-picks">{bids.map(b => <div key={b.id} className={`dk-offer ${b.state === 'walked' ? 'off' : ''}`}>
+            <div className="hd"><Badge team={b.club} /><div><b>{b.club}</b><span>{b.role} · {b.why}</span></div><i className={`dk-chip ${b.heat === 'Hot' ? 'gold' : ''}`}>{b.state === 'walked' ? 'Walked' : b.heat}</i></div>
+            <dl><div><dt>Fee</dt><dd>{cr(b.fee)}</dd></div><div><dt>Wage</dt><dd>{cr(b.wage)}</dd></div><div><dt>Years</dt><dd>{b.years}</dd></div><div><dt>Patience</dt><dd>{b.patience}</dd></div></dl>
+            {b.state === 'live' && <div className="acts"><button className="sx sx-btn quiet" onClick={() => { setOpenBid(b.id); nextStep({ step: 4, chosen: b.id }) }}>Negotiate</button>
+              <button className="sx sx-btn lime" onClick={() => { const r = toClub(c, b.id); if (r.career) put(r.career) }}>Take it to my club</button></div>}
+          </div>)}</div>
+        </>}
+        {tr && step === 4 && chosen && <>
+          <h2>{chosen.club}</h2>
+          <ul className="dk-list"><li><span>Fee</span><b>{cr(chosen.fee)}</b></li><li><span>Wage</span><b>{cr(chosen.wage)}</b></li><li><span>Years</span><b>{chosen.years}</b></li><li><span>Role</span><b>{chosen.role}</b></li><li><span>Patience</span><b>{chosen.patience}</b></li></ul>
+          <div className="dk-picks">{[['money', 'Ask for more money'], ['years', 'Ask for another year'], ['role', 'Ask for a bigger role']].map(([k, n]) => <button key={k} className="dk-pick" disabled={chosen.patience <= 0} onClick={() => { const r = ask(c, chosen.id, k); if (r.career) put(r.career) }}><div><b>{n}</b><span>One round. A club can sour, and one can walk</span></div><em>Ask</em></button>)}</div>
+          <button className="sx sx-btn lime" onClick={() => { const r = toClub(c, chosen.id); if (r.career) put(r.career) }}>Take it to my club</button>
+          <p className="dk-note">{tr.log?.slice(-1)[0] || 'Say what you want. They have two rounds of patience.'}</p>
+        </>}
+        {tr && step === 6 && <>
+          <h2>{c.p.team}</h2>
+          <p className="dk-note">{tr.log?.slice(-1)[0] || 'Your club have answered.'}</p>
+          <ul className="dk-list"><li><span>The bid</span><b>{cr(chosen?.fee)} from {chosen?.club}</b></li><li><span>The answer</span><b className={tr.answer?.kind === 'retained' ? 'lime' : ''}>{tr.answer?.kind === 'retained' ? `Retention: they match at ${cr(tr.answer.wage)}` : 'The fee is accepted'}</b></li><li><span>Agent</span><b>{Math.round(AGENT_CUT * 100)}% of the deal</b></li></ul>
+          <div className="dk-picks">
+            <button className="dk-pick" onClick={() => { const r = decide(c, 'stay'); if (r.career) put(r.career) }}><div><b>Stay and extend</b><span>{tr.answer?.kind === 'retained' ? `Sign the matched terms: ${cr(tr.answer.wage)} a season` : `Extend at ${cr((c.contract?.fee || 0.4) * 1.1)}`}</span></div><em>Stay</em></button>
+            <button className="dk-pick" onClick={() => { const r = decide(c, 'move'); if (r.career) put(r.career) }}><div><b>Move to {chosen?.club}</b><span>{cr(chosen?.wage)} a season, {chosen?.years} years. Signing bonus {cr((chosen?.fee || 0) * 0.1)}</span></div><em>Go</em></button>
+          </div>
+        </>}
+        {tr && step === 7 && <>
+          <h2>It follows you</h2>
+          <p className="dk-note">{tr.result}</p>
+          <ul className="dk-list"><li><span>Club</span><b>{c.p.team}</b></li><li><span>Contract</span><b>{cr(c.contract?.fee)} · {c.contract?.years} seasons</b></li><li><span>Target</span><b>{c.target ? `Top four, ${c.target.club}` : 'Top four'}</b></li></ul>
+          <button className="sx sx-btn quiet" onClick={() => put({ ...c, tr: { ...tr, step: 0, bids: [], chosen: null, answer: null } })}>Close the window</button>
+        </>}
       </>}
 
       {s === 'goals' && <>
         <h2>Three masters</h2>
         <div className="dk-goals">{goals.map(g => <div key={g.id}><div className="hd"><b>{g.n}</b><i>{g.now}</i></div><Bar pct={g.pct} c={g.id === 'top4' ? 'var(--saffron)' : g.id === 'runs' ? 'var(--sky)' : 'var(--lime)'} /><small>{g.who}</small></div>)}</div>
         <h2>What it pays</h2>
-        <ul className="dk-list"><li><span>Bonus</span><b className="lime">₹25 L</b></li><li><span>Retention</span><b>They match any bid</b></li><li><span>India</span><b>The selectors are watching</b></li></ul>
+        <ul className="dk-list"><li><span>Each objective met</span><b className="lime">₹25 L, paid</b></li><li><span>Paid so far this career</span><b>{cr(goals.filter(g => g.pct >= 100).length * 0.25)}</b></li><li><span>Retention</span><b>They match any bid</b></li><li><span>India</span><b>The selectors are watching</b></li></ul>
+        <p className="dk-note">A met objective pays into the wallet the moment it is met. It shows on the Money page as Goal bonuses.</p>
       </>}
 
       {s === 'record' && <>

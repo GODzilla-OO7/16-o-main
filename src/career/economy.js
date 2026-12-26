@@ -1,11 +1,12 @@
 // Career money, contracts, offers, the purse, the board and the squad.
 // Everything here is derived from the career save that already exists, so a
 // career_v1 save keeps its log and gains a wallet without losing a season.
-import { IPL } from './core.js'
+import { IPL, table } from './core.js'
 
 export const L = n => `₹${(n / 100).toFixed(n % 100 === 0 ? 0 : 2)} cr`
 export const cr = n => `${n < 1 ? `${Math.round(n * 100)} L` : `${n.toFixed(2)} cr`}`
 export const MATCH_FEE = 0.06 // crore a game
+export const GOAL_BONUS = 0.25 // crore, paid the moment an objective is met
 export const WIN_BONUS = 0.04 // crore a win
 export const PURSE = 92 // crore for a manager
 
@@ -46,21 +47,28 @@ export function managerState(c) {
 }
 
 // ── fees, wallet, contract ───────────────────────────────────────────────
-export function fees(c) {
+/** What the season log says you did. Money is added on top of this, never inside it. */
+export function form(c) {
   const log = c.log || []
-  const games = log.length, wins = log.filter(l => l.won).length
-  const runs = log.reduce((s, l) => s + (l.h?.runs || 0), 0)
-  const wkts = log.reduce((s, l) => s + (l.h?.wkts || 0), 0)
+  return { games: log.length, wins: log.filter(l => l.won).length, runs: log.reduce((s, l) => s + (l.h?.runs || 0), 0), wkts: log.reduce((s, l) => s + (l.h?.wkts || 0), 0) }
+}
+
+export function fees(c) {
+  const f = form(c)
   const seasonFee = c.contract?.fee || 0
-  const matchFees = games * MATCH_FEE
-  const bonuses = wins * WIN_BONUS
+  const matchFees = f.games * MATCH_FEE
+  const bonuses = f.wins * WIN_BONUS
   const endorsement = (c.fame || 0) >= 45 ? 0.20 : (c.fame || 0) >= 25 ? 0.08 : 0
-  return { games, wins, runs, wkts, seasonFee, matchFees, bonuses, endorsement, earned: seasonFee + matchFees + bonuses + endorsement }
+  const met = c.p ? objectives(c, table).filter(g => g.pct >= 100) : []
+  const goalBonus = Math.round(met.length * GOAL_BONUS * 100) / 100
+  return { ...f, seasonFee, matchFees, bonuses, endorsement, goalBonus, goalsMet: met.length, earned: seasonFee + matchFees + bonuses + endorsement + goalBonus }
 }
 
 export function wallet(c) {
-  const f = fees(c), spent = (c.ledger || []).reduce((s, x) => s + x.amount, 0)
-  return { ...f, spent, balance: Math.max(0, f.earned - spent) }
+  const f = fees(c), L = c.ledger || []
+  const income = Math.round(-L.filter(x => x.amount < 0).reduce((s, x) => s + x.amount, 0) * 100) / 100
+  const spent = Math.round(L.filter(x => x.amount > 0).reduce((s, x) => s + x.amount, 0) * 100) / 100
+  return { ...f, income, spent, balance: Math.max(0, Math.round((f.earned + income - spent) * 100) / 100) }
 }
 
 export function spendOn(c, id) {
@@ -97,7 +105,7 @@ export function takeOffer(c, id) {
 
 // ── objectives, from the log and the table ───────────────────────────────
 export function objectives(c, tableFn) {
-  const f = fees(c), T = tableFn ? tableFn(c) : null, pos = T ? T.rows.findIndex(r => r.t === T.you) + 1 : 0
+  const f = form(c), T = tableFn ? tableFn(c) : null, pos = T ? T.rows.findIndex(r => r.t === T.you) + 1 : 0
   const avg = f.games ? f.runs / Math.max(1, f.games - 1) : 0
   return [
     { id: 'avg', who: 'Your agent', n: `Average ${30 + c.season} this season`, now: `${avg.toFixed(1)} now`, pct: Math.min(100, Math.round(avg / (30 + c.season) * 100)) },
