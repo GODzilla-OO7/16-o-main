@@ -167,6 +167,17 @@ export function flight(p0, ev, az, el, offSide, { outfield = 1 } = {}) {
 const at = (P, t) => { const f = clamp(t * 60, 0, P.length - 1), i = Math.floor(f), j = Math.min(P.length - 1, i + 1), k = f - i; return [0, 1, 2].map(c => lerp(P[i][c], P[j][c], k)) }
 
 // Who gets there first, and is it a catch?
+/**
+ * When the fielder's catch has to be set up. His hands must meet the ball at tg (the arrival),
+ * and he must never start moving before the ball is hit at tc. If the clip's mark would put the
+ * start before contact, the mark is shortened instead, so the pose begins at contact rather than
+ * the run beginning before the shot. Returns the clip start (ta) and the run start (tr).
+ */
+export function catchWindow(tc, tg, mark) {
+  const m = Math.max(0, Math.min(mark, tg - tc)), ta = tg - m, tr = Math.max(tc, Math.min(tc + .28, ta - .05))
+  return { mark: m, ta, tr }
+}
+
 export function chase(fl, men, { from = 0, catching = 78, skip = -1 } = {}) {
   let best = null
   const end = fl.rope ? fl.rope.t : (fl.P.length - 1) * DT

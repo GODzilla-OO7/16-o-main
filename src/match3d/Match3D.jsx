@@ -458,7 +458,25 @@ function Result({ ui, g, onDone, userName }) { const [n, setN] = useState(0); us
   return <div className={`m3-sheet res ${ui.won ? 'won' : 'lost'}`}><h1>{ui.won ? 'You win' : 'You lose'}</h1><p>{so ? `Super Over ${so.u} v ${so.o}` : `by ${ui.out.margin}`}</p><Card inn={g.match.inn1} /><Card inn={g.match.inn2} /><div className="m3-haul"><i /><b>+{n}</b><small>{ui.wallet} coins in your locker</small></div><button className="sx sx-btn" onClick={onDone}>Continue</button></div> }
 function Pause({ g, onClose, onQuit, onSim, onAir, onTeach }) {
   const [v, setV] = useState(audio.getVolumes()), [q, setQ] = useState(false), ch = p => { audio.setVolumes(p); setV({ ...v, ...p }) }
-  return <div className="m3-over"><div className="m3-sheet"><h2>Paused</h2>{[['music', 'Music'], ['sfx', 'Crowd and effects']].map(([k, l]) => <label key={k} className="m3-vol"><span>{l}</span><input type="range" min="0" max="1" step=".05" value={v[k]} onChange={e => ch({ [k]: +e.target.value })} /></label>)}
+  // A mouse on a laptop: the wheel steps through the menu and the page stays still. Keys and taps are unchanged.
+  const box = useRef(null)
+  useEffect(() => {
+    const el = box.current; if (!el) return
+    let last = 0
+    const onWheel = e => {
+      const items = [...el.querySelectorAll('button, input, [role="button"]')].filter(b => b.offsetParent !== null && !b.disabled)
+      if (items.length < 2) return
+      e.preventDefault()
+      const now = Date.now(); if (now - last < 140) return
+      if (Math.abs(e.deltaY) < 4) return
+      last = now
+      const at = items.indexOf(document.activeElement), next = at < 0 ? (e.deltaY > 0 ? 0 : items.length - 1) : (at + (e.deltaY > 0 ? 1 : -1) + items.length) % items.length
+      items[next].focus({ preventScroll: true })
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [q])
+  return <div className="m3-over"><div className="m3-sheet" ref={box}><h2>Paused</h2>{[['music', 'Music'], ['sfx', 'Crowd and effects']].map(([k, l]) => <label key={k} className="m3-vol"><span>{l}</span><input type="range" min="0" max="1" step=".05" value={v[k]} onChange={e => ch({ [k]: +e.target.value })} /></label>)}
     <label className="m3-vol"><span>Replays</span><input type="checkbox" defaultChecked={g.set.replays} onChange={e => { g.d.noReplay = !e.target.checked; saveLocker({ set: { replays: e.target.checked } }) }} /></label>
     {[['ring', 'Timing ring on the ball'], ['map', 'Field map'], hasMotion && ['motion', 'Swing the phone to bat and bowl'], !isPhone && ['flick', 'Flick to bat and bowl, no click'], !isPhone && ['reverse', 'Reverse two-finger flick']].filter(Boolean).map(([k, l]) => <label key={k} className="m3-vol"><span>{l}</span><input type="checkbox" defaultChecked={g.set[k] !== false} onChange={e => { g.set[k] = e.target.checked; g.d.noRing = g.set.ring === false; saveLocker({ set: { [k]: e.target.checked } }) }} /></label>)}
     {hasMotion && <label className="m3-vol"><span>Swing sensitivity</span><input type="range" min=".5" max="2" step=".1" defaultValue={g.set.sense ?? 1} onChange={e => { g.set.sense = +e.target.value; saveLocker({ set: { sense: g.set.sense } }) }} /></label>}
