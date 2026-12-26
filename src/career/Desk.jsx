@@ -24,7 +24,7 @@ export function Doors({ onHome, onPlayer, onManager, saves, onLoad }) {
       </button>
       <button className="dk-door manager" onClick={onManager}>
         <span className="tag">MANAGER</span><b>Manager career</b>
-        <span className="sub">Selection, tactics, the auction, the board</span><em>›</em>
+        <span className="sub">Selection, tactics, the purse, the board</span><em>›</em>
       </button>
       {saves?.length > 0 && <><h2>Saved careers</h2>
         <ul className="hb-slots">{saves.map(v => <li key={v.id}><button onClick={() => onLoad(v)}><span><b>{v.label || 'My career'}</b><small>{v.role === 'manager' ? `${v.m?.name || 'Manager'}, ${v.m?.club || 'club'} · season ${v.season + 1}` : `${v.p?.name}, season ${v.season + 1}`}</small></span></button></li>)}</ul></>}
@@ -56,7 +56,7 @@ const SECTIONS = [['money', 'Money'], ['spend', 'Spend'], ['agent', 'Agent'], ['
 export function Desk({ c, put, onHome, onBack, onSave, saved }) {
   const [s, setS] = useState('money'), [openBid, setOpenBid] = useState(null)
   const w = wallet(c), goals = objectives(c), sk = { all: 78 + c.season * 2 + (c.trainBonus || 0) }
-  const tr = c.tr && c.tr.season === c.season ? c.tr : null, win = windowOf(c), step = tr?.step || 0
+  const tr = c.tr && c.tr.season === c.season && c.tr.step >= 2 && c.tr.step <= 7 ? c.tr : null, win = windowOf(c), step = tr?.step || 0
   const bids = tr?.bids || [], chosen = bids.find(b => b.id === tr?.chosen)
   const nextStep = (v, extra = {}) => put({ ...c, tr: { ...tr, ...v, ...extra } })
   return <div className="hb dk">
