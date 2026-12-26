@@ -23,6 +23,8 @@ const Cup = () => <svg viewBox="0 0 200 240" className="cr-cup" aria-hidden="tru
 // ── The ten seasons ──────────────────────────────────────────────────────
 // A career plays matches. Scenes and decisions belong to the stories, never to a career.
 const isMatch = (beat, v) => !!beat?.m && (!beat.m.when || ok(beat.m.when, v))
+/** A player career only ever stands on a match: scenes and decisions live in the stories. */
+const normBeat = v => { if (!v || v.role === 'manager') return v; const T = SEASONS[v.season] || SEASONS[0]; let b = v.beat || 0; while (T.beats[b] && !isMatch(T.beats[b], v)) b++; return b === v.beat ? v : { ...v, beat: b } }
 const open_ = v => { if (v) { v.id ||= `c${Date.now()}`; v.label ||= v.p?.name || v.m?.name || 'My career'; v.log ||= []; migrate(v); if (v.role !== 'manager') { let b = v.beat || 0; while (SEASONS[v.season || 0].beats[b] && !isMatch(SEASONS[v.season || 0].beats[b], v)) b++; v.beat = b } if (v.p) setLook(v.p.name, row(v.p)) } return v }
 const newCareer = p => ({ id: `c${Date.now()}`, label: p.name, role: 'player', contract: { fee: 0.4, years: 3, signed: 0, club: p.team }, log: [], p, season: 0, beat: 0, heart: 50, fame: 20, honour: 50, flags: [], perks: [], cups: [], w: 0, l: 0, salt: Math.floor(Math.random() * 3) })
 const newManager = m => ({ id: `c${Date.now()}`, label: m.name, role: 'manager', m: { ...m, xi: [], tactics: { approach: 60, newBall: 45, field: 55 }, purse: 92, signings: [], round: 0 }, log: [], season: 0, beat: 0, heart: 50, fame: 30, honour: 50, flags: [], perks: [], cups: [], w: 0, l: 0, salt: Math.floor(Math.random() * 3) })
@@ -31,7 +33,7 @@ export default function Career({ onHome }) {
   useEffect(() => () => { audio.scene(null); try { if (localStorage.getItem('cricket-music-muted') !== 'true') startMusic() } catch { /* fine */ } }, [])
   useEffect(() => { if (step === 'card' && c?.beat) audio.scene('warm'); if (step === 'review' || step === 'end') audio.scene('glory') }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { warmFaces() }, [])
-  const S = c && SEASONS[c.season], beat = S?.beats[c.beat], put = v => setC(q => store({ ...q, ...v }))
+  const S = c && SEASONS[c.season], beat = S?.beats[c.beat], put = v => setC(q => store(normBeat({ ...q, ...v })))
   const apply = (v, fx) => ({ heart: clamp(v.heart + (fx.heart || 0)), fame: clamp(v.fame + (fx.fame || 0)), honour: clamp(v.honour + (fx.honour || 0)), hard: fx.hard || 0, flags: [...new Set([...v.flags, ...(fx.set || [])])], perks: fx.perk ? [...new Set([...v.perks, fx.perk])] : v.perks })
   // Move on, stepping over beats whose condition is not met.
   const advance = (extra = {}, to = 'play') => { const v = { ...c, ...midC.current, ...extra }; midC.current = null; let s = v.season, b = v.beat + 1; while (SEASONS[s].beats[b] && !isMatch(SEASONS[s].beats[b], v)) b++; setOut(null); if (b >= SEASONS[s].beats.length) { setC(store({ ...v, beat: b - 1, done: true })); return setStep(to === 'card' ? 'card' : 'review') } setC(store({ ...v, beat: b })); setStep(to) }
@@ -45,10 +47,10 @@ export default function Career({ onHome }) {
     story.banter = (ev, foe, ctx = {}) => { const L = (BANTER[ev] || []).filter(l => fits(l[2]) && (l[0] !== 'dev' || ctx.dev) && (!ctx.out || ['foe', 'zara', 'kane', 'dada'].includes(l[0])) && !used.has(l[1]) && !(m.village && l[0] === 'zara')); if (!L.length) return null; const l = L[Math.floor(Math.random() * L.length)]; used.add(l[1]); return { name: l[0] === 'foe' ? foe : say(CAST[l[0]][0], c), img: l[0] === 'foe' ? null : `/art/cast/${l[0]}.webp`, text: say(l[1], c, { BRO: c.p.sex === 'w' ? 'SISTER' : 'BROTHER' }) } }
     return { me, story, userXI: squad(m, c), oppXI: rivals(m, c, opp) }
   }, [step, key]) // eslint-disable-line react-hooks/exhaustive-deps
-  const openCareer = v => { store(open_(v)); setC(v); setMenu(false); setLabel(null); setStep('card') }, fresh = () => { setMenu(false); setC(null); setLabel(null); setStep('card') }, save = () => { store(c); setSaved(true); audio.play('ui_confirm'); setTimeout(() => setSaved(false), 1600) }
+  const openCareer = v => { store(open_(v)); setC(open_(v)); setMenu(false); setLabel(null); setStep('card') }, fresh = () => { setMenu(false); setC(null); setLabel(null); setStep('card') }, save = () => { store(c); setSaved(true); audio.play('ui_confirm'); setTimeout(() => setSaved(false), 1600) }
   if (!c && !mode) return <Doors onHome={onHome} saves={saves()} onLoad={openCareer} onPlayer={() => setMode('player')} onManager={() => setMode('manager')} />
-  if (!c && mode === 'manager') return <MakeManager onHome={() => setMode(null)} onDone={m => { setC(store(newManager(m))); setMode(null); setStep('card') }} />
-  if (!c) return <Create onHome={() => setMode(null)} onDone={p => { setC(store(newCareer(p))); setMode(null); setStep('card') }} />
+  if (!c && mode === 'manager') return <MakeManager onHome={() => setMode(null)} onDone={m => { setC(store(open_(newManager(m)))); setMode(null); setStep('card') }} />
+  if (!c) return <Create onHome={() => setMode(null)} onDone={p => { setC(store(normBeat(open_(newCareer(p))))); setMode(null); setStep('card') }} />
   if (step === 'edit') return <Create init={c.p} onHome={() => setStep('card')} onDone={p => { put({ p }); setStep('card') }} />
   return <Tools.Provider value={() => setMenu(true)}>{view()}{step !== 'match' && c.p && <FixFace c={c} onFace={f => put({ p: { ...c.p, face_: f } })} />}{menu && <Menu c={c} inScene={step !== 'card'} onClose={() => setMenu(false)} onHub={() => { setMenu(false); setStep('card') }} onHome={onHome} onSave={() => { save(); setMenu(false) }} onLoad={openCareer} onNew={fresh} />}</Tools.Provider>
   function view() {
