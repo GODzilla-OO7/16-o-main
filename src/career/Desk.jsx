@@ -49,14 +49,13 @@ export function MakeManager({ onHome, onDone }) {
 }
 
 // ── the player's desk ────────────────────────────────────────────────────
-const SECTIONS = [['money', 'Money'], ['spend', 'Spend'], ['agent', 'Agent'], ['train', 'Training'], ['market', 'Transfers'], ['goals', 'Objectives'], ['record', 'Record']]
+const SECTIONS = [['money', 'Money'], ['spend', 'Spend'], ['agent', 'Agent'], ['train', 'Training'], ['market', 'Transfers'], ['goals', 'Goals'], ['record', 'Record']]
 
-export function Desk({ c, put, onHome, onSave, saved }) {
+export function Desk({ c, put, onHome, onBack, onSave, saved }) {
   const [s, setS] = useState('money')
   const w = wallet(c), offers = offersFor(c), goals = objectives(c), sk = { all: 78 + c.season * 2 + (c.trainBonus || 0) }
   return <div className="hb dk">
-    <header className="hb-top"><button className="ui-link" onClick={onHome}>Main menu</button><span>{c.label || 'My career'}</span><button className="ui-link" onClick={onSave}>{saved ? 'Saved' : 'Save'}</button></header>
-    <nav className="hb-nav">{[['money', 'Money'], ['spend', 'Spend'], ['market', 'Market'], ['goals', 'Goals'], ['record', 'Record']].map(([k, n]) => <button key={k} className={s === k ? 'on' : ''} onClick={() => setS(k)}>{n}</button>)}</nav>
+    <header className="hb-top"><button className="ui-link" onClick={onBack}>‹ Career</button><span>{c.label || 'My career'}</span><button className="ui-link" onClick={onSave}>{saved ? 'Saved' : 'Save'}</button></header>
     <main className="hb-page dk-page">
       <div className="dk-seg">{SECTIONS.map(([k, n]) => <button key={k} className={s === k ? 'on' : ''} onClick={() => setS(k)}>{n}</button>)}</div>
 
