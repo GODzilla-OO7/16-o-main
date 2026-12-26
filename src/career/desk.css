@@ -1,0 +1,107 @@
+/* The career desk: money, the market and the manager's club, in the hub's own language. */
+.dk-doors > div { padding-top: 4vh; }
+.dk-door { position: relative; display: block; width: 100%; text-align: left; border: 0; cursor: pointer; color: #fff;
+  padding: 16px 18px; min-height: 116px; margin-top: 10px; border-radius: 8px;
+  box-shadow: 0 16px 34px rgba(3, 5, 22, .45); font: inherit; }
+.dk-door.player { background: linear-gradient(112deg, #1D4ED8 0%, #12307F 52%, #0D1B4E 100%); }
+.dk-door.manager { background: linear-gradient(112deg, #B23A0E 0%, #7A2208 48%, #3A1206 100%); }
+.dk-door .tag { display: block; font: 700 10px/1 'Barlow', sans-serif; letter-spacing: .14em; color: rgba(255, 255, 255, .72); }
+.dk-door b { display: block; font: italic 900 27px/1 var(--display); margin: 7px 0 5px; }
+.dk-door .sub { display: block; font-size: 12px; line-height: 1.35; color: rgba(255, 255, 255, .82); max-width: 15em; }
+.dk-door em { position: absolute; right: 14px; top: 12px; width: 28px; height: 28px; display: grid; place-items: center;
+  border-radius: 99px; background: rgba(255, 255, 255, .16); font-style: normal; font-size: 14px; }
+.dk-make .cr-form { padding-bottom: 40px; }
+
+.dk-page { padding-bottom: 44px; }
+.dk-seg { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
+.dk-seg button { flex: none; min-height: 36px; padding: 0 13px; border: 0; border-radius: 5px; cursor: pointer;
+  background: rgba(150, 170, 255, .1); color: #C5CDF5; font: italic 900 14px/1 var(--display); }
+.dk-seg button.on { background: var(--saffron); color: var(--ink); }
+
+.dk-wallet { position: relative; padding: 14px 16px; border-radius: 8px; margin-bottom: 6px;
+  background: linear-gradient(120deg, #1B2A6E, #141B52 60%, #0C1238); border-top: 2px solid rgba(184, 242, 60, .5); }
+.dk-wallet span { display: block; font: 700 10px/1 'Barlow', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.dk-wallet b { display: block; font: italic 900 34px/1 var(--display); color: var(--lime); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.dk-wallet small { display: block; font-size: 11.5px; color: var(--mute); margin-bottom: 9px; }
+.dk-wallet.small b { font-size: 26px; }
+
+.dk-bar { display: block; height: 7px; border-radius: 99px; background: rgba(150, 170, 255, .16); overflow: hidden; }
+.dk-bar b { display: block; height: 100%; border-radius: 99px; background: var(--lime); }
+.dk-meter { display: grid; gap: 6px; margin: 8px 0 10px; }
+.dk-meter > div { display: flex; justify-content: space-between; gap: 10px; font: 600 12px/1.2 'Barlow', sans-serif; color: #C5CDF5; }
+.dk-meter b { font: italic 900 13px/1 var(--display); color: #fff; }
+
+.dk-doc { padding: 13px 14px; border-radius: 6px; background: #F3EFE4; color: #17131F; }
+.dk-doc .row { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #17131F; padding-bottom: 9px; }
+.dk-doc .row b { display: block; font: 800 15px/1.15 Georgia, serif; }
+.dk-doc .row small { display: block; font: 600 10px/1.2 'Barlow', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #7A7286; margin-top: 3px; }
+.dk-doc dl { margin: 8px 0 0; }
+.dk-doc dl > div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px dotted #C9C1AE; font-size: 12px; }
+.dk-doc dl > div:first-child { border-top: 0; }
+.dk-doc dt { color: #6C6478; }
+.dk-doc dd { margin: 0; font-weight: 700; }
+
+.dk-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.dk-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(150, 170, 255, .14); font-size: 13px; }
+.dk-list li:first-child { border-top: 0; }
+.dk-list li span { color: #C5CDF5; min-width: 0; }
+.dk-list li b { font: italic 900 14px/1 var(--display); color: #fff; text-align: right; }
+.dk-list li.tot { border-top: 2px solid rgba(150, 170, 255, .3); }
+
+.dk-note { font-size: 12.5px; line-height: 1.45; color: #A9B3E3; margin: 0 0 12px; }
+.dk-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.dk-chip { font: 700 10.5px/1 'Barlow', sans-serif; padding: 5px 7px; border-radius: 4px; background: rgba(150, 170, 255, .16); color: #D6DCFF; font-style: normal; }
+.dk-chip.heart { background: rgba(255, 90, 122, .2); color: #FFB0BD; }
+.dk-chip.fame, .dk-chip.gold { background: rgba(255, 210, 63, .18); color: #FFE79A; }
+.dk-chip.honour { background: rgba(46, 197, 255, .18); color: #AEE9FF; }
+.dk-chip.bat, .dk-chip.fit { background: rgba(184, 242, 60, .18); color: #D6FF7E; }
+
+.dk-picks { display: grid; gap: 8px; margin-bottom: 12px; }
+.dk-pick { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+  padding: 11px 12px; border: 0; border-radius: 6px; font: inherit; color: #fff;
+  background: rgba(150, 170, 255, .07); box-shadow: inset 0 0 0 1px rgba(150, 170, 255, .16); }
+.dk-pick.off { opacity: .5; cursor: default; }
+.dk-pick > div { flex: 1; min-width: 0; }
+.dk-pick b { display: block; font: italic 900 15px/1.1 var(--display); }
+.dk-pick span { display: block; font-size: 11.5px; color: var(--mute); margin-top: 2px; }
+.dk-pick em { font: italic 900 15px/1 var(--display); font-style: normal; color: #FFD9B0; flex: none; }
+.dk-offer { padding: 11px 12px; border-radius: 6px; background: rgba(150, 170, 255, .07); box-shadow: inset 0 0 0 1px rgba(150, 170, 255, .16); }
+.dk-offer .hd { display: flex; align-items: center; gap: 10px; }
+.dk-offer .hd > div { flex: 1; min-width: 0; }
+.dk-offer .hd b { display: block; font: italic 900 16px/1.1 var(--display); }
+.dk-offer .hd span { display: block; font-size: 11px; color: var(--mute); margin-top: 2px; }
+.dk-offer dl { display: flex; gap: 16px; margin: 8px 0 9px; }
+.dk-offer dt { font-size: 10.5px; color: var(--mute); }
+.dk-offer dd { margin: 0; font: italic 900 14px/1 var(--display); }
+.dk-offer .acts { display: flex; gap: 8px; }
+.dk-offer .acts .sx-btn { width: auto; flex: 1; min-height: 40px; font-size: 1rem; margin: 0; }
+
+.dk-goals { display: grid; gap: 12px; margin-bottom: 14px; }
+.dk-goals .hd { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.dk-goals b { font: 600 12.5px/1.3 'Barlow', sans-serif; color: #EAEDFF; }
+.dk-goals i { font: italic 900 12px/1 var(--display); font-style: normal; color: var(--mute); }
+.dk-goals small { display: block; margin-top: 5px; font-size: 10.5px; color: var(--mute); }
+
+.dk-hero { padding: 13px; border-radius: 8px; margin: 10px 0 14px;
+  background: linear-gradient(120deg, #1B2A6E, #141B52 60%, #0C1238); border-top: 2px solid rgba(255, 210, 63, .45); }
+.dk-hero .tag { font: 700 10px/1 'Barlow', sans-serif; letter-spacing: .12em; color: #FFE79A; }
+.dk-hero .fx { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; }
+.dk-hero .fx b { font: italic 900 18px/1 var(--display); color: var(--saffron); }
+.dk-hero p { margin: 0 0 10px; font-size: 12.5px; color: #C5CDF5; }
+.dk-hero .acts { display: flex; gap: 8px; }
+.dk-hero .acts .sx-btn { width: auto; flex: 1; min-height: 44px; font-size: 1.05rem; margin: 0; }
+
+.dk-squad { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.dk-squad button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; border: 0;
+  padding: 8px 10px; border-radius: 6px; font: inherit; color: #fff;
+  background: rgba(150, 170, 255, .06); box-shadow: inset 0 0 0 1px rgba(150, 170, 255, .14); }
+.dk-squad button.on { background: rgba(184, 242, 60, .12); box-shadow: inset 0 0 0 1px rgba(184, 242, 60, .5); }
+.ovr { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 4px;
+  background: rgba(150, 170, 255, .16); font: italic 900 17px/1 var(--display); font-style: italic; }
+.dk-squad .nm { flex: 1; min-width: 0; font: 700 13.5px/1.15 'Barlow', sans-serif; }
+.dk-squad .nm small { display: block; font: 600 10.5px/1.2 'Barlow', sans-serif; color: var(--mute); margin-top: 2px; }
+.dk-squad .form { font: italic 900 13px/1 var(--display); font-style: normal; color: var(--gold); }
+
+.dk-slide { display: grid; grid-template-columns: 82px 1fr 82px; align-items: center; gap: 8px; margin: 10px 0; font: 600 10.5px/1.2 'Barlow', sans-serif; color: var(--mute); }
+.dk-slide span:last-child { text-align: right; }
+.dk-slide input { width: 100%; accent-color: var(--saffron); }
