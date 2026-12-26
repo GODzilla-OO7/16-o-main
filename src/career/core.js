@@ -70,4 +70,4 @@ export function calendar(c) {
 }
 /** Your record for each side, one season or all of them. */
 export function record(c, s = null) { const M = {}; for (const l of c.log || []) { if (s != null && l.s !== s) continue; const t = M[l.team] ||= { team: l.team, p: 0, w: 0, l: 0, runs: 0, wkts: 0, hs: 0, cups: [], games: [] }; t.p++; l.won ? t.w++ : t.l++; t.runs += l.h?.runs || 0; t.wkts += l.h?.wkts || 0; if (l.h?.bat && l.h.runs >= t.hs) { t.hs = l.h.runs; t.no = !l.h.out } if (l.cup && l.won) t.cups.push(l.cup); t.games.push(l) } return Object.values(M) }
-export const skills = c => { const g = 78 + c.season * 2, r = c.p.role; return { all: g, bat: Math.min(99, g + BATS[r]), bowl: Math.max(20, Math.min(99, g + BOWLS[r])) } }
+export const skills = c => { const g = 78 + c.season * 2 + (c.trainBonus || 0), r = c.p.role; return { all: g, bat: Math.min(99, g + BATS[r]), bowl: Math.max(20, Math.min(99, g + BOWLS[r])) } }

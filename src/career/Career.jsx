@@ -4,12 +4,15 @@ import '../story/story.css'
 import './career.css'
 import './hub.css'
 import Hub, { Start, Menu, Teams, Bars } from './Hub.jsx'
+import { Doors, MakeManager, Desk, ManagerDesk } from './Desk.jsx'
+import { migrate, simRound, xiOf, winChance } from './economy.js'
+import { opponentXI } from '../season/engine.js'
 import { SEASONS, CAST, TROPHY, HEARTBREAK, ENDINGS, EPILOGUE, NEWS, BANTER } from './script.js'
 import { PERKS, mission } from '../story/data.js'
 import { SKIN, setLook } from '../match3d/looks.js'
 import { Burst } from '../ui/Burst.jsx'
 import { teamStyle } from '../ui/teams.js'
-import { NATIONS, IPL, OPT, HAIR_W, DEF, row, kitFor, load, store, clamp, first, ok, pick, foe, mine, say, beside, squad, rivals, live, fixtures, table, record } from './core.js'
+import { NATIONS, IPL, OPT, HAIR_W, DEF, row, kitFor, load, store, clamp, first, ok, pick, foe, mine, say, beside, squad, rivals, live, fixtures, table, record, saves } from './core.js'
 import { audio } from '../match3d/audio.js'
 import Face, { FixFace, warmFaces } from './Face.jsx'
 import { figure, shotOf } from './stage.js'
@@ -57,9 +60,11 @@ function Create({ onDone, onHome, init }) {
       </div><button className="sx sx-btn" onClick={() => tab === 0 && !named ? setErr(true) : tab < end ? (audio.play('ui_confirm'), setTab(tab + 1)) : go()}>{tab < end ? `Next: ${T[tab + 1].toLowerCase()}` : init ? 'Save changes' : 'Start season 1'}</button></div></div></div>
 }
 // ── The ten seasons ──────────────────────────────────────────────────────
-const open_ = v => { if (v) { v.id ||= `c${Date.now()}`; v.label ||= 'My career'; v.log ||= []; setLook(v.p.name, row(v.p)) } return v }
+const open_ = v => { if (v) { v.id ||= `c${Date.now()}`; v.label ||= v.p?.name || v.m?.name || 'My career'; v.log ||= []; migrate(v); if (v.p) setLook(v.p.name, row(v.p)) } return v }
+const newCareer = p => ({ id: `c${Date.now()}`, label: p.name, role: 'player', contract: { fee: 0.4, years: 3, signed: 0, club: p.team }, log: [], p, season: 0, beat: 0, heart: 50, fame: 20, honour: 50, flags: [], perks: [], cups: [], w: 0, l: 0, salt: Math.floor(Math.random() * 3) })
+const newManager = m => ({ id: `c${Date.now()}`, label: m.name, role: 'manager', m: { ...m, xi: [], tactics: { approach: 60, newBall: 45, field: 55 }, purse: 92, signings: [], round: 0 }, log: [], season: 0, beat: 0, heart: 50, fame: 30, honour: 50, flags: [], perks: [], cups: [], w: 0, l: 0, salt: Math.floor(Math.random() * 3) })
 export default function Career({ onHome }) {
-  const [c, setC] = useState(() => open_(load())), [step, setStep] = useState('card'), [label, setLabel] = useState(null), [menu, setMenu] = useState(false), [saved, setSaved] = useState(false), [out, setOut] = useState(null), [key, setKey] = useState(0), midC = useRef(null)
+  const [c, setC] = useState(null), [step, setStep] = useState('card'), [label, setLabel] = useState(null), [mode, setMode] = useState(null), [mm, setMM] = useState(null), [menu, setMenu] = useState(false), [saved, setSaved] = useState(false), [out, setOut] = useState(null), [key, setKey] = useState(0), midC = useRef(null)
   useEffect(() => () => { audio.scene(null); try { if (localStorage.getItem('cricket-music-muted') !== 'true') startMusic() } catch { /* fine */ } }, [])
   useEffect(() => { if (step === 'card' && c?.beat) audio.scene('warm'); if (step === 'review' || step === 'end') audio.scene('glory') }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { warmFaces() }, [])
@@ -78,15 +83,24 @@ export default function Career({ onHome }) {
     return { me, story, userXI: squad(m, c), oppXI: rivals(m, c, opp) }
   }, [step, key]) // eslint-disable-line react-hooks/exhaustive-deps
   const openCareer = v => { store(open_(v)); setC(v); setMenu(false); setLabel(null); setStep('card') }, fresh = () => { setMenu(false); setC(null); setLabel(null); setStep('card') }, save = () => { store(c); setSaved(true); audio.play('ui_confirm'); setTimeout(() => setSaved(false), 1600) }
-  if (!c && !label) return <Start onHome={onHome} onNew={setLabel} onLoad={openCareer} />
-  if (!c) return <Create onHome={() => setLabel(null)} onDone={p => { setC(store({ id: `c${Date.now()}`, label, log: [], p, season: 0, beat: 0, heart: 50, fame: 20, honour: 50, flags: [], perks: [], cups: [], w: 0, l: 0, salt: Math.floor(Math.random() * 3) })); setStep('card') }} />
+  if (!c && !mode) return <Doors onHome={onHome} saves={saves()} onLoad={openCareer} onPlayer={() => setMode('player')} onManager={() => setMode('manager')} />
+  if (!c && mode === 'manager') return <MakeManager onHome={() => setMode(null)} onDone={m => { setC(store(newManager(m))); setMode(null); setStep('card') }} />
+  if (!c) return <Create onHome={() => setMode(null)} onDone={p => { setC(store(newCareer(p))); setMode(null); setStep('card') }} />
   if (step === 'edit') return <Create init={c.p} onHome={() => setStep('card')} onDone={p => { put({ p }); setStep('card') }} />
-  return <Tools.Provider value={() => setMenu(true)}>{view()}{step !== 'match' && <FixFace c={c} onFace={f => put({ p: { ...c.p, face_: f } })} />}{menu && <Menu c={c} inScene={step !== 'card'} onClose={() => setMenu(false)} onHub={() => { setMenu(false); setStep('card') }} onHome={onHome} onSave={() => { save(); setMenu(false) }} onLoad={openCareer} onNew={fresh} />}</Tools.Provider>
+  return <Tools.Provider value={() => setMenu(true)}>{view()}{step !== 'match' && c.p && <FixFace c={c} onFace={f => put({ p: { ...c.p, face_: f } })} />}{menu && <Menu c={c} inScene={step !== 'card'} onClose={() => setMenu(false)} onHub={() => { setMenu(false); setStep('card') }} onHome={onHome} onSave={() => { save(); setMenu(false) }} onLoad={openCareer} onNew={fresh} />}</Tools.Provider>
   function view() {
   if (step === 'end') { const e = ENDINGS[c.heart < 40 ? 'alone' : c.honour >= Math.max(c.heart, c.fame) ? 'honour' : c.heart >= c.fame ? 'family' : 'legend']; return <div className="st st-pick cr-end">{c.cups.length > 0 && <Cup />}<h2>{say(e[0], c)}</h2><p className="st-why">{say(e[1], c)}</p><p>{c.p.name}. Ten seasons, {c.w} won, {c.l} lost. {c.cups.length ? `Won: ${c.cups.join(', ')}.` : 'No trophies, and a story nobody will forget.'}</p><Bars c={c} /><h3>Every team you played for</h3><Teams c={c} /><h3>What became of them</h3><dl className="cr-epi">{EPILOGUE.filter(x => ok(x[2], c)).map(x => <div key={x[1]}><dt>{x[0]}</dt><dd>{x[1]}</dd></div>)}</dl><p>There are four endings. Your choices picked this one.</p><button className="sx sx-btn" onClick={fresh}>Live another life</button><button className="ui-link" onClick={onHome}>Home</button></div> }
   if (step === 'review') { const list = PERKS.filter(p => !c.perks.includes(p.id)).sort((a, b) => (a.id.charCodeAt(1) * (c.season + 3)) % 17 - (b.id.charCodeAt(1) * (c.season + 3)) % 17).slice(0, 3), next = v => { if (c.season === 9) return setStep('end'); put({ season: c.season + 1, beat: 0, done: false, hard: 0, ...v }); setStep('card') }
     return <div className="st st-pick cr-review"><p className="cr-no">Season {c.season + 1} of 10 is over</p><h2>{S.t}</h2><Bars c={c} /><p>{c.w} won, {c.l} lost. {c.cups.length ? `Trophies: ${c.cups.join(', ')}.` : 'No trophies yet.'}</p><h3>Teams you played for</h3><Teams c={c} season={c.season} />{c.season < 9 && list.length > 0 ? <><h3>What do you work on this winter?</h3>{list.map(p => <button key={p.id} className="st-opt" style={{ '--c': p.c }} onClick={() => { audio.play('slot_win'); next({ perks: [...c.perks, p.id] }) }}><b>{p.n}</b><span>{p.d}</span></button>)}</> : <button className="sx sx-btn" onClick={() => next({})}>{c.season === 9 ? 'See how it ends' : 'Next season'}</button>}</div> }
-  if (step === 'card') return <Hub c={c} saved={saved} onSave={save} onMenu={() => setMenu(true)} onHome={onHome} onEdit={() => setStep('edit')} onPlay={() => { audio.unlock(); audio.load('match').catch(() => 0); audio.play('ui_confirm'); const L = live.get(c); setKey(v => v + 1); if (L) audio.scene(null); setStep(c.done ? 'review' : L ? 'match' : 'play') }} />
+  if (step === 'desk') return <Desk c={c} put={put} onHome={onHome} onBack={() => setStep('card')} onSave={save} saved={saved} />
+  if (c.role === 'manager') {
+    if (!mm) return <ManagerDesk c={c} put={put} onHome={onHome} onSave={save} saved={saved} onPlay={opp => setMM(opp)} />
+    const mx = xiOf(c).map(p => ({ ...p, batting: p.ovr, bowling: p.ovr, overall: p.ovr, nationality: p.overseas ? 'Overseas' : c.m.club }))
+    return <Suspense fallback={<div className="st" />}><Match3D key={`m${mm}`} userXI={mx} oppXI={opponentXI(mm, 'ipl').xi} userName={c.m.club} oppName={mm} stage="League" ratingType="season"
+      story={{ kind: 'chase', need: 12, balls: 6, down: 5, lives: 3, home: onHome, perks: [], hero: mx[0]?.name, kit: kitFor(c.m.club) }}
+      onQuit={() => setMM(null)} onDone={o => { setMM(null); put(simRound(c, mm, !!o?.won)) }} /></Suspense>
+  }
+  if (step === 'card') return <Hub c={c} saved={saved} onDesk={() => setStep('desk')} onSave={save} onMenu={() => setMenu(true)} onHome={onHome} onEdit={() => setStep('edit')} onPlay={() => { audio.unlock(); audio.load('match').catch(() => 0); audio.play('ui_confirm'); const L = live.get(c); setKey(v => v + 1); if (L) audio.scene(null); setStep(c.done ? 'review' : L ? 'match' : 'play') }} />
   const k = `${c.season}-${c.beat}-${step}-${key}`
   if (beat.s) return <Cine key={k} lines={beat.s} c={c} bg={beat.bg} film={beat.film && { lot: beat.film === 2, kit: kitFor(c.p.team), foe: kitFor(pick(IPL, c.p.team, 10 + c.salt)), hero: c.p.name }} head={c.beat === 0 ? [`Season ${c.season + 1}`, S.t] : null} onDone={() => advance()} />
   if (beat.d) return <Choice key={k} d={beat.d} c={c} onPick={q => advance(apply(c, q.fx))} />

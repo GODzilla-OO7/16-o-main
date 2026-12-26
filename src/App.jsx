@@ -223,7 +223,7 @@ export default function App() {
   const [exhibition, setExhibition] = useState(null)  // instant 3D match, no draft
   const [showLocker, setShowLocker] = useState(false)
   const [quickDraft, setQuickDraft] = useState(false)
-  const [career, setCareer] = useState(false)
+  const [career, setCareer] = useState(() => new URLSearchParams(location.search).has('career'))
   const [story, setStory] = useState(null)            // { xi } while the story is open
   const storyDraftRef = useRef(false)
   const [savedSeason, setSavedSeason] = useState(null) // summary for the home screen's Continue plate
