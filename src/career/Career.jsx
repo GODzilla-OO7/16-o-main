@@ -5,7 +5,8 @@ import './career.css'
 import './hub.css'
 import Hub, { Menu, Teams, Bars } from './Hub.jsx'
 import { Doors, MakeManager, Desk, ManagerDesk } from './Desk.jsx'
-import { migrate, simRound, xiOf, winChance } from './economy.js'
+import { migrate, xiOf } from './economy.js'
+import { fixtures as mgrFixtures, recordFixture } from './manager.js'
 import { opponentXI } from '../season/engine.js'
 import { SEASONS, CAST, TROPHY, HEARTBREAK, ENDINGS, EPILOGUE, NEWS, BANTER } from './script.js'
 import { PERKS, mission } from '../story/data.js'
@@ -59,11 +60,12 @@ export default function Career({ onHome }) {
     return <div className="st st-pick cr-review"><p className="cr-no">Season {c.season + 1} of 10 is over</p><h2>{S.t}</h2><Bars c={c} /><p>{c.w} won, {c.l} lost. {c.cups.length ? `Trophies: ${c.cups.join(', ')}.` : 'No trophies yet.'}</p><h3>Teams you played for</h3><Teams c={c} season={c.season} />{c.season < 9 && list.length > 0 ? <><h3>What do you work on this winter?</h3>{list.map(p => <button key={p.id} className="st-opt" style={{ '--c': p.c }} onClick={() => { audio.play('slot_win'); next({ perks: [...c.perks, p.id] }) }}><b>{p.n}</b><span>{p.d}</span></button>)}</> : <button className="sx sx-btn" onClick={() => next({})}>{c.season === 9 ? 'See how it ends' : 'Next season'}</button>}</div> }
   if (step === 'desk') return <Desk c={c} put={put} onHome={onHome} onBack={() => setStep('card')} onSave={save} saved={saved} />
   if (c.role === 'manager') {
-    if (!mm) return <ManagerDesk c={c} put={put} onHome={onHome} onSave={save} saved={saved} onPlay={opp => setMM(opp)} />
+    if (mm == null) return <ManagerDesk c={c} put={put} onHome={onHome} onSave={save} saved={saved} onPlay={i => setMM(i)} />
+    const fx = mgrFixtures(c).find(x => x.i === mm) || mgrFixtures(c)[0]
     const mx = xiOf(c).map(p => ({ ...p, batting: p.ovr, bowling: p.ovr, overall: p.ovr, nationality: p.overseas ? 'Overseas' : c.m.club }))
-    return <Suspense fallback={<div className="st" />}><Match3D key={`m${mm}`} userXI={mx} oppXI={opponentXI(mm, 'ipl').xi} userName={c.m.club} oppName={mm} stage="League" ratingType="season"
+    return <Suspense fallback={<div className="st" />}><Match3D key={`m${mm}`} userXI={mx} oppXI={opponentXI(fx.opp, 'ipl').xi} userName={c.m.club} oppName={fx.opp} stage={fx.cup ? 'Cup' : `Round ${fx.round}`} ratingType="season"
       story={{ kind: 'chase', need: 12, balls: 6, down: 5, lives: 3, home: onHome, perks: [], hero: mx[0]?.name, kit: kitFor(c.m.club) }}
-      onQuit={() => setMM(null)} onDone={o => { setMM(null); put(simRound(c, mm, !!o?.won)) }} /></Suspense>
+      onQuit={() => setMM(null)} onDone={o => { setMM(null); const r = recordFixture(c, mm, !!o?.won); if (r.career) put(r.career) }} /></Suspense>
   }
   if (step === 'card') return <Hub c={c} saved={saved} onDesk={() => setStep('desk')} onSave={save} onMenu={() => setMenu(true)} onHome={onHome} onEdit={() => setStep('edit')} onPlay={() => { audio.unlock(); audio.load('match').catch(() => 0); audio.play('ui_confirm'); const L = live.get(c); setKey(v => v + 1); if (L) audio.scene(null); setStep(c.done ? 'review' : L ? 'match' : 'play') }} />
   const k = `${c.season}-${c.beat}-${step}-${key}`

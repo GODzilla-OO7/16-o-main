@@ -121,7 +121,7 @@ const ROLES = ['opener', 'opener', 'top-order', 'middle-order', 'middle-order', 
 const OVERSEAS = ['Tom Ashworth', 'Mitchell Frayne', 'Rashid Kamal', 'Dan Coetzee', 'Liam Booth']
 
 export function squadOf(c) {
-  const club = c.m?.club || IPL[7], r = rnd(`${club}-squad`), out = []
+  const club = c.m?.club || IPL[7], r = rnd(`${club}-squad`), out = [], gone = (c.m?.gone || []).map(x => x.id)
   for (let i = 0; i < 16; i++) {
     const overseas = i >= 12
     out.push({
@@ -135,7 +135,7 @@ export function squadOf(c) {
   const sorted = out.sort((a, b) => b.ovr - a.ovr)
   const sum = sorted.reduce((n, p) => n + p.fee, 0) || 1
   sorted.forEach(p => { p.fee = Math.round(p.fee / sum * 73.6 * 100) / 100 })
-  return sorted
+  return sorted.filter(p => !gone.includes(p.id))
 }
 
 export function xiOf(c) {

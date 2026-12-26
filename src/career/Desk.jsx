@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react'
 import './desk.css'
 import { IPL } from './core.js'
 import { teamStyle } from '../ui/teams.js'
-import { SPEND, cr, wallet, spendOn, objectives, squadOf, xiOf, setXI, purseOf, market, bid, board, simRound, xiStrength, winChance } from './economy.js'
+import { SPEND, cr, wallet, spendOn, objectives, squadOf, xiOf, board, xiStrength } from './economy.js'
+import { purse, fixtures, leagueTable, position, windowState, openWindow as mgrOpenWindow, sellPlayer, refuseBid, scoutLot, signLot, loanLot, swapLot, marketFor, academyIntake, endSeason, quickResult, SCOUT_COST, ACADEMY_COST } from './manager.js'
 import { STEPS, windowOf, openWindow, interest, ask, toClub, decide, release, buyoutCost, yearsLeft, uncontracted, auction, AGENT_CUT } from './transfers.js'
 
 const Badge = ({ team, lg }) => { const s = teamStyle(team), k = s; return <i className={`hb-badge ${lg ? 'lg' : ''}`} style={{ '--a': k.c1, '--b': k.c2 }}><b style={{ color: k.ink }}>{k.code}</b></i> }
@@ -191,33 +192,48 @@ export function Desk({ c, put, onHome, onBack, onSave, saved }) {
 }
 
 // ── the manager's desk ───────────────────────────────────────────────────
-export function ManagerDesk({ c, put, onHome, onSave, saved, onPlay, onQuit }) {
-  const [tab, setTab] = useState('home'), m = c.m || {}, sq = squadOf(c), xi = xiOf(c), p = purseOf(c), b = board(c), lots = market(c)
-  const opp = useMemo(() => { const others = IPL.filter(t => t !== m.club); return others[(m.round || 0) % others.length] }, [m.club, m.round])
-  const rating = xiStrength(xi), T = { approach: 60, newBall: 45, field: 55, ...(m.tactics || {}) }
+export function ManagerDesk({ c, put, onHome, onSave, saved, onPlay }) {
+  const [tab, setTab] = useState('home'), [swapFor, setSwapFor] = useState(null)
+  const m = c.m || {}, sq = squadOf(c), xi = xiOf(c), p = purse(c), b = board(c), lots = marketFor(c), F = fixtures(c), T = leagueTable(c), pos = position(c), win = windowState(c)
+  const rating = xiStrength(xi), tac = { approach: 60, newBall: 45, field: 55, ...(m.tactics || {}) }
   const set = v => put({ ...c, m: { ...m, ...v } })
   const toggle = id => { const has = xi.some(x => x.id === id); if (has) set({ xi: xi.filter(x => x.id !== id).map(x => x.id) }); else if (xi.length < 11) set({ xi: [...xi, sq.find(x => x.id === id)].map(x => x.id) }) }
-  const results = (c.log || []).slice(-5).reverse()
+  const next = F.find(f => !f.result), played = F.filter(f => f.result).length, done = !next
+  const results = (c.m.results || []).filter(x => x.s === c.season).slice(-5).reverse()
+  const play = i => { const r = quickResult(c, i); if (r.career) put(r.career) }
   return <div className="hb dk">
     <header className="hb-top"><button className="ui-link" onClick={onHome}>Main menu</button><span>{m.club}</span><button className="ui-link" onClick={onSave}>{saved ? 'Saved' : 'Save'}</button></header>
-    <nav className="hb-nav">{[['home', 'Home'], ['squad', 'Squad'], ['tactics', 'Tactics'], ['market', 'Market'], ['club', 'Club']].map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</nav>
+    <nav className="hb-nav">{[['home', 'Home'], ['cal', 'Season'], ['squad', 'Squad'], ['tactics', 'Tactics'], ['market', 'Market'], ['window', 'Transfers'], ['club', 'Club']].map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{n}</button>)}</nav>
     <main className="hb-page dk-page">
       {tab === 'home' && <>
         <h1>{m.name}</h1>
-        <p className="dk-note">Season {c.season + 1} · {m.club} · round {(m.round || 0) + 1}</p>
-        <div className="dk-hero">
-          <span className="tag">NEXT · LEAGUE</span>
-          <div className="fx"><Badge team={m.club} lg /><b>v</b><Badge team={opp} lg /></div>
-          <p>{m.club} against {opp}. Your XI is rated {rating}. They are rated {Math.round(72 + (m.round || 0) * 2)}.</p>
-          <div className="acts"><button className="sx sx-btn" onClick={() => onPlay(opp)}>Play the match</button><button className="sx sx-btn quiet" onClick={() => put(simRound(c, opp, Math.random() < winChance(xi, 72 + (m.round || 0) * 2)))}>Quick result</button></div>
-        </div>
+        <p className="dk-note">Season {c.season + 1} · {m.club} · {played} of {F.length} matches played · {pos}{['st', 'nd', 'rd'][pos - 1] || 'th'} in the league</p>
+        {next ? <div className="dk-hero">
+          <span className="tag">{next.cup ? 'CUP' : `LEAGUE · ROUND ${next.round}`}</span>
+          <div className="fx"><Badge team={m.club} lg /><b>v</b><Badge team={next.opp} lg /></div>
+          <p>{m.club} against {next.opp}. Your XI is rated {rating}. They are rated {Math.round(72 + next.round * 1.5)}.</p>
+          <div className="acts"><button className="sx sx-btn" onClick={() => onPlay(next.i)}>Play the match</button><button className="sx sx-btn quiet" onClick={() => play(next.i)}>Quick result</button></div>
+        </div> : <div className="dk-hero"><span className="tag">SEASON OVER</span><p>Every fixture is played. The board wants the numbers.</p><div className="acts"><button className="sx sx-btn" onClick={() => { const r = endSeason(c); if (r.career) put(r.career) }}>End the season</button></div></div>}
         <h2>Board</h2>
         <Meter label={`Confidence · ${b.verdict}`} right={`${b.conf}%`} pct={b.conf} c={b.conf > 55 ? 'var(--lime)' : b.conf > 35 ? 'var(--gold)' : 'var(--crimson)'} />
-        <ul className="dk-list"><li><span>Objective</span><b>Finish in the top four</b></li><li><span>Second objective</span><b>Reach the playoffs</b></li></ul>
+        <ul className="dk-list"><li><span>Objective</span><b>Finish in the top four</b></li><li><span>You are</span><b>{pos} of 10</b></li>{m.lastFinish && <li><span>Last season</span><b>{m.lastFinish.pos}th · {m.lastFinish.band}</b></li>}</ul>
         <h2>Purse</h2>
-        <Meter label={`${cr(p.room)} of ₹92 cr left`} right={`${p.slots} slots`} pct={p.room / 92 * 100} c="var(--saffron)" />
+        <Meter label={`${cr(p.room)} left of ${cr(p.total)}`} right={`${p.slots || purseSlots(c)} slots`} pct={p.total ? p.room / p.total * 100 : 0} c="var(--saffron)" />
         <h2>Recent</h2>
-        <ul className="dk-list">{results.length ? results.map((l, i) => <li key={i}><span>{l.won ? 'Beat' : 'Lost to'} {l.opp}</span><b className={l.won ? 'lime' : 'crim'}>{l.won ? 'W' : 'L'}</b></li>) : <li><span>No matches yet</span><b>—</b></li>}</ul>
+        <ul className="dk-list">{results.length ? results.map((l, i) => <li key={i}><span>{l.won ? 'Beat' : 'Lost to'} {l.opp}{l.cup ? ' · cup' : ''}</span><b className={l.won ? 'lime' : 'crim'}>{l.won ? `W · ${cr(l.prize || 0)}` : 'L'}</b></li>) : <li><span>No matches yet</span><b>—</b></li>}</ul>
+      </>}
+
+      {tab === 'cal' && <>
+        <h1>Season {c.season + 1}</h1>
+        <p className="dk-note">Fourteen league rounds and a cup. Every fixture is yours: play it in 3D with your XI and your tactics, or take the quick result and let the XI decide it. The other clubs play their own rounds either way.</p>
+        <ol className="dk-cal">{F.map(f => <li key={f.i} className={`${f.result ? f.result.won ? 'won' : 'lost' : f.i === next?.i ? 'now' : ''} ${f.cup ? 'cup' : ''}`}>
+          <b>{f.cup ? 'Cup' : `R${f.round}`}</b>
+          <span>{f.opp}<small>{f.result ? (f.result.won ? `Won${f.result.prize ? ` · ${cr(f.result.prize)}` : ''}` : 'Lost') : f.i === next?.i ? 'Next' : 'To play'}</small></span>
+          {!f.result && <i className="acts"><button className="ui-link" onClick={() => onPlay(f.i)}>Play</button><button className="ui-link" onClick={() => play(f.i)}>Quick</button></i>}
+          {f.result && <em className={f.result.won ? 'lime' : 'crim'}>{f.result.won ? 'W' : 'L'}</em>}
+        </li>)}</ol>
+        <h2>Table</h2>
+        <ul className="dk-list">{T.map((r, i) => <li key={r.t} className={r.t === m.club ? 'tot' : ''}><span>{i + 1}. {r.t}</span><b>{r.pts} pts · {r.w}-{r.l}</b></li>)}</ul>
       </>}
 
       {tab === 'squad' && <>
@@ -226,39 +242,76 @@ export function ManagerDesk({ c, put, onHome, onSave, saved, onPlay, onQuit }) {
           <b className="ovr">{x.ovr}</b><span className="nm">{x.name}<small>{x.role}{x.overseas ? ' · overseas' : ''} · {cr(x.fee)}</small></span><i className="form">{x.form}</i>
         </button></li> })}</ul>
         <p className="dk-note">Tap a name to put him in or take him out. Eleven on the sheet, four overseas at most on match day.</p>
+        {(c.m.wants || []).length > 0 && <><h2>Wants to leave</h2><ul className="dk-list">{(c.m.wants || []).map(id => { const q = [...sq, ...(m.signings || [])].find(x => x.id === id); return <li key={id}><span>{q?.name || 'A signing'} has not played</span><b className="crim">Unhappy</b></li> })}</ul><p className="dk-note">A signing who sits for three rounds stops scoring and starts asking. Play him, sell him, or lose him for nothing.</p></>}
       </>}
 
       {tab === 'tactics' && <>
         <h2>Approach</h2>
-        {[['approach', 'Anchor', 'Attack'], ['newBall', 'Spin first', 'Pace first'], ['field', 'Hold the field', 'Attack the field']].map(([k, a, z]) => <label key={k} className="dk-slide"><span>{a}</span><input type="range" min="0" max="100" value={T[k]} onChange={e => set({ tactics: { ...T, [k]: +e.target.value } })} /><span>{z}</span></label>)}
+        {[['approach', 'Anchor', 'Attack'], ['newBall', 'Spin first', 'Pace first'], ['field', 'Hold the field', 'Attack the field']].map(([k, a, z]) => <label key={k} className="dk-slide"><span>{a}</span><input type="range" min="0" max="100" value={tac[k]} onChange={e => set({ tactics: { ...tac, [k]: +e.target.value } })} /><span>{z}</span></label>)}
         <h2>Presets</h2>
         <div className="dk-seg">{['Attack', 'Control', 'Spin choke', 'Chase'].map(n => <button key={n} onClick={() => set({ tactics: { approach: n === 'Attack' ? 80 : n === 'Chase' ? 65 : 45, newBall: n === 'Spin choke' ? 20 : 60, field: n === 'Attack' ? 80 : 45 } })}>{n}</button>)}</div>
-        <p className="dk-note">Your read: they score most of their runs in the first six. Take pace off early and the innings stalls.</p>
+        <p className="dk-note">Your XI carries these into every match you play, and into every quick result.</p>
       </>}
 
       {tab === 'market' && <>
-        <Meter label={`Purse · ${cr(p.room)} left`} right={`${p.slots} slots`} pct={p.room / 92 * 100} c="var(--saffron)" />
+        <Meter label={`Purse · ${cr(p.room)} left`} right={`${p.scoutsOut} scouts`} pct={p.total ? p.room / p.total * 100 : 0} c="var(--saffron)" />
+        <p className="dk-note">Eight lots a season. A lot is a name only once a scout has watched him: scouting costs {cr(SCOUT_COST)} a scout and you have {p.scoutsOut}. A loan costs no fee, only the wage.</p>
         <div className="dk-picks">{lots.map(l => <div key={l.id} className="dk-offer">
-          <div className="hd"><b className="ovr">{l.ovr}</b><div><b>{l.name}</b><span>{l.role} · {l.age} · {l.club}</span></div><i className="dk-chip">{cr(l.fee)}</i></div>
-          <div className="acts"><button className="sx sx-btn quiet" disabled={l.fee > p.room} onClick={() => { const r = bid(c, l); if (r.career) put(r.career) }}>{l.fee > p.room ? 'Out of range' : `Sign for ${cr(l.fee)}`}</button></div>
+          <div className="hd"><b className="ovr">{l.known ? l.ovr : '?'}</b><div><b>{l.name}</b><span>{l.known ? `${l.role} · ${l.age} · ${l.club}` : `A report is ${cr(SCOUT_COST)} of the purse`}</span></div><i className="dk-chip">{l.known ? cr(l.fee) : 'Scout'}</i></div>
+          <div className="acts">
+            {!l.known && <button className="sx sx-btn quiet" disabled={p.scoutsOut <= 0} onClick={() => { const r = scoutLot(c, l.id); if (r.career) put(r.career) }}>Scout him</button>}
+            {l.known && <button className="sx sx-btn lime" disabled={l.fee > p.room} onClick={() => { const r = signLot(c, l); if (r.career) put(r.career) }}>{l.fee > p.room ? 'Out of range' : `Sign for ${cr(l.fee)}`}</button>}
+            {l.known && <button className="sx sx-btn quiet" onClick={() => { const r = loanLot(c, l); if (r.career) put(r.career) }}>Loan</button>}
+            {l.known && <button className="sx sx-btn quiet" onClick={() => setSwapFor(swapFor === l.id ? null : l.id)}>Swap</button>}
+          </div>
+          {swapFor === l.id && <div className="dk-picks" style={{ marginTop: 8 }}>{sq.slice(-4).map(x => <button key={x.id} className="dk-pick" onClick={() => { const r = swapLot(c, x.id, l); if (r.career) { put(r.career); setSwapFor(null) } }}><div><b>{x.name}</b><span>{x.ovr} · {cr(x.fee)}</span></div><em>Swap</em></button>)}</div>}
         </div>)}</div>
         <h2>Signed this season</h2>
-        <ul className="dk-list">{(m.signings || []).length ? m.signings.map(s => <li key={s.id}><span>{s.name}</span><b>{cr(s.fee)}</b></li>) : <li><span>Nobody yet</span><b>—</b></li>}</ul>
+        <ul className="dk-list">{(m.signings || []).length ? m.signings.map(s => <li key={s.id}><span>{s.name}{s.swapFor ? ` · for ${s.swapFor}` : ''}</span><b>{s.youth ? 'Academy' : cr(s.fee)}</b></li>) : <li><span>Nobody yet</span><b>—</b></li>}</ul>
+      </>}
+
+      {tab === 'window' && <>
+        <h2>Two windows</h2>
+        <p className="dk-note">Mid-season, and the long one at the season end. Each one stays open for two rounds: miss the deadline and it shuts.</p>
+        <ul className="dk-list"><li><span>Mid-season</span><b className={win.mid ? 'lime' : ''}>{win.mid ? 'Open now' : win.used.includes('mid') ? 'Used' : 'After seven rounds'}</b></li>
+          <li><span>Season end</span><b className={win.end ? 'lime' : ''}>{win.end ? 'Open now' : win.used.includes('end') ? 'Used' : 'After fourteen rounds'}</b></li>
+          <li><span>Clubs bidding for yours</span><b>{win.window ? win.window.bids.length : 0}</b></li></ul>
+        {!win.window && (win.mid || win.end) && <button className="sx sx-btn" onClick={() => { const r = mgrOpenWindow(c, win.mid ? 'mid' : 'end'); if (r.career) put(r.career) }}>Open the window</button>}
+        {win.window && <><h2>Bids for your players</h2>
+          <div className="dk-picks">{win.window.bids.map(bd => <div key={bd.id} className={`dk-offer ${win.window.sold.includes(bd.id) || win.window.refused.includes(bd.id) ? 'off' : ''}`}>
+            <div className="hd"><Badge team={bd.from} /><div><b>{bd.name}</b><span>{bd.from} · rated {bd.ovr}</span></div><i className="dk-chip gold">{cr(bd.fee)}</i></div>
+            {!(win.window.sold.includes(bd.id) || win.window.refused.includes(bd.id)) && <div className="acts">
+              <button className="sx sx-btn lime" onClick={() => { const r = sellPlayer(c, bd.id); if (r.career) put(r.career) }}>Sell for {cr(bd.fee)}</button>
+              <button className="sx sx-btn quiet" onClick={() => { const r = refuseBid(c, bd.id); if (r.career) put(r.career) }}>Say no</button>
+            </div>}
+          </div>)}</div>
+          <p className="dk-note">A sale puts the whole fee in the purse. A refusal keeps the player and nothing else changes.</p></>}
+        <h2>Loans and swaps</h2>
+        <p className="dk-note">A loan covers an injury or a thin bench without spending room. A swap sends one of yours the other way and costs nothing.</p>
+        <button className="sx sx-btn quiet" onClick={() => setTab('market')}>Go to the market</button>
       </>}
 
       {tab === 'club' && <>
-        <h2>Finances</h2>
-        <Meter label="The purse" right={`${cr(p.room)} left`} pct={p.room / 92 * 100} c="var(--saffron)" />
-        <ul className="dk-list"><li><span>Total</span><b>₹92 cr</b></li><li><span>Committed to the squad</span><b>{cr(p.committed)}</b></li><li><span>Spent this season</span><b>{cr(p.spent)}</b></li><li><span>Slots open</span><b>{p.slots}</b></li></ul>
+        <h2>Into the purse</h2>
+        <ul className="dk-list"><li><span>Board budget</span><b className="lime">{cr(p.budget)}</b></li><li><span>Prize money, per win</span><b className="lime">{cr(p.prize)}</b></li><li><span>Player sales</span><b className="lime">{cr(p.sales)}</b></li><li className="tot"><span>Total</span><b>{cr(p.total)}</b></li></ul>
+        <h2>Out of the purse</h2>
+        <ul className="dk-list"><li><span>Squad wages</span><b className="crim">−{cr(p.wages)}</b></li><li><span>Signing fees</span><b className="crim">−{cr(p.signings)}</b></li><li><span>Academy, level {p.academyLevel}</span><b className="crim">−{cr(p.academy)}</b></li><li><span>Scouts, {p.scoutsOut} out</span><b className="crim">−{cr(p.scouts)}</b></li><li><span>Renewals and loans</span><b className="crim">−{cr(p.renewals)}</b></li><li><span>Terminations</span><b className="crim">−{cr(p.termination)}</b></li><li className="tot"><span>Left</span><b>{cr(p.room)}</b></li></ul>
+        <h2>Academy and scouts</h2>
+        <ul className="dk-list"><li><span>Academy level</span><b>{p.academyLevel} of 5 · {cr(ACADEMY_COST)} a level</b></li><li><span>Scouts</span><b>{p.scoutsOut} of 4 · {cr(SCOUT_COST)} each</b></li></ul>
+        <div className="dk-picks">
+          <button className="dk-pick" disabled={p.academyLevel >= 5 || ACADEMY_COST > p.room} onClick={() => set({ academy: p.academyLevel + 1 })}><div><b>Raise the academy a level</b><span>A better player comes through each season</span></div><em>{cr(ACADEMY_COST)}</em></button>
+          <button className="dk-pick" disabled={p.scoutsOut >= 4 || SCOUT_COST > p.room} onClick={() => set({ scouts: p.scoutsOut + 1 })}><div><b>Send out another scout</b><span>One more name in the market</span></div><em>{cr(SCOUT_COST)}</em></button>
+          <button className="dk-pick" disabled={p.room < 0.5} onClick={() => { const r = academyIntake(c); if (r.career) put(r.career) }}><div><b>Take this season's academy intake</b><span>One of your own joins the squad</span></div><em>Free</em></button>
+        </div>
         <h2>Board</h2>
         <Meter label={`Confidence · ${b.verdict}`} right={`${b.conf}%`} pct={b.conf} c={b.conf > 55 ? 'var(--lime)' : b.conf > 35 ? 'var(--gold)' : 'var(--crimson)'} />
-        <ul className="dk-list"><li><span>Record</span><b>{b.wins} won, {b.losses} lost</b></li><li><span>Objective</span><b>Top four</b></li></ul>
+        <ul className="dk-list"><li><span>Record</span><b>{b.wins} won, {b.losses} lost</b></li><li><span>Next season's budget</span><b>{m.lastFinish ? `${cr(m.budget)} after ${m.lastFinish.pos}th` : 'Set by where you finish'}</b></li></ul>
+        {done && <button className="sx sx-btn" onClick={() => { const r = endSeason(c); if (r.career) put(r.career) }}>End the season</button>}
         <h2>You</h2>
         <ul className="dk-list"><li><span>Name</span><b>{m.name}</b></li><li><span>Age</span><b>{m.age}</b></li><li><span>Club</span><b>{m.club}</b></li><li><span>Philosophy</span><b>{(m.philosophy || []).join(', ') || '—'}</b></li></ul>
-        <h2>Scouting and academy</h2>
-        <ul className="dk-list"><li><span>Scouts out</span><b>3 of 4</b></li><li><span>Academy</span><b>Level 3 of 5</b></li><li><span>Next intake</span><b>Eight months</b></li></ul>
         <p className="dk-note">The board forgives a bad season before it forgives a bad wage bill.</p>
       </>}
     </main>
   </div>
 }
+const purseSlots = c => 25 - squadOf(c).length - (c.m?.signings || []).length
