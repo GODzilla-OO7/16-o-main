@@ -38,6 +38,9 @@ export default function FullSwingMenu({
   savedSeason = null, streak = 0,
 }) {
   const [row, setRow] = useState(() => localStorage.getItem(ROW_KEY) || 'quick')
+  const wrapRef = useRef(null)
+  const wheelAcc = useRef(0)
+  const wheelLock = useRef(0)
   const [sheet, setSheet] = useState(null)          // 'go' | 'friends' | 'dressing' | 'gear' | 'howto'
   const [plays, setPlays] = useState(null)
   const [off, setOff] = useState(offlineReady())
@@ -48,6 +51,7 @@ export default function FullSwingMenu({
   useEffect(() => onOffline(setOff), [])
   // The music button floats bottom-right over the play button. Lift it while the board is up, and put it back on leave.
   useEffect(() => { document.body.classList.add('fsw-menu'); return () => document.body.classList.remove('fsw-menu') }, [])
+
   useEffect(() => { fetchTotalPlays().then(n => { if (n != null) setPlays(n) }) }, [])
   useEffect(() => { if (sheet) document.body.style.overflow = 'hidden'; else document.body.style.overflow = ''; return () => { document.body.style.overflow = '' } }, [sheet])
 
@@ -88,6 +92,41 @@ export default function FullSwingMenu({
     if (id === 'friends') return setSheet('friends')
   }
 
+  // Mouse on a laptop: the wheel turns the board and hovering a row lights it. Touch and pen are untouched.
+  useEffect(() => {
+    const stage = wrapRef.current?.closest('.fsw')
+    if (!stage) return
+    const step = (dir) => {
+      const i = items.findIndex(x => x.id === row)
+      pick(items[((i < 0 ? 0 : i) + dir + items.length) % items.length].id)
+    }
+    const onWheel = (e) => {
+      if (sheet) return
+      e.preventDefault()
+      const now = Date.now()
+      if (now - wheelLock.current < 240) return
+      wheelAcc.current += e.deltaY
+      if (Math.abs(wheelAcc.current) < 24) return
+      const dir = wheelAcc.current > 0 ? 1 : -1
+      wheelAcc.current = 0
+      wheelLock.current = now
+      step(dir)
+    }
+    let hoverTimer = 0
+    const onMove = (e) => {
+      if (e.pointerType !== 'mouse' || e.buttons !== 0) return
+      const el = e.target?.closest?.('.sw-row')
+      if (!el) return
+      const id = el.id.replace(/^sw-/, '')
+      if (id === row) return
+      clearTimeout(hoverTimer)
+      hoverTimer = setTimeout(() => pick(id), 110)
+    }
+    stage.addEventListener('wheel', onWheel, { passive: false })
+    stage.addEventListener('pointermove', onMove)
+    return () => { stage.removeEventListener('wheel', onWheel); stage.removeEventListener('pointermove', onMove); clearTimeout(hoverTimer) }
+  }, [row, items, sheet])
+
   const lit = items.find(i => i.id === row) ?? items[0]
   const [ctaLabel, ctaSub] = cta[lit.id]
 
@@ -107,7 +146,9 @@ export default function FullSwingMenu({
 
       <div className="fsw-mid" aria-hidden="true" />
 
-      <SwReel items={items} value={row} onChange={pick} onOpen={open} />
+      <div className="fsw-reelwrap" ref={wrapRef}>
+        <SwReel items={items} value={row} onChange={pick} onOpen={open} />
+      </div>
 
       <div className="fsw-cta">
         <SwBtn big go onClick={() => open(lit.id)} sub={ctaSub}>{ctaLabel}</SwBtn>
