@@ -1,0 +1,27 @@
+// Create a player: the one name, then the look. Used by a career and by a story.
+import { useRef, useState, lazy, Suspense } from 'react'
+import '../story/story.css'
+import './career.css'
+import { DEF, OPT, HAIR_W, NATIONS, IPL, row, kitFor } from './core.js'
+import { SKIN, setLook } from '../match3d/looks.js'
+import { teamStyle } from '../ui/teams.js'
+import { audio } from '../match3d/audio.js'
+const Preview = lazy(() => import('./Preview.jsx'))
+// ── Create a player ──────────────────────────────────────────────────────
+/** Make a player, or change how yours looks (`init`). */
+export function Create({ onDone, onHome, init, title, cta }) {
+  const [p, setP] = useState(() => init ? { ...DEF, ...init } : DEF), [nm, setNm] = useState(init ? init.name : ''), [err, setErr] = useState(false), [tab, setTab] = useState(0), snap = useRef(null), set = (k, v) => { audio.unlock(); audio.play('ui_tap'); setP(q => ({ ...q, [k]: v })) }
+  const Chips = ({ k, list, val = p[k] }) => <div className="cr-chips">{list.map(o => { const [id, n, s] = Array.isArray(o) ? o : [o, o]; return <button key={id} className={val === id ? 'on' : ''} aria-pressed={val === id} onClick={() => set(k, id)}>{n}{s && <small>{s}</small>}</button> })}</div>
+  const full = nm.trim().replace(/\s+/g, ' '), named = full.length > 1
+  const go = () => { if (!named) { setTab(0); return setErr(true) } const q = { ...p, name: full }; q.face_ = snap.current?.(); setLook(q.name, row(q)); audio.play('slot_win'); onDone(q) }
+  const T = init ? ['You', 'Hair', 'Face', 'Body'] : ['You', 'Hair', 'Face', 'Body', 'Team'], end = T.length - 1
+  return <div className="st cr-make"><header><button className="ui-link" onClick={onHome}>{init ? 'Cancel' : 'Back'}</button><h1>{init ? 'Edit appearance' : title || 'Create your player'}</h1></header>
+    <div className="cr-main"><div className="cr-stage"><Suspense fallback={null}><Preview row={row(p)} kit={kitFor(p.team)} name={full || 'You'} no={p.no} close={tab === 2 ? 2 : tab === 1 ? 1 : 0} snap={snap} /></Suspense></div>
+      <div className="cr-side"><nav>{T.map((t, i) => <button key={t} className={tab === i ? 'on' : ''} onClick={() => { audio.play('ui_swipe'); setTab(i) }}>{t}</button>)}</nav><div className="cr-form">
+        {tab === 0 && <><div className="cr-chips two">{[['m', 'Man'], ['w', 'Woman']].map(([v, n]) => <button key={v} className={p.sex === v ? 'on' : ''} aria-pressed={p.sex === v} onClick={() => { audio.unlock(); audio.play('ui_swipe'); setP(q => q.sex === v ? q : { ...q, sex: v, hair: v === 'w' ? 'highpony' : 'fade', beard: v === 'w' ? 'none' : 'stubble', height: v === 'w' ? 170 : 182, build: 'lean' }) }}>{n}</button>)}</div>{init ? <p className="cr-nm">You are <b>{full}</b>. The name is yours for the career; only the look changes here.</p> : <label>Your name<input value={nm} maxLength={26} autoComplete="off" placeholder="Kabir Rao" onChange={e => { setNm(e.target.value); setErr(false) }} /></label>}{err && <p className="hb-err" role="alert">Give yourself a name first.</p>}{!init && <><h3>Age</h3><Chips k="age" list={OPT.age} /><h3>What you do</h3><Chips k="role" list={OPT.role} /></>}<h3>Plays</h3><Chips k="hand" list={OPT.hand} /><label>Shirt number<input type="number" inputMode="numeric" min="1" max="99" value={p.no} onChange={e => setP({ ...p, no: Math.max(1, Math.min(99, +e.target.value || 1)) })} /></label></>}
+        {tab === 1 && <><h3>Hairstyle</h3><Chips k="hair" list={p.sex === 'w' ? HAIR_W : OPT.hair} /><h3>Hair colour</h3><div className="cr-dots">{OPT.hc.map(([id, col]) => <button key={id} aria-label={id} aria-pressed={p.hc === id} className={p.hc === id ? 'on' : ''} style={{ background: col }} onClick={() => set('hc', id)} />)}</div>{p.sex !== 'w' && <><h3>Facial hair</h3><Chips k="beard" list={OPT.beard} /></>}</>}
+        {tab === 2 && <><h3>Skin</h3><div className="cr-dots">{SKIN.map((col, i) => <button key={col} aria-label={`Skin tone ${i + 1}`} aria-pressed={p.skin === i + 1} className={p.skin === i + 1 ? 'on' : ''} style={{ background: col }} onClick={() => set('skin', i + 1)} />)}</div><h3>Face shape</h3><Chips k="face" list={OPT.face} /><h3>Nose</h3><Chips k="nose" list={OPT.nose} /></>}
+        {tab === 3 && <><h3>Build</h3><Chips k="build" list={OPT.build} /><h3>Height: {p.height} cm</h3><input type="range" aria-label="Height" min="155" max="204" value={p.height} onChange={e => setP({ ...p, height: +e.target.value })} /><h3>Extras</h3><div className="cr-chips">{OPT.extra.map(([id, n]) => <button key={id} className={p.extra.includes(id) ? 'on' : ''} aria-pressed={p.extra.includes(id)} onClick={() => set('extra', p.extra.includes(id) ? p.extra.filter(x => x !== id) : [...p.extra, id])}>{n}</button>)}</div></>}
+        {tab === 4 && <><h3>Nationality</h3><p>Decides who you play for at World Cups.</p><Chips k="nation" list={NATIONS} /><h3>First IPL team</h3><div className="cr-teams">{IPL.map(t => <button key={t} className={p.team === t ? 'on' : ''} aria-pressed={p.team === t} style={{ '--t': teamStyle(t).c1 }} onClick={() => set('team', t)}>{t}</button>)}</div></>}
+      </div><button className="sx sx-btn" onClick={() => tab === 0 && !named ? setErr(true) : tab < end ? (audio.play('ui_confirm'), setTab(tab + 1)) : go()}>{tab < end ? `Next: ${T[tab + 1].toLowerCase()}` : init ? 'Save changes' : cta || 'Start season 1'}</button></div></div></div>
+}

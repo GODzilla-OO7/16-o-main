@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import '../story/story.css'
 import './career.css'
 import { SEASONS, TROPHY, HEARTBREAK } from './script.js'
-import { Cine, Choice } from './Career.jsx'
+import { Cine, Choice } from './scene.jsx'
 import { DEF, kitFor } from './core.js'
 const Q = () => new URLSearchParams(location.hash.slice(1))
 const who = q => ({ id: 'gallery', season: 0, beat: 0, heart: 50, fame: 30, honour: 50, flags: (q.get('f') || '').split(',').filter(Boolean), perks: [], cups: [], log: [], w: 0, l: 0, salt: 1, last: q.get('last') || 'won', p: { ...DEF, name: q.get('sex') === 'w' ? 'Asha Rane' : 'Arjun Rane', sex: q.get('sex') || 'm' } })
