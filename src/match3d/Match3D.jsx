@@ -113,7 +113,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   }
   /** Simulate up to the next over the player plays, then hand over. */
   async function run() {
-    const g = G.current, inn = g.inn, tok = ++g.tok; let over = Math.floor(inn.balls / 6); const next = g.super ? over : g.win.find(o => o >= over) ?? 99
+    const g = G.current, inn = g.inn, tok = ++g.tok; if (g.over) return; let over = Math.floor(inn.balls / 6); const next = g.super ? over : g.win.find(o => o >= over) ?? 99
     if (!inn.done && next > over) {
       stageBall(true); g.d.cam = 'orbit'; g.skip = false; g.clip = g.simQ = null; patch({ phase: 'sim', feed: [], to: next }); const t0 = performance.now(), beat = g.total > 20 ? 170 : 300; let k = 0
       const lastWin = g.win[g.win.length - 1]; let steer = null
@@ -127,14 +127,14 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   const names = () => { const i = G.current.inn; return { striker: i.bat[i.striker].name, nonStriker: i.bat[i.nonStriker].name, bowler: (i.bowl[i.curBowler ?? 0] || i.bowl[0]).name } }
   function bowlers() { const i = G.current.inn, per = Math.max(1, Math.ceil(i.maxBalls / 30)); return i.bowl.map((b, k) => ({ ...b, k })).filter(b => b.name === story?.hero ? b.k !== i.lastBowler : b.overs < per && b.k !== i.lastBowler && b.r >= 25).sort((a, b) => (b.name === story?.hero) - (a.name === story?.hero) || b.r - a.r).slice(0, 5) }
   function pickBowler(k) { G.current.bk = k; audio.play('ui_confirm'); startOverIfNeeded(G.current.inn, k); overCard() }
-  async function overCard() { const g = G.current; startOverIfNeeded(g.inn); g.overRuns0 = g.inn.runs; g.overW0 = g.inn.wkts; stageBall(true); patch({ phase: 'over' }); audio.play('whistle', { vol: .5 }); await wait(1500); if (g.live && !g.out) ready() }
+  async function overCard() { const g = G.current; if (g.over) return; startOverIfNeeded(g.inn); g.overRuns0 = g.inn.runs; g.overW0 = g.inn.wkts; stageBall(true); patch({ phase: 'over' }); audio.play('whistle', { vol: .5 }); await wait(1500); if (g.live && !g.over && !g.out) ready() }
   function stageBall(cut) {
     const g = G.current, mine = g.mine
     if (mine && !g.field.opp) g.field.opp = F.preset(Sim.fieldPositions('balanced', 1, 0))   // the field they start with, before they answer your shots
     g.d.teams({ bat: { kit: mine ? g.kit : g.okit, players: XI(mine ? 'user' : 'opp') }, bowl: { kit: mine ? g.okit : g.kit, players: XI(mine ? 'opp' : 'user') }, userBats: mine, field: mine ? (g.inn.balls / g.inn.maxBalls > .75 ? 'defend' : 'balanced') : g.set.field, plan: mine ? g.field.opp : g.field.mine })
     g.d.setup({ ...names(), cut }) }
   function ready() {
-    const g = G.current, { d, inn } = g; keep(); g.acted = false; const kind = d.kind; if (story && !g.inTurn && inn.maxBalls - inn.balls === 1) chat('last', 1, 0, who()); g.d.aimAt = null; g.d.on = { release() { }, contact: h => { if (g.mine) { const pf = h.perfect; if (pf) { audio.play('combo_' + clamp(g.streak + 1, 1, 6)); hot(10); g.streak++ } word(h.label, h.name || Sim.SHOTS[h.shot], 'tim ' + (pf ? 'perfect' : h.q > .6 ? 'ok' : 'off'), 850) } }, noShot: () => { if (g.acted) return; g.acted = true; if (g.slowT) { g.slowT = false; g.speed = 1 } d.play(null, Sim.resolve(d.d, null, { field: d.home, offSide: d.off })) }, escape: () => word('MISSED', 'The throw goes wide', 'win small', 1000), ranOne: n => word(String(n), n > 1 ? 'runs' : 'run', 'four small', 550), drop: (n, ground) => word(ground ? 'MISFIELD' : 'DROPPED', g.mine ? 'Lucky!' : '', g.mine ? 'win' : 'bad', 1100), result, done: after, replay: on => patch({ rep: on }) }
+    const g = G.current, { d, inn } = g; if (g.over) return; keep(); g.acted = false; const kind = d.kind; if (story && !g.inTurn && inn.maxBalls - inn.balls === 1) chat('last', 1, 0, who()); g.d.aimAt = null; g.d.on = { release() { }, contact: h => { if (g.mine) { const pf = h.perfect; if (pf) { audio.play('combo_' + clamp(g.streak + 1, 1, 6)); hot(10); g.streak++ } word(h.label, h.name || Sim.SHOTS[h.shot], 'tim ' + (pf ? 'perfect' : h.q > .6 ? 'ok' : 'off'), 850) } }, noShot: () => { if (g.acted) return; g.acted = true; if (g.slowT) { g.slowT = false; g.speed = 1 } d.play(null, Sim.resolve(d.d, null, { field: d.home, offSide: d.off })) }, escape: () => word('MISSED', 'The throw goes wide', 'win small', 1000), ranOne: n => word(String(n), n > 1 ? 'runs' : 'run', 'four small', 550), drop: (n, ground) => word(ground ? 'MISFIELD' : 'DROPPED', g.mine ? 'Lucky!' : '', g.mine ? 'win' : 'bad', 1100), result, done: after, replay: on => patch({ rep: on }) }
     if (g.mine) { patch({ phase: 'bat', kind }); g.auto = setTimeout(() => { if (g.live && !g.paused) sendDown(); else if (g.live) g.pend = sendDown }, g.L.seenBat < 3 ? 1500 : 750) }
     else { g.type = g.type && Sim.BALLS[kind][g.type] ? g.type : 'good'; place(.06 * d.off, Sim.BALLS[kind][g.type].len); patch({ phase: 'aim', kind, type: g.type }) }
   }
@@ -196,7 +196,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     setFieldOpen(false); audio.play('ui_confirm'); stageBall(true); ready()
   }
   async function after() {
-    const g = G.current, inn = g.inn; if (!g.live) return; patch({ rep: false })
+    const g = G.current, inn = g.inn; if (!g.live || g.over) return; patch({ rep: false })
     const e = g.ev?.find(x => ['50', '100', 'hattrick', 'sixsixes'].includes(x.type)); g.ev = []
     if (e) { const up = (e.type === 'hattrick') !== g.mine; const T = { 50: 'FIFTY', 100: 'CENTURY', hattrick: 'HAT-TRICK', sixsixes: 'SIX SIXES' }[e.type]; word(T, e.name, up ? 'six' : 'bad', 2400); if (up) { audio.play('sting_fifty'); audio.play('crowd_roar'); g.j.rain(170); g.j.rays('#ffd23f', 2); award(200); g.hype = 1 } if (e.type !== 'hattrick' && g.mine) { stageBall(true); g.d.mode = 'play'; g.d.T = 0; g.d.tR0 = 99; g.d.res = { outcome: {}, end: {} }; g.d.hail(); g.d.on.done = () => { }; await wait(2300) } else await wait(1500); if (!g.live) return }
     if (story?.lives && g.mine && g.wk?.out && !g.goal && !g.took && (g.wk.out.name === story.hero || (story.kind === 'survive' && !g.inTurn)) && g.left > 0) return patch({ phase: 'life', life: 'out', who: g.wk.out.name })
@@ -206,7 +206,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     if (!g.goal && (inn.done || (story && !g.inTurn && story.kind === 'hunt' && inn.wkts - g.w0 >= story.need) || (story && !g.inTurn && story.kind === 'survive' && inn.wkts > g.w0))) return endInnings()
     if (g.overDone && story) { g.overDone = false; inn.lastBowler = null; startOverIfNeeded(inn, g.mine ? null : g.bk) }
     if (g.overDone) { g.overDone = false; return overEnd() }
-    if (g.wk) { g.wk = null; stageBall(true); patch({ phase: 'newbat' }); await wait(1500); if (!g.live) return } else stageBall(true); ready()
+    if (g.wk) { g.wk = null; stageBall(true); patch({ phase: 'newbat' }); await wait(1500); if (!g.live || g.over) return } else stageBall(true); ready()
   }
   const goalMet = () => { const g = G.current, i = g.inn; return g.inTurn ? g.mine && i.runs - g.r0 >= story.turn.par : story.kind === 'chase' ? i.runs >= i.target : story.kind === 'hunt' ? i.wkts - g.w0 >= story.need : false }
   /** Target done: bat or bowl out the over for fun, or move on. */
@@ -288,6 +288,22 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     const g = G.current, o = matchOutcome(g.match), won = !!o.won; g.hype = won ? 1 : .2; audio.play(won ? 'sting_win' : 'sting_lose'); if (won) { audio.play('crowd_roar'); g.j.rays('#ffd23f', 2.4); g.j.confetti(200); g.j.rain(240); for (let i = 0; i < 10; i++) setTimeout(() => g.live && g.w.firework((Math.random() - .5) * 150, Math.random() < .5 ? -75 : 75), i * 300) } g.w.led([won ? 'WINNERS' : 'FULL TIME', '16-0'], won ? '#b8f23c' : '#0a0f2c', won ? '#0a0f2c' : '#fff', won)
     const bonus = won ? 250 : 60; g.pts += bonus; g.coins = g.pts; const L = saveLocker({ coins: locker().coins + g.pts, best: Math.max(locker().best, g.pts), seenBat: locker().seenBat + 4, seenBowl: locker().seenBowl + 4 }); patch({ phase: 'result', out: o, won, wallet: L.coins, bonus })
   }
+  /** Walk off: the match ends there, goes down as a loss, and takes the ending a played match takes. */
+  function forfeit() {
+    const g = G.current; if (!g?.live || g.over) return
+    g.over = true; clearTimeout(g.auto); g.frozen = g.slowT = false; g.speed = 1; g.paused = false; g.clip = g.simQ = null
+    toggleMenu(false); setPop(null); setSay(null); setShift(null)
+    if (g.d) { g.d.on = {}; g.d.mode = 'idle'; g.d.sim = false; g.d.cam = 'orbit' }
+    g.w?.led(['FORFEIT', '16-0'], '#7a0f2c', '#fff', false)
+    audio.setFever(false); audio.setCrowd(.2); audio.play('sting_lose')
+    const opp = g.match?.oppName || oppName, why = `It goes down as a loss${opp ? ` to ${opp}` : ''}, and no prize money comes in.`
+    if (story) {
+      story.save?.(null); g.out = { won: false, stars: 0, why, hero: heroLine(), forfeit: true }
+      return patch({ phase: 'forfeit', why })
+    }
+    g.match = g.match || {}
+    patch({ phase: 'result', out: { won: false, tie: false, margin: '', forfeited: true }, won: false, wallet: locker().coins, bonus: 0 })
+  }
 
   // ── Input ────────────────────────────────────────────────────────────────
   // Swing the phone, or flick on a trackpad. Only listens around the moment of the shot.
@@ -349,7 +365,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
       <div ref={pipEl} className="m3-pip" aria-hidden="true" />
       <canvas ref={jc} className="m3-juice" />
       <div className="m3-touch" onPointerDown={down} onPointerMove={move} onPointerUp={upp} onPointerCancel={upp} />
-      {inn && !['toss', 'result', 'sres', 'load', 'error', 'cere', 'mid', 'life'].includes(P) && <Hud g={g} inn={inn} code={code} coinEl={coinEl} onMenu={() => toggleMenu(true)} userName={userName} />}
+      {inn && !['toss', 'result', 'sres', 'load', 'error', 'cere', 'mid', 'life', 'forfeit'].includes(P) && <Hud g={g} inn={inn} code={code} coinEl={coinEl} onMenu={() => toggleMenu(true)} userName={userName} />}
       {ui.rep && <button className="m3-rep" onClick={() => { g.d.skip(); patch({ rep: false }) }}>Replay<small>Tap to skip</small></button>}
       {ui.freeze && <div className="m3-freeze"><b>{air === 'on' ? 'FLICK YOUR FINGER' : hasMotion && flickR.current?.motion !== 'ok' ? 'SWIPE NOW' : HOW.now}</b><p>Any direction, even behind you. The faster you go, the harder it is hit. Aim for the green gap on the map.</p></div>}
       {story && inn && ['bat', 'aim', 'meter', 'watch'].includes(P) && (g.d?.mode === 'idle') && <div className="m3-obj">{g.inTurn ? (g.mine ? `Beat ${story.turn.par} this over` : `Keep them under ${story.turn.par}`) : objective(g, inn, story)}</div>}
@@ -378,9 +394,10 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
       {P === 'cere' && <div className={`m3-cere ${ui.won ? 'won' : ''}`} onClick={endCere}><h1>{ui.won ? `${story.final} winners` : 'So close'}</h1><p>{userName} · {stage}</p><span>Tap to continue</span></div>}
       {P === 'mid' && story.mid(storyBegin, { out: !!heroIn(g.turnInn)?.out && story.turn?.k === 'bat', runs: heroIn(g.turnInn)?.runs })}
       {P === 'sres' && <div className={`m3-sheet res ${ui.won ? 'won' : 'lost'}`}><h1>{ui.won ? 'You did it' : 'Not today'}</h1>{!ui.won && <p>{ui.why}</p>}<div className="m3-stars">{ui.ticks.map((s, i) => <svg key={i} viewBox="0 0 24 24" className={s ? 'on' : ''}><path d="M12 2.500l2.900 6.200 6.800.8-5 4.700 1.300 6.700L12 17.600 6 20.900l1.300-6.700-5-4.700 6.800-.8z" /></svg>)}</div><div className="m3-haul"><i /><b>+{g.pts}</b></div><button className="sx sx-btn" onClick={() => onDone(g.out)}>Continue</button></div>}
+      {P === 'forfeit' && <div className="m3-sheet res lost"><h1>You forfeit</h1><p>{ui.why}</p><button className="sx sx-btn" onClick={() => onDone(g.out)}>Back to the desk</button></div>}
       {P === 'result' && <Result ui={ui} g={g} onDone={() => onDone(g.match)} userName={userName} />}
       {teach && <Teach air={air === 'on'} A={airR.current} hook={calR} save={saveCal} onClose={() => { calR.current = null; setTeach(false) }} />}
-      {menu && !teach && <Pause onTeach={() => setTeach(true)} onAir={airOn} g={g} onClose={() => toggleMenu(false)} onQuit={onQuit} onSim={() => { toggleMenu(false); const q = g; clearTimeout(q.auto); q.d.mode = 'done'; q.d.on = {}; q.win = [q.win[q.win.length - 1]]; if (Math.floor(q.inn.balls / 6) >= q.win[0]) { simInnings(q.inn); } else simInnings(q.inn, { stopAt: Math.ceil((q.inn.balls + .1) / 6) * 6 }); q.wk = null; q.overDone = false; run() }} />}
+      {menu && !teach && <Pause onTeach={() => setTeach(true)} onAir={airOn} g={g} oppName={oppName} onForfeit={forfeit} onClose={() => toggleMenu(false)} onQuit={onQuit} onSim={() => { toggleMenu(false); const q = g; clearTimeout(q.auto); q.d.mode = 'done'; q.d.on = {}; q.win = [q.win[q.win.length - 1]]; if (Math.floor(q.inn.balls / 6) >= q.win[0]) { simInnings(q.inn); } else simInnings(q.inn, { stopAt: Math.ceil((q.inn.balls + .1) / 6) * 6 }); q.wk = null; q.overDone = false; run() }} />}
     </div>
   )
 }
@@ -525,9 +542,9 @@ const SY = { six: ['6', '#ffd23f', '#0a0f2c'], four: ['4', '#2ec5ff', '#0a0f2c']
 function Bonus({ b }) { const all = ['six', 'four', 'star', 'ball', 'six', 'four', 'star', 'ball']; return <div className="m3-sheet bonus"><h2>{b.r} off the over{b.wk ? `, ${b.wk} wicket${b.wk > 1 ? 's' : ''}` : ''}</h2><Chips balls={b.balls} /><div className={`m3-slot ${b.stop === 3 ? 'end' : ''}`}>{b.reels.map((r, i) => <div key={i} className={b.stop > i ? 'stop' : ''}><div>{(b.stop > i ? [r] : all).map((s, k) => <i key={k} style={{ background: SY[s][1], color: SY[s][2] }}>{SY[s][0]}</i>)}</div></div>)}</div><p className="m3-prize">{b.stop === 3 ? `+${b.prize} coins` : 'Over bonus'}</p></div> }
 function Card({ inn }) { return <div className="m3-tbl"><div><b>{inn.batTeam}</b><em>{inn.runs}/{inn.wkts}</em></div>{inn.bat.filter(b => b.balls || b.in).sort((a, b) => b.runs - a.runs).slice(0, 3).map(b => <div key={b.id}><span>{b.name}</span><em>{b.runs}{b.out ? '' : '*'} <small>({b.balls})</small></em></div>)}{inn.bowl.filter(b => b.balls).sort((a, b) => b.wkts - a.wkts || a.runs - b.runs).slice(0, 2).map(b => <div key={b.id} className="bw"><span>{b.name}</span><em>{b.wkts}/{b.runs} <small>({oversText(b.balls)})</small></em></div>)}</div> }
 function Result({ ui, g, onDone, userName }) { const [n, setN] = useState(0); useEffect(() => { let r, t0; const f = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 1300); setN(Math.round(g.pts * (1 - (1 - k) ** 3))); if (k < 1) r = requestAnimationFrame(f) }; r = requestAnimationFrame(f); return () => cancelAnimationFrame(r) }, [g]) ; const so = g.match.superOver
-  return <div className={`m3-sheet res ${ui.won ? 'won' : 'lost'}`}><h1>{ui.won ? 'You win' : 'You lose'}</h1><p>{so ? `Super Over ${so.u} v ${so.o}` : `by ${ui.out.margin}`}</p><Card inn={g.match.inn1} /><Card inn={g.match.inn2} /><div className="m3-haul"><i /><b>+{n}</b><small>{ui.wallet} coins in your locker</small></div><button className="sx sx-btn" onClick={onDone}>Continue</button></div> }
-function Pause({ g, onClose, onQuit, onSim, onAir, onTeach }) {
-  const [v, setV] = useState(audio.getVolumes()), [q, setQ] = useState(false), ch = p => { audio.setVolumes(p); setV({ ...v, ...p }) }
+  return <div className={`m3-sheet res ${ui.won ? 'won' : 'lost'}`}><h1>{ui.won ? 'You win' : ui.out.forfeited ? 'You forfeit' : 'You lose'}</h1><p>{so ? `Super Over ${so.u} v ${so.o}` : ui.out.forfeited ? 'You walked off. It goes down as a loss.' : `by ${ui.out.margin}`}</p>{g.match.inn1 && <Card inn={g.match.inn1} />}{g.match.inn2 && <Card inn={g.match.inn2} />}<div className="m3-haul"><i /><b>+{n}</b><small>{ui.wallet} coins in your locker</small></div><button className="sx sx-btn" onClick={onDone}>Continue</button></div> }
+function Pause({ g, onClose, onQuit, onSim, onAir, onTeach, onForfeit, oppName }) {
+  const [v, setV] = useState(audio.getVolumes()), [q, setQ] = useState(false), [fq, setFq] = useState(false), ch = p => { audio.setVolumes(p); setV({ ...v, ...p }) }
   // A mouse on a laptop: the wheel steps through the menu and the page stays still. Keys and taps are unchanged.
   const box = useRef(null)
   useEffect(() => {
@@ -545,12 +562,12 @@ function Pause({ g, onClose, onQuit, onSim, onAir, onTeach }) {
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [q])
+  }, [q, fq])
   return <div className="m3-over"><div className="m3-sheet" ref={box}><h2>Paused</h2>{[['music', 'Music'], ['sfx', 'Crowd and effects']].map(([k, l]) => <label key={k} className="m3-vol"><span>{l}</span><input type="range" min="0" max="1" step=".05" value={v[k]} onChange={e => ch({ [k]: +e.target.value })} /></label>)}
     <label className="m3-vol"><span>Replays</span><input type="checkbox" defaultChecked={g.set.replays} onChange={e => { g.d.noReplay = !e.target.checked; saveLocker({ set: { replays: e.target.checked } }) }} /></label>
     {[['ring', 'Timing ring on the ball'], ['map', 'Field map'], hasMotion && ['motion', 'Swing the phone to bat and bowl'], !isPhone && ['flick', 'Flick to bat and bowl, no click'], !isPhone && ['reverse', 'Reverse two-finger flick']].filter(Boolean).map(([k, l]) => <label key={k} className="m3-vol"><span>{l}</span><input type="checkbox" defaultChecked={g.set[k] !== false} onChange={e => { g.set[k] = e.target.checked; g.d.noRing = g.set.ring === false; saveLocker({ set: { [k]: e.target.checked } }) }} /></label>)}
     {hasMotion && <label className="m3-vol"><span>Swing sensitivity</span><input type="range" min=".5" max="2" step=".1" defaultValue={g.set.sense ?? 1} onChange={e => { g.set.sense = +e.target.value; saveLocker({ set: { sense: g.set.sense } }) }} /></label>}
     {canAir && <label className="m3-vol"><span>Flick in the air (camera)</span><input type="checkbox" defaultChecked={!!g.set.air} onChange={e => onAir(e.target.checked)} /></label>}
     {(canAir || !isPhone || hasMotion) && <button className="ui-link" onClick={onTeach}>Teach it your flick</button>}
-    <button className="sx sx-btn" onClick={onClose}>Resume</button>{g.inn && !g.story && <button className="sx sx-btn quiet" onClick={onSim}>Sim to the last over</button>}{g.story?.save ? <><button className="sx sx-btn quiet" onClick={onQuit}>Career home</button><button className="sx sx-btn quiet" onClick={g.story.home}>Main menu</button><p>Saved after every ball. You can carry on from here.</p></> : q ? <><p>Leave now and this match won't count.</p><button className="sx sx-btn quiet" onClick={onQuit}>Yes, leave</button></> : <button className="ui-link" onClick={() => setQ(true)}>Leave match</button>}</div></div>
+    <button className="sx sx-btn" onClick={onClose}>Resume</button>{g.inn && !g.story && <button className="sx sx-btn quiet" onClick={onSim}>Sim to the last over</button>}{g.story?.save ? <><button className="sx sx-btn quiet" onClick={onQuit}>Career home</button><button className="sx sx-btn quiet" onClick={g.story.home}>Main menu</button><p>Saved after every ball. You can carry on from here.</p></> : g.story ? (fq ? <><p>Forfeit? The match goes down as a loss{g.match?.oppName || oppName ? ` to ${g.match?.oppName || oppName}` : ''}, and no prize money comes in.</p><button className="sx sx-btn quiet" onClick={onForfeit}>Yes, forfeit</button><button className="ui-link" onClick={() => setFq(false)}>Keep playing</button></> : <button className="ui-link" onClick={() => setFq(true)}>Forfeit the match</button>) : q ? <><p>Leave now and this match won't count.</p><button className="sx sx-btn quiet" onClick={onQuit}>Yes, leave</button></> : <button className="ui-link" onClick={() => setQ(true)}>Leave match</button>}</div></div>
 }

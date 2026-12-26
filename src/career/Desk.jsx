@@ -220,7 +220,7 @@ export function ManagerDesk({ c, put, onHome, onSave, saved, onPlay }) {
         <h2>Purse</h2>
         <Meter label={`${cr(p.room)} left of ${cr(p.total)}`} right={`${p.slots || purseSlots(c)} slots`} pct={p.total ? p.room / p.total * 100 : 0} c="var(--saffron)" />
         <h2>Recent</h2>
-        <ul className="dk-list">{results.length ? results.map((l, i) => <li key={i}><span>{l.won ? 'Beat' : 'Lost to'} {l.opp}{l.cup ? ' · cup' : ''}</span><b className={l.won ? 'lime' : 'crim'}>{l.won ? `W · ${cr(l.prize || 0)}` : 'L'}</b></li>) : <li><span>No matches yet</span><b>—</b></li>}</ul>
+        <ul className="dk-list">{results.length ? results.map((l, i) => <li key={i}><span>{l.won ? 'Beat' : l.how === 'forfeit' ? 'Forfeited to' : 'Lost to'} {l.opp}{l.cup ? ' · cup' : ''}</span><b className={l.won ? 'lime' : 'crim'}>{l.won ? `W · ${cr(l.prize || 0)}` : 'L'}</b></li>) : <li><span>No matches yet</span><b>—</b></li>}</ul>
       </>}
 
       {tab === 'cal' && <>
@@ -228,7 +228,7 @@ export function ManagerDesk({ c, put, onHome, onSave, saved, onPlay }) {
         <p className="dk-note">Fourteen league rounds and a cup. Every fixture is yours: play it in 3D with your XI and your tactics, or take the quick result and let the XI decide it. The other clubs play their own rounds either way.</p>
         <ol className="dk-cal">{F.map(f => <li key={f.i} className={`${f.result ? f.result.won ? 'won' : 'lost' : f.i === next?.i ? 'now' : ''} ${f.cup ? 'cup' : ''}`}>
           <b>{f.cup ? 'Cup' : `R${f.round}`}</b>
-          <span>{f.opp}<small>{f.result ? (f.result.won ? `Won${f.result.prize ? ` · ${cr(f.result.prize)}` : ''}` : 'Lost') : f.i === next?.i ? 'Next' : 'To play'}</small></span>
+          <span>{f.opp}<small>{f.result ? (f.result.won ? `Won${f.result.prize ? ` · ${cr(f.result.prize)}` : ''}` : f.result.how === 'forfeit' ? 'Forfeited' : 'Lost') : f.i === next?.i ? 'Next' : 'To play'}</small></span>
           {!f.result && <i className="acts"><button className="ui-link" onClick={() => onPlay(f.i)}>Play</button><button className="ui-link" onClick={() => play(f.i)}>Quick</button></i>}
           {f.result && <em className={f.result.won ? 'lime' : 'crim'}>{f.result.won ? 'W' : 'L'}</em>}
         </li>)}</ol>

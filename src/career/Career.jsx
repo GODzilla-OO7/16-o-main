@@ -65,7 +65,7 @@ export default function Career({ onHome }) {
     const mx = xiOf(c).map(p => ({ ...p, batting: p.ovr, bowling: p.ovr, overall: p.ovr, nationality: p.overseas ? 'Overseas' : c.m.club }))
     return <Suspense fallback={<div className="st" />}><Match3D key={`m${mm}`} userXI={mx} oppXI={opponentXI(fx.opp, 'ipl').xi} userName={c.m.club} oppName={fx.opp} stage={fx.cup ? 'Cup' : `Round ${fx.round}`} ratingType="season"
       story={{ kind: 'chase', need: 12, balls: 6, down: 5, lives: 3, home: onHome, perks: [], hero: mx[0]?.name, kit: kitFor(c.m.club) }}
-      onQuit={() => setMM(null)} onDone={o => { setMM(null); const r = recordFixture(c, mm, !!o?.won); if (r.career) put(r.career) }} /></Suspense>
+      onQuit={() => setMM(null)} onDone={o => { setMM(null); const r = recordFixture(c, mm, !!o?.won, o?.forfeit ? 'forfeit' : 'played'); if (r.career) put(r.career) }} /></Suspense>
   }
   if (step === 'card') return <Hub c={c} saved={saved} onDesk={() => setStep('desk')} onSave={save} onMenu={() => setMenu(true)} onHome={onHome} onEdit={() => setStep('edit')} onPlay={() => { audio.unlock(); audio.load('match').catch(() => 0); audio.play('ui_confirm'); const L = live.get(c); setKey(v => v + 1); if (L) audio.scene(null); setStep(c.done ? 'review' : L ? 'match' : 'play') }} />
   const k = `${c.season}-${c.beat}-${step}-${key}`
