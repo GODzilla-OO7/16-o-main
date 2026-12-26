@@ -1,5 +1,16 @@
 /* Full swing menu: the board. Dresses the package parts (swing.css) into the a1 screen. */
 .fsw { background: #0A1550; overflow: hidden; max-width: 480px; margin-inline: auto; }
+/* A laptop gets a board scaled to the window, not a phone sitting in the middle of it. */
+@media (min-width: 700px) {
+  .fsw { max-width: min(900px, 88vw); }
+  .fsw .sw-reel { height: 384px; }
+  .fsw .sw-row b { font-size: clamp(3.35rem, 4.6vw, 4.2rem); }
+  .fsw .sw-row em { font-size: clamp(1.25rem, 1.75vw, 1.6rem); }
+  .fsw-mark { font-size: 4rem; }
+  .fsw .sw-btn.sm { font-size: 1.25rem; min-height: 54px; }
+  .fsw-cta .sw-btn.big { min-height: 84px; font-size: 2.5rem; }
+  .fsw-foot { font-size: .8rem; }
+}
 /* The page either side of the board on a laptop is the same navy, so the board reads as one object. */
 body.fsw-menu { background: #0A1550; }
 .fsw > div:last-child {

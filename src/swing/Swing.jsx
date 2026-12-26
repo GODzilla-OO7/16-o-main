@@ -69,7 +69,7 @@ export function SwReel({ items, value, onChange, onOpen, onTick, onLand }) {
   const spinTo = to => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { s.x = to; settle(); return } s.to = to; setHit(false); run() }
 
   useEffect(() => { s.seen = Math.round(s.x); paint(); return () => cancelAnimationFrame(s.raf) }, [])
-  useEffect(() => { if (s.drag || s.raf) return; const i = items.findIndex(x => x.id === value), d = wrap(i - s.x); if (i >= 0 && Math.abs(d) > .02) spinTo(Math.round(s.x + d)) }, [value])
+  useEffect(() => { if (s.drag) return; const i = items.findIndex(x => x.id === value), d = wrap(i - s.x); if (i < 0 || Math.abs(d) <= .02) return; const to = Math.round(s.x + d); if (s.raf) s.to = to; else spinTo(to) }, [value])
 
   const down = e => { cancelAnimationFrame(s.raf); s.raf = 0; s.drag = { y: e.clientY, x: s.x, t: e.timeStamp, ly: e.clientY, v: 0, moved: false, i: rows.current.findIndex(r => r?.contains(e.target)) }; box.current.setPointerCapture?.(e.pointerId) }
   const move = e => {
