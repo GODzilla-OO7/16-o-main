@@ -11,6 +11,7 @@ import { loadCast, clearCast } from './cast.js'
 import { lookFor } from './looks.js'
 import { Director } from './director.js'
 import * as Sim from './sim.js'
+import * as F from './field.js'
 import { audio } from './audio.js'
 import { Juice, buzz } from './juice.js'
 import { locker, saveLocker, userKit, oppKit, trailCol, DIFF } from './locker.js'
@@ -27,7 +28,7 @@ export const Chips = ({ balls }) => <span className="m3-chips">{balls.map((l, i)
 
 export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, stage = 'Exhibition', ratingType, mods, overs: oversProp, story, onDone, onQuit }) {
   const cv = useRef(null), jc = useRef(null), pipEl = useRef(null), G = useRef(null), coinEl = useRef(null)
-  const [ui, setUi] = useState({ phase: 'load', pct: 'Building the stadium' }), [, tick] = useState(0), [pop, setPop] = useState(null), [menu, setMenu] = useState(false), [say, setSay] = useState(null), [loft, setLoft] = useState(!!story && story.kind !== 'survive'), loftR = useRef(!!story && story.kind !== 'survive'), [mode, setMode] = useState('auto'), modeR = useRef('auto'), [teach, setTeach] = useState(false)
+  const [ui, setUi] = useState({ phase: 'load', pct: 'Building the stadium' }), [, tick] = useState(0), [pop, setPop] = useState(null), [menu, setMenu] = useState(false), [say, setSay] = useState(null), [loft, setLoft] = useState(!!story && story.kind !== 'survive'), loftR = useRef(!!story && story.kind !== 'survive'), [mode, setMode] = useState('auto'), modeR = useRef('auto'), [teach, setTeach] = useState(false), [fieldOpen, setFieldOpen] = useState(false), [shift, setShift] = useState(null)
   const patch = useCallback(p => setUi(u => ({ ...u, ...p })), []), redraw = useCallback(() => tick(x => x + 1), [])
   useEffect(() => { loftR.current = loft; modeR.current = mode }, [loft, mode])
 
@@ -35,7 +36,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     let live = true, raf = 0; const L = locker(), set = L.set, diff = DIFF[set.difficulty] || DIFF.normal
     const mobile = matchMedia('(pointer: coarse)').matches, quality = set.quality === 'auto' ? (mobile && (navigator.hardwareConcurrency || 4) <= 4 ? 'low' : 'high') : set.quality
     const kit = story?.kit || userKit(), okit = oppKit(oppName, kit), total = story ? 20 : oversProp || set.overs
-    const g = G.current = { live: true, L, set, diff, kit, okit, total, meter: 0, fever: 0, streak: 0, pts: 0, coins: 0, played: 0, playedRuns: 0, tok: 0, speed: 1, story, perk: id => !!story?.perks?.includes(id) }
+    const g = G.current = { live: true, L, set, diff, kit, okit, total, meter: 0, fever: 0, streak: 0, pts: 0, coins: 0, played: 0, playedRuns: 0, tok: 0, speed: 1, story, perk: id => !!story?.perks?.includes(id), field: { mine: set.plan ? set.plan.map(p => ({ ...p })) : null, opp: null, count: {}, moved: null } }
     if (g.perk('crowd')) g.meter = 50
     try { g.hint = !localStorage.getItem('m3-swiped') } catch { g.hint = false } // swipe arrows: only the first time you ever bat
     let w, d, j
@@ -49,7 +50,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
         audio.startMatch(); audio.setIntensity(.25); audio.setCrowd(.35); let t0 = performance.now(), slow = 0, n = 0
         const loop = t => { if (!live) return; raf = requestAnimationFrame(loop); const raw = (t - t0) / 1000; t0 = t; const dt = Math.min(.05, raw); if (g.paused) return; d.update(dt * g.speed); w.u.hype.value += ((g.hype ?? .15) - w.u.hype.value) * Math.min(1, dt * 2.5); if (g.hype > .15) g.hype -= dt * .22; w.render(dt); { const el = pipEl.current, on = d.pip && !!el; if (on !== g.pipOn) { g.pipOn = on; el?.classList.toggle('on', on) } if (on) { const q = el.getBoundingClientRect(); w.inset([q.left + 2, innerHeight - q.bottom + 2, q.width - 4, q.height - 4], [d.st, d.ns], innerWidth, innerHeight) } } j.frame(dt)
           if (++n > 20) { slow += (raw - slow) * .06; if (n % 45 === 0) { if (slow > .030 && w.dpr <= 1.25 && w.comp && !w.plain) { w.plain = true; slow = .02 } else if (slow > .029 && w.dpr > .8) { w.dpr = Math.max(.8, w.dpr * .84); w.r.setPixelRatio(w.dpr); w.size(innerWidth, innerHeight) } else if (slow > .045 && w.r.shadowMap.enabled && w.dpr <= .8) { w.sun.castShadow = false } } } }
-        raf = requestAnimationFrame(loop); if (import.meta.env.DEV) { window.__m3 = g; window.__end = storyEnd; window.__turn = turnEnd } patch({ phase: 'toss' })
+        raf = requestAnimationFrame(loop); if (import.meta.env.DEV) { window.__m3 = g; window.__end = storyEnd; window.__turn = turnEnd; window.__noteShot = noteShot; window.__stage = stageBall } patch({ phase: 'toss' })
       } catch (e) { console.error(e); if (live) patch({ phase: 'error', err: String(e?.message || e) }) }
     })()
     const rs = () => { w?.size(innerWidth, innerHeight); j?.size() }, vis = () => { g.paused = document.hidden || g.menuOpen; document.hidden ? audio.suspend() : audio.resume() }
@@ -127,7 +128,11 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   function bowlers() { const i = G.current.inn, per = Math.max(1, Math.ceil(i.maxBalls / 30)); return i.bowl.map((b, k) => ({ ...b, k })).filter(b => b.name === story?.hero ? b.k !== i.lastBowler : b.overs < per && b.k !== i.lastBowler && b.r >= 25).sort((a, b) => (b.name === story?.hero) - (a.name === story?.hero) || b.r - a.r).slice(0, 5) }
   function pickBowler(k) { G.current.bk = k; audio.play('ui_confirm'); startOverIfNeeded(G.current.inn, k); overCard() }
   async function overCard() { const g = G.current; startOverIfNeeded(g.inn); g.overRuns0 = g.inn.runs; g.overW0 = g.inn.wkts; stageBall(true); patch({ phase: 'over' }); audio.play('whistle', { vol: .5 }); await wait(1500); if (g.live && !g.out) ready() }
-  function stageBall(cut) { const g = G.current; g.d.teams({ bat: { kit: g.mine ? g.kit : g.okit, players: XI(g.mine ? 'user' : 'opp') }, bowl: { kit: g.mine ? g.okit : g.kit, players: XI(g.mine ? 'opp' : 'user') }, userBats: g.mine, field: g.mine ? (g.inn.balls / g.inn.maxBalls > .75 ? 'defend' : 'balanced') : g.set.field }); g.d.setup({ ...names(), cut }) }
+  function stageBall(cut) {
+    const g = G.current, mine = g.mine
+    if (mine && !g.field.opp) g.field.opp = F.preset(Sim.fieldPositions('balanced', 1, 0))   // the field they start with, before they answer your shots
+    g.d.teams({ bat: { kit: mine ? g.kit : g.okit, players: XI(mine ? 'user' : 'opp') }, bowl: { kit: mine ? g.okit : g.kit, players: XI(mine ? 'opp' : 'user') }, userBats: mine, field: mine ? (g.inn.balls / g.inn.maxBalls > .75 ? 'defend' : 'balanced') : g.set.field, plan: mine ? g.field.opp : g.field.mine })
+    g.d.setup({ ...names(), cut }) }
   function ready() {
     const g = G.current, { d, inn } = g; keep(); g.acted = false; const kind = d.kind; if (story && !g.inTurn && inn.maxBalls - inn.balls === 1) chat('last', 1, 0, who()); g.d.aimAt = null; g.d.on = { release() { }, contact: h => { if (g.mine) { const pf = h.perfect; if (pf) { audio.play('combo_' + clamp(g.streak + 1, 1, 6)); hot(10); g.streak++ } word(h.label, h.name || Sim.SHOTS[h.shot], 'tim ' + (pf ? 'perfect' : h.q > .6 ? 'ok' : 'off'), 850) } }, noShot: () => { if (g.acted) return; g.acted = true; if (g.slowT) { g.slowT = false; g.speed = 1 } d.play(null, Sim.resolve(d.d, null, { field: d.home, offSide: d.off })) }, escape: () => word('MISSED', 'The throw goes wide', 'win small', 1000), ranOne: n => word(String(n), n > 1 ? 'runs' : 'run', 'four small', 550), drop: (n, ground) => word(ground ? 'MISFIELD' : 'DROPPED', g.mine ? 'Lucky!' : '', g.mine ? 'win' : 'bad', 1100), result, done: after, replay: on => patch({ rep: on }) }
     if (g.mine) { patch({ phase: 'bat', kind }); g.auto = setTimeout(() => { if (g.live && !g.paused) sendDown(); else if (g.live) g.pend = sendDown }, g.L.seenBat < 3 ? 1500 : 750) }
@@ -166,10 +171,29 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   const copy = x => JSON.parse(JSON.stringify(x)), heroIn = i => story?.hero && i?.bat.find(b => b.name === story.hero)
   function result(res, hit) {
     const g = G.current, inn = g.inn, o = res.outcome, ctx = who(); if (story?.lives && g.mine) g.snap = copy(inn); const before = { s: inn.striker, w: inn.wkts, r: inn.runs }; let r; const eo = o.extra ? { extra: 'wd', runs: 0 } : { runs: o.runs || 0, boundary: !!o.boundary, ...(o.wicket ? { wicket: o.wicket } : {}) }
-    const real = g.mine; if (o.wicket && real && g.perk('life') && !g.lifeUsed) { g.lifeUsed = true; delete eo.wicket; res.saved = true; audio.play('slot_win'); word('NOT OUT', 'Friendly umpire', 'win', 1700) } else celebrate(res, hit, real); g.lastB = !!o.boundary; if (hit) cooled(); r = applyBall(inn, eo); g.lastOver = inn.overs[inn.overs.length - 1]; g.ev = r?.events || []; g.overDone = r?.overDone; g.wk = o.wicket ? { out: inn.bat.find(b => b.out && !b.seen) } : null; if (g.wk?.out) g.wk.out.seen = true; if (ctx.bat && g.wk?.out && g.wk.out.name === story?.hero) { ctx.you = true; ctx.out = true }
+    const real = g.mine; if (real && hit && !hit.miss && !o.extra && !o.wicket && (o.runs || 0) > 0) noteShot(hit.az)
+    if (o.wicket && real && g.perk('life') && !g.lifeUsed) { g.lifeUsed = true; delete eo.wicket; res.saved = true; audio.play('slot_win'); word('NOT OUT', 'Friendly umpire', 'win', 1700) } else celebrate(res, hit, real); g.lastB = !!o.boundary; if (hit) cooled(); r = applyBall(inn, eo); g.lastOver = inn.overs[inn.overs.length - 1]; g.ev = r?.events || []; g.overDone = r?.overDone; g.wk = o.wicket ? { out: inn.bat.find(b => b.out && !b.seen) } : null; if (g.wk?.out) g.wk.out.seen = true; if (ctx.bat && g.wk?.out && g.wk.out.name === story?.hero) { ctx.you = true; ctx.out = true }
     if (!o.extra) chat(o.wicket ? (real ? 'lost' : 'got') : o.runs === 6 ? (real ? 'six' : 'hurt') : o.runs === 4 ? (real ? 'four' : 'hurt') : real && !o.runs ? 'dot' : '', o.wicket ? .85 : o.runs >= 4 ? .7 : .3, o.wicket ? 2000 : 1100, ctx)
     if (real && o.runs === 6 && g.perk('gold') && !g.goldUsed) { g.goldUsed = true; inn.runs += 6; if (inn.target && inn.runs >= inn.target) inn.done = true; setTimeout(() => g.live && word('GOLDEN SIX', 'Counts as 12', 'six', 1600), 1000) }
     if (!g.super && real) { g.played++; g.playedRuns += inn.runs - before.r } mood(); redraw()
+  }
+  /** Two scoring shots into the same sector and the fielding side puts two men there. */
+  function noteShot(az) {
+    const g = G.current, f = g.field, i = F.sectorOf(az)
+    f.count[i] = (f.count[i] || 0) + 1
+    if (f.count[i] < 2) return
+    f.count = {}
+    const r = F.shift(f.opp, i, F.fixedFor(g.d.kind))
+    if (!r.moved.length) return
+    f.opp = r.spots; f.moved = { sector: i, moved: r.moved, at: performance.now() }
+    const id = Math.random(); setShift({ id, text: F.shiftWords(r.moved, i) })
+    setTimeout(() => setShift(s => s?.id === id ? null : s), 3800)
+    audio.play('ui_tap', { vol: .45 })
+  }
+  /** Keep the field he placed, for the rest of this match and the next one. */
+  function saveField(spots) {
+    const g = G.current; g.field.mine = spots; g.field.moved = null; saveLocker({ set: { plan: spots } })
+    setFieldOpen(false); audio.play('ui_confirm'); stageBall(true); ready()
   }
   async function after() {
     const g = G.current, inn = g.inn; if (!g.live) return; patch({ rep: false })
@@ -311,7 +335,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     const K = {}; const f = e => { if (menu || e.repeat) return; const k = e.key.toLowerCase(); K[k] = 1; const g = G.current; if (!g?.d) return
       if (g.d.live && !g.d.live.dead) { if (k === ' ' || k === 'arrowup' || k === 'r') { e.preventDefault(); return runNow(false) } if (k === 'arrowdown' || k === 'c') { e.preventDefault(); return runNow(true) } if (k === 'd' || k === 'shift') { e.preventDefault(); return runNow('dive') } }
       if (ui.phase === 'bat') { if (k === 'l') return nextMode(); const dir = { arrowup: 0, w: 0, arrowright: 90, d: 90, arrowleft: -90, a: -90, arrowdown: 180, s: 180 }; if (k === ' ') { e.preventDefault(); if (!g.d.skip()) swing(0) } else if (k in dir) { e.preventDefault(); const up = K.arrowup || K.w, a = dir[k]; swing(Math.abs(a) === 90 ? (up ? a / 2 : K.arrowdown || K.s ? a * 1.5 : a) : a) } else if (k === 'b') swing(0, true) }
-      else if (['aim', 'spot', 'meter'].includes(ui.phase)) { const s = .08; if (k === ' ' || k === 'enter') { e.preventDefault(); lockBowl() } else if (ui.phase === 'meter' && /arrow(left|right)/.test(k)) { g.tw = clamp((g.tw || 0) + (k === 'arrowleft' ? -.34 : .34), -1, 1); path() } else if (k === 'arrowleft') aim(s, 0); else if (k === 'arrowright') aim(-s, 0); else if (k === 'arrowup') aim(0, .3); else if (k === 'arrowdown') aim(0, -.3) } else if (ui.phase === 'watch' && k === ' ') g.d.skip() }, u = e => { delete K[e.key.toLowerCase()] }
+      else if (['aim', 'spot', 'meter'].includes(ui.phase)) { const s = .08; if (k === ' ' || k === 'enter') { e.preventDefault(); lockBowl() } else if (ui.phase === 'meter' && /arrow(left|right)/.test(k)) { g.tw = clamp((g.tw || 0) + (k === 'arrowleft' ? -.34 : .34), -1, 1); path() } else if (k === 'arrowleft') aim(s, 0); else if (k === 'arrowright') aim(-s, 0); else if (k === 'arrowup') aim(0, .3); else if (k === 'arrowdown') aim(0, -.3) } else if (ui.phase === 'watch' && k === ' ') g.d.skip(); if (k === 'f' && ['aim', 'spot', 'meter'].includes(ui.phase)) { e.preventDefault(); setFieldOpen(true) } }, u = e => { delete K[e.key.toLowerCase()] }
     addEventListener('keydown', f); addEventListener('keyup', u); return () => { removeEventListener('keydown', f); removeEventListener('keyup', u) }
   }) // latest closure each render
   const nextMode = () => { audio.play('ui_tap'); if (canFlick()) setMode(m => ({ auto: 'big', big: 'ground', ground: 'auto' })[m]); else setLoft(v => !v) }
@@ -341,12 +365,14 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
       {P === 'bat' && !ui.run && !g.acted && <div className="m3-ctl bat">{!story && <Once k="m3-tip"><p className="m3-tip">{WHEN()}, {HOW.that}</p></Once>}<ShotMode mode={canFlick() ? mode : loft ? 'big' : 'ground'} next={nextMode} /></div>}
       {P === 'bat' && !ui.run && !g.acted && <>{g.hint && <Once k="m3-zones"><Zones /></Once>}{g.set.map !== false && <Radar g={g} />}</>}
       {ui.run && g.d?.live && <RunPad d={g.d} go={runNow} />}
-      {(P === 'aim' || P === 'spot' || P === 'meter') && <Bowling ui={ui} g={g} weak={weakOf(inn.bat[inn.striker])} batter={inn.bat[inn.striker]} drag={{ onPointerDown: down, onPointerMove: move, onPointerUp: upp, onPointerCancel: upp }} setType={pickBall} lock={lockBowl} meterAt={meterAt} tip={L.seenBowl < 3} air={air === 'on'} />}
+      {(P === 'aim' || P === 'spot' || P === 'meter') && <Bowling ui={ui} g={g} onField={() => setFieldOpen(true)} weak={weakOf(inn.bat[inn.striker])} batter={inn.bat[inn.striker]} drag={{ onPointerDown: down, onPointerMove: move, onPointerUp: upp, onPointerCancel: upp }} setType={pickBall} lock={lockBowl} meterAt={meterAt} tip={L.seenBowl < 3} air={air === 'on'} />}
       {P === 'bonus' && <Bonus b={ui.bonus} />}
       {P === 'break' && <div className="m3-sheet"><h2>{ui.sup ? 'Scores level: Super Over' : g.mine ? `Chase ${inn.target}` : `Defend ${inn.target - 1}`}</h2><p>{ui.sup ? (inn.target ? `${g.mine ? 'You need' : 'Hold them under'} ${inn.target}` : `${g.mine ? 'You bat' : 'You bowl'} first. 6 balls, 2 wickets.`) : `${g.match.inn1.batTeam} made ${g.match.inn1.runs}/${g.match.inn1.wkts}. ${(inn.target / g.total).toFixed(1)} an over to win.`}</p>{!ui.sup && <Card inn={g.match.inn1} />}<button className="sx sx-btn" onClick={() => { audio.play('ui_confirm'); startInnings() }}>{g.mine ? 'Go and bat' : 'Take the field'}</button></div>}
       {P === 'turn' && <div className="m3-sheet"><small>Turning point</small><h2>{g.mine ? `You made ${ui.tr.r}` : `You gave away ${ui.tr.r}`}{ui.tr.w ? `, ${ui.tr.w} wicket${ui.tr.w > 1 ? 's' : ''}` : ''}</h2><p>{ui.tr.s > 0 ? `That swung it. The finish is ${ui.tr.s} ${ui.tr.unit}${ui.tr.s > 1 ? 's' : ''} easier.` : ui.tr.s < 0 ? `They are on top. The finish is ${-ui.tr.s} ${ui.tr.unit}${ui.tr.s < -1 ? 's' : ''} harder.` : 'Dead even. It comes down to the finish.'}</p><button className="sx sx-btn" onClick={() => { audio.play('ui_confirm'); story.mid ? patch({ phase: 'mid' }) : storyBegin() }}>{story.kind === 'chase' || story.kind === 'survive' ? 'Bat the finish' : 'Bowl the finish'}</button></div>}
       {P === 'life' && <div className="m3-sheet life"><Hearts n={g.left} of={story.lives} big /><h2>{ui.life === 'out' ? `${ui.who === story.hero ? 'You are out' : `${last(ui.who)} is out`}` : 'Target missed'}</h2><p>{ui.life === 'out' ? 'Use a life and that ball never happened.' : `${ui.whyL} Use a life and play the finish again.`}</p><button className="sx sx-btn lime" onClick={useLife}>Use a life</button><button className="ui-link" onClick={noLife}>{ui.life === 'out' ? 'Accept it and walk off' : 'Accept the result'}</button></div>}
       {P === 'goal' && <div className="m3-sheet"><h2>Target done</h2><p>{g.inTurn ? `You have beaten ${story.turn.par} with ${ui.leftBalls} ball${ui.leftBalls > 1 ? 's' : ''} to spare. More runs still make the finish easier.` : `That wins it. ${ui.leftBalls} ball${ui.leftBalls > 1 ? 's' : ''} left in the over.`}</p><button className="sx sx-btn" onClick={() => { audio.play('ui_confirm'); goalGo(true) }}>Play out the over</button><button className="sx sx-btn quiet" onClick={() => { audio.play('ui_tap'); goalGo(false) }}>{g.inTurn ? 'Sim the rest' : 'Finish the match'}</button></div>}
+      {shift && <div className="m3-shift" key={shift.id}><b>The field moves</b><span>{shift.text}</span></div>}
+      {fieldOpen && g.d && <FieldSheet g={g} off={g.d.off || 1} onClose={() => setFieldOpen(false)} onSave={saveField} />}
       {say && !['life', 'goal', 'cere', 'mid', 'sres', 'turn', 'load'].includes(P) && <div className="m3-say" key={say.id}>{say.img && <span style={{ backgroundImage: `url(${say.img})` }} />}<p><b>{say.name}</b>{say.text}</p></div>}
       {air === 'on' && !['toss', 'load'].includes(P) && (g.mine || P === 'meter' || P === 'spot' || P === 'aim') && inn && P !== 'cere' && P !== 'sres' && P !== 'result' && <AirView A={airR.current} bowl={!g.mine} />}
       {P === 'cere' && <div className={`m3-cere ${ui.won ? 'won' : ''}`} onClick={endCere}><h1>{ui.won ? `${story.final} winners` : 'So close'}</h1><p>{userName} · {stage}</p><span>Tap to continue</span></div>}
@@ -440,14 +466,58 @@ function RunPad({ d, go }) {
 }
 function Radar({ g }) {
   const home = g.d.home || [], show = (g.story?.no || 9) <= 3 || g.diff.name === 'Easy', a = bestGap(home) * Math.PI / 180, w = .2, P = t => `${Math.sin(t) * 66},${-Math.cos(t) * 66 + 9 * Math.cos(t) * .2}`
-  return <div className="m3-radar"><svg viewBox="-70 -70 140 140" aria-label="Field map"><circle r="68" fill="rgba(20,90,40,.88)" stroke="#fff" strokeWidth="2" />{show && <path d={`M0,9 L${P(a - w)} L${P(a + w)} Z`} fill="#b8f23c" opacity=".85" />}<circle r="29" fill="none" stroke="rgba(255,255,255,.4)" strokeDasharray="4 4" /><rect x="-3" y="-10" width="6" height="20" fill="#d9bf8c" />{home.map((h, i) => <circle key={i} cx={h.x} cy={h.z} r="6.500" fill="#ffd23f" stroke="#0a0f2c" strokeWidth="1.500" />)}<circle cx="0" cy="9" r="5" fill="#2ec5ff" /></svg><span>{show ? 'Green gap' : 'Fielders'}</span></div>
+  return <div className="m3-radar"><svg viewBox="-70 -70 140 140" aria-label="Field map"><circle r="68" fill="rgba(20,90,40,.88)" stroke="#fff" strokeWidth="2" />{show && <path d={`M0,9 L${P(a - w)} L${P(a + w)} Z`} fill="#b8f23c" opacity=".85" />}<circle r="29" fill="none" stroke="rgba(255,255,255,.4)" strokeDasharray="4 4" /><rect x="-3" y="-10" width="6" height="20" fill="#d9bf8c" />{home.map((h, i) => { const mv = g.field?.moved, hot = !!mv && performance.now() - mv.at < 5000 && mv.moved.some(m => m.i === i); return <circle key={i} cx={h.x} cy={h.z} r={hot ? 8.4 : 6.5} fill={hot ? '#b8f23c' : '#ffd23f'} stroke="#0a0f2c" strokeWidth="1.5" /> })}<circle cx="0" cy="9" r="5" fill="#2ec5ff" /></svg><span>{show ? 'Green gap' : 'Fielders'}</span></div>
+}
+
+/** The short name of a fielding position, for the map. */
+const SHORT = n => (n || '').replace('deep midwicket', 'd midwkt').replace('deep ', 'd ').replace('midwicket', 'midwkt').replace('square leg', 'sq leg').replace('behind the wicket', 'behind').replace('fine leg', 'fine leg')
+/** Between balls: pick a fielder up and put him down where you want him. */
+function FieldSheet({ g, off = 1, onClose, onSave }) {
+  const d = g.d, fixed = F.fixedFor(d.kind, off)
+  const [spots, setSpots] = useState(() => F.canonical(d.home, off)), [drag, setDrag] = useState(null), [pick, setPick] = useState(null)
+  const svg = useRef(null)
+  const at = e => { const s = svg.current, m = s?.getScreenCTM?.(); if (!m) return { x: 0, z: 0 }; const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m.inverse()); return { x: q.x, z: q.y } }
+  const world = s => ({ x: s.ax * off, z: s.z })
+  const others = i => spots.filter((_, j) => j !== i).map(s => ({ x: s.ax * off, z: s.z }))
+  const grab = i => e => { e.preventDefault(); e.stopPropagation(); try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* fine */ } const p = at(e); setDrag({ i, x: p.x, z: p.z }); setPick(i) }
+  const move = e => { if (!drag) return; const p = F.legal(at(e), others(drag.i), fixed); setDrag({ i: drag.i, x: p.x, z: p.z }); setPick(drag.i) }
+  const drop = e => { if (!drag) return; const p = F.legal(at(e), others(drag.i), fixed), i = drag.i; setSpots(s => s.map((q, j) => j === i ? { ...q, ax: Math.round(p.x * off * 10) / 10, z: p.z } : q)); setDrag(null) }
+  const reset = () => { setSpots(F.preset(Sim.fieldPositions(g.set.field, off, 0))); setDrag(null); setPick(null) }
+  const live = pick != null ? (drag || world(spots[pick])) : null, info = live ? F.describe(live) : null
+  return <div className="m3-over"><div className="m3-sheet field">
+    <small>Next ball · {d.kind === 'spin' ? 'spin' : 'pace'} · {g.set.field} field</small>
+    <h2>Place your field</h2>
+    <div className="m3-fmap">
+      <svg ref={svg} viewBox="-74 -74 148 148" onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} onPointerLeave={drop} aria-label="Ground map: drag a fielder">
+        <circle r="70" className="m3-fg" />
+        <circle r={F.EDGE} className="m3-frope" />
+        <circle r={F.RING} className="m3-fring" />
+        <text x="-40" y="0" className="m3-fside">LEG</text>
+        <text x="40" y="0" className="m3-fside">OFF</text>
+        <rect x="-3" y="-10.1" width="6" height="20.1" className="m3-fpitch" />
+        <circle cx="0" cy="9" r="1.9" className="m3-fbat" />
+        <circle cx={fixed[1].x} cy={fixed[1].z} r="2.7" className="m3-fix" />
+        <circle cx={fixed[0].x} cy={fixed[0].z} r="2.7" className="m3-fix k" />
+        {live && <line x1="0" y1="9" x2={live.x} y2={live.z} className="m3-fguide" />}
+        {spots.map((s, i) => { const p = drag?.i === i ? drag : world(s), on = pick === i; return <g key={i} className={'m3-fgrp' + (on ? ' on' : '')} onPointerDown={grab(i)}>
+          <circle cx={p.x} cy={p.z} r="4.4" className="m3-fman" />
+          <text x={p.x} y={p.z + 8.6} className="m3-flab">{SHORT(s.name)}</text>
+        </g> })}
+      </svg>
+    </div>
+    <p className="m3-finfo">{info ? <><b>{spots[pick].name}</b><span>{Math.round(info.r)} m out · {info.zone} · {Math.max(0, Math.round(info.inside))} m inside the rope</span></> : <><b>Keeper and bowler stay put</b><span>Drag a fielder anywhere on the ground</span></>}</p>
+    <button className="sx sx-btn" onClick={() => onSave(spots)}>Set this field</button>
+    <button className="ui-link" onClick={reset}>Back to the {g.set.field} field</button>
+    <button className="ui-link" onClick={onClose}>Cancel</button>
+  </div></div>
 }
 const ARC = [[-75, -46, '#ff2e55'], [-46, -22, '#ff8a1f'], [-22, -7, '#ffd23f'], [-7, 7, '#b8f23c'], [7, 22, '#ffd23f'], [22, 46, '#ff8a1f'], [46, 75, '#ff2e55']], arc = (a, b, R = 92) => `M${Math.sin(a * .01745) * R},${-Math.cos(a * .01745) * R} A${R} ${R} 0 0 1 ${Math.sin(b * .01745) * R},${-Math.cos(b * .01745) * R}`
-function Bowling({ ui, g, setType, lock, meterAt, tip, weak, batter, air, drag }) {
+function Bowling({ ui, g, setType, lock, meterAt, tip, weak, batter, air, drag, onField }) {
   const n = useRef(null); useEffect(() => { if (ui.phase !== 'meter') return; let r; const f = () => { if (n.current) n.current.setAttribute('transform', `rotate(${meterAt(g.mt, g.hold ?? undefined) * 150 - 75})`); r = requestAnimationFrame(f) }; f(); return () => cancelAnimationFrame(r) }, [ui.phase]) // eslint-disable-line react-hooks/exhaustive-deps
   const B = Sim.BALLS[ui.kind]
   const spot = useRef(null); useEffect(() => { if (ui.phase !== 'spot' && ui.phase !== 'meter') return; let r; const f = () => { r = requestAnimationFrame(f); const t = ui.phase === 'spot' ? (g.d.wide ? 'Wide' : `${LEN(g.aim[1])}, ${SIDE(g.aim[0] * g.d.off)}`) : g.tw == null ? '' : ui.kind === 'spin' ? TURN(g.tw) : `Swing ${g.tw > 0 ? 'right' : 'left'}`; if (spot.current && spot.current.textContent !== t) { spot.current.textContent = t; spot.current.classList.toggle('bad', !!g.d.wide && ui.phase === 'spot') } }; f(); return () => cancelAnimationFrame(r) }, [ui.phase]) // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="m3-ctl bowl">{ui.phase === 'aim' && <p className="m3-weak">{last(batter.name)} hates the <b>{B[weak].label.toLowerCase()}</b></p>}{ui.phase === 'spot' && <><Once k="m3-spot"><p className="m3-weak">{bowlHow(air)}</p></Once><p className="m3-weak spot" ref={spot} /><button className="sx sx-btn" onClick={lock}>Bowl it here</button></>}
+    {ui.phase === 'aim' && <button className="m3-fbtn" onClick={onField}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="5.4" r="1.7" /><circle cx="18" cy="15.6" r="1.7" /><circle cx="6" cy="15.6" r="1.7" /><circle cx="12" cy="19.4" r="1.7" /></svg><span>Field<small>Move your fielders</small></span></button>}
     {ui.phase === 'aim' && <div className="m3-balls">{Object.entries(B).sort((a, b) => (b[0] === weak) - (a[0] === weak)).map(([k, v]) => <button key={k} className={k === weak ? 'on' : ''} onClick={() => setType(k)}><b>{v.label}</b><small>{v.hint}</small></button>)}</div>}
     {ui.phase === 'meter' && <><Once k="m3-twist"><p className="m3-weak">{spinHow(air)}</p></Once><p className="m3-weak spot" ref={spot} /><svg className="m3-dial" viewBox="-110 -112 220 124" aria-hidden="true">{ARC.map(([a, b, col]) => <path key={a} d={arc(a, b)} stroke={col} />)}{[-75, -50, -25, 25, 50, 75].map(t => <path key={t} className="tk" d={`M${Math.sin(t * .01745) * 76},${-Math.cos(t * .01745) * 76} L${Math.sin(t * .01745) * 69},${-Math.cos(t * .01745) * 69}`} />)}<text y="-44">Perfect</text><g ref={n}><path className="nd" d="M-5 0 L-1.600 -102 L1.600 -102 L5 0Z" /></g><circle r="11" /></svg><button className="sx sx-btn" {...drag}>Bowl</button></>}</div>
 }
