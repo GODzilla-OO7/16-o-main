@@ -64,6 +64,7 @@ export default function FullSwingMenu({
   const items = [
     { id: 'career', name: 'Career', tone: 'blue', info: career ? `Season ${career.season + 1}` : 'Player or manager' },
     { id: 'story', name: 'Story', tone: 'red', info: run ? `${run.ch}-0` : 'Written stories' },
+    { id: 'go', name: 'Go 16-0', tone: 'gold', info: savedSeason ? `${savedSeason.w} won, ${savedSeason.l} lost` : 'IPL, ODI, T20' },
     { id: 'quick', name: 'Quick match', tone: 'teal', info: 'Ten minutes' },
   ]
 
@@ -74,6 +75,9 @@ export default function FullSwingMenu({
     story: run
       ? ['Continue the run', `Unbeaten run ${run.ch}-0`]
       : ['Open the stories', 'Blood and Leather, The last unbeaten, The List'],
+    go: savedSeason
+      ? [`Continue ${savedSeason.label}`, savedSeason.next ? `Next: ${savedSeason.next}` : 'Your season is waiting']
+      : ['Start a season', 'Pick an XI and try to go 16-0'],
     quick: firstTime
       ? ['Play your first over', 'About ten minutes']
       : ['Play a quick match', lastTeam ? 'Your last team is offered first' : 'About ten minutes'],
@@ -84,6 +88,7 @@ export default function FullSwingMenu({
     if (id === 'career') return onCareer?.()
     if (id === 'story') return onStory?.()
     if (id === 'quick') return onPlayNow?.()
+    if (id === 'go') return setSheet('go')
   }
 
   // Mouse on a laptop: the wheel turns the board and hovering a row lights it. Touch and pen are untouched.
@@ -160,6 +165,17 @@ export default function FullSwingMenu({
         {plays != null && <span>{formatCount(plays)} seasons played</span>}
         <span>Unofficial fan game</span>
       </p>
+
+      {sheet === 'go' && (
+        <Sheet title="Go 16-0" onClose={() => setSheet(null)}>
+          {savedSeason && <Item tone="orange" label={`Continue ${savedSeason.label}`} sub={savedSeason.next ? `Next: ${savedSeason.next}` : `${savedSeason.w} won, ${savedSeason.l} lost`} onClick={() => { setSheet(null); onSeason?.() }} />}
+          <Item tone="blue" label="IPL" sub="Every season since 2008" onClick={() => { setSheet(null); onSelect?.('ipl') }} />
+          <Item tone="blue" label="ODI World Cup" sub="Fifty overs" onClick={() => { setSheet(null); onSelect?.('odi-wc') }} />
+          <Item tone="blue" label="T20 World Cup" sub="Twenty overs" onClick={() => { setSheet(null); onSelect?.('t20-wc') }} />
+          <Item tone="teal" label="Today's challenge" sub="One new target every day" onClick={() => { setSheet(null); onDailyChallenge?.() }} />
+          <Item tone="teal" label="This week's cup" sub="Climb this week's leaderboard" onClick={() => { setSheet(null); onWeeklyCup?.() }} />
+        </Sheet>
+      )}
 
       {sheet === 'dressing' && (
         <Sheet title="Dressing room" onClose={() => setSheet(null)}>
