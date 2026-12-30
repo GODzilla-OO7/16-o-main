@@ -533,8 +533,9 @@ function FieldSheet({ g, off = 1, onClose, onSave }) {
         <text x={-40 * off} y="0" className="m3-fside">OFF</text>
         <rect x="-3" y="-10" width="6" height="20.1" className="m3-fpitch" />
         <circle cx="0" cy="-9" r="1.9" className="m3-fbat" />
-        <circle cx={-fixed[1].x + 4.6} cy={-fixed[1].z + 3.1} r="2.7" className="m3-fix" style={{ fill: '#ff4058' }} />
-        <circle cx={-fixed[0].x} cy={-fixed[0].z} r="2.7" className="m3-fix k" />
+        <circle cx="0" cy="9" r="1.9" className="m3-fbat" />
+        <circle cx={-fixed[1].x + 1.7} cy={-fixed[1].z + 8.7} r="2.7" className="m3-fix" style={{ fill: '#ff4058' }} />
+        <circle cx={-fixed[0].x} cy={-fixed[0].z} r="2.7" className="m3-fix" style={{ fill: 'var(--gold)' }} />
         {live && <line x1="0" y1="-9" x2={-live.x} y2={-live.z} className="m3-fguide" />}
         {spots.map((s, i) => { const p = drag?.i === i ? drag : world(s), on = pick === i; return <g key={i} className={'m3-fgrp' + (on ? ' on' : '')} onPointerDown={grab(i)}>
           <circle cx={toMap(p).x} cy={toMap(p).y} r="4.4" className="m3-fman" />
