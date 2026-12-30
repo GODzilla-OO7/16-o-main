@@ -513,7 +513,7 @@ function FieldSheet({ g, off = 1, onClose, onSave }) {
   const at = e => { const s = svg.current, m = s?.getScreenCTM?.(); if (!m) return { x: 0, z: 0 }; const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m.inverse()); return { x: -q.x, z: -q.y } }
   // The sheet opens while you bowl, so the map is drawn from your end: your crease at the bottom,
   // the striker's at the top, the field read from there. The same ground turned round, not a mirror.
-  const on = p => ({ x: -p.x, y: -p.z })
+  const toMap = p => ({ x: -p.x, y: -p.z })
   const world = s => ({ x: s.ax * off, z: s.z })
   const others = i => spots.filter((_, j) => j !== i).map(s => ({ x: s.ax * off, z: s.z }))
   const grab = i => e => { e.preventDefault(); e.stopPropagation(); try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* fine */ } const p = at(e); setDrag({ i, x: p.x, z: p.z }); setPick(i) }
@@ -537,8 +537,8 @@ function FieldSheet({ g, off = 1, onClose, onSave }) {
         <circle cx={-fixed[0].x} cy={-fixed[0].z} r="2.7" className="m3-fix k" />
         {live && <line x1="0" y1="-9" x2={-live.x} y2={-live.z} className="m3-fguide" />}
         {spots.map((s, i) => { const p = drag?.i === i ? drag : world(s), on = pick === i; return <g key={i} className={'m3-fgrp' + (on ? ' on' : '')} onPointerDown={grab(i)}>
-          <circle cx={on(p).x} cy={on(p).y} r="4.4" className="m3-fman" />
-          <text x={on(p).x} y={on(p).y + 8.6} className="m3-flab">{SHORT(s.name)}</text>
+          <circle cx={toMap(p).x} cy={toMap(p).y} r="4.4" className="m3-fman" />
+          <text x={toMap(p).x} y={toMap(p).y + 8.6} className="m3-flab">{SHORT(s.name)}</text>
         </g> })}
       </svg>
     </div>
