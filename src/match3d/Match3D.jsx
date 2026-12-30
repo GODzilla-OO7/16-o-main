@@ -519,7 +519,7 @@ function FieldSheet({ g, off = 1, onClose, onSave }) {
   const reset = () => { setSpots(F.preset(Sim.fieldPositions(g.set.field, off, 0))); setDrag(null); setPick(null) }
   const live = pick != null ? (drag || world(spots[pick])) : null, info = live ? F.describe(live) : null
   return <div className="m3-over"><div className="m3-sheet field">
-    <small>Next ball · {d.kind === 'spin' ? 'spin' : 'pace'} · {g.set.field} field</small>
+    <small>Next ball · {d.kind === 'spin' ? 'spin' : 'pace'} · {g.field.mine ? 'your field' : `${g.set.field} field`}</small>
     <h2>Place your field</h2>
     <div className="m3-fmap">
       <svg ref={svg} viewBox="-74 -74 148 148" onPointerMove={move} onPointerUp={drop} onPointerCancel={drop} onPointerLeave={drop} aria-label="Ground map: drag a fielder">

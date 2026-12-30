@@ -11,7 +11,7 @@ import { audio } from './audio.js'
 const STARS = ['Virat Kohli', 'Chris Gayle', 'MS Dhoni', 'Jasprit Bumrah', 'AB de Villiers', 'Hashim Amla', 'Andre Russell', 'Rashid Khan', 'Lasith Malinga', 'Ben Stokes']
 export default function Locker({ onClose }) {
   const [L, setL] = useState({ ...locker() }), [tab, setTab] = useState('kit'), [sel, setSel] = useState(locker().kit), [who, setWho] = useState(0), [msg, setMsg] = useState(''), cv = useRef(null), S = useRef({})
-  const kit = KITS.find(k => k.id === sel) || KITS[0], save = p => setL({ ...saveLocker(p) }), set = p => { audio.play('ui_tap'); save({ set: p }) }
+  const kit = KITS.find(k => k.id === sel) || KITS[0], save = p => setL({ ...saveLocker(p) }), set = p => { audio.play('ui_tap'); save({ set: 'field' in p ? { ...p, plan: null } : p }) } // a field you placed by hand gives way to the field you pick here, so picking one always changes the field
   useEffect(() => {
     let live = true, raf; const s = S.current, r = s.r = new THREE.WebGLRenderer({ canvas: cv.current, antialias: true, alpha: true }), sc = s.sc = new THREE.Scene(), c = new THREE.PerspectiveCamera(27, 1, .1, 50); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1; r.setPixelRatio(Math.min(2, devicePixelRatio)); r.shadowMap.enabled = true
     sc.add(new THREE.HemisphereLight('#cfdcff', '#4a4f8a', 2)); const d = new THREE.DirectionalLight('#fff3e0', 3.2); d.position.set(2.5, 5, 4); d.castShadow = true; sc.add(d); const b = new THREE.DirectionalLight('#4aa8ff', 2.6); b.position.set(-4, 3, -4); sc.add(b); const f = new THREE.Mesh(new THREE.CylinderGeometry(.95, 1.05, .12, 48), new THREE.MeshStandardMaterial({ color: '#ff8a1f', roughness: .4 })); f.position.y = -.06; f.receiveShadow = true; sc.add(f)
