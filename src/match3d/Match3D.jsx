@@ -529,8 +529,8 @@ function FieldSheet({ g, off = 1, onClose, onSave }) {
         <circle r="70" className="m3-fg" />
         <circle r={F.EDGE} className="m3-frope" />
         <circle r={F.RING} className="m3-fring" />
-        <text x="40" y="0" className="m3-fside">LEG</text>
-        <text x="-40" y="0" className="m3-fside">OFF</text>
+        <text x={40 * off} y="0" className="m3-fside">LEG</text>
+        <text x={-40 * off} y="0" className="m3-fside">OFF</text>
         <rect x="-3" y="-10" width="6" height="20.1" className="m3-fpitch" />
         <circle cx="0" cy="-9" r="1.9" className="m3-fbat" />
         <circle cx={-fixed[1].x} cy={-fixed[1].z} r="2.7" className="m3-fix" />
