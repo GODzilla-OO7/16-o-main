@@ -328,7 +328,7 @@ export default function FriendsCup({ user, onStartSeason, onHome, joinCode: prop
     <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: isMobile ? '1.25rem 1rem' : '2rem 1.5rem' }}>
       <div style={{ width: '100%', maxWidth: 540 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
-          <button onClick={onHome} style={{ background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)', color: '#FF8A1F', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}>Back</button>
+          <button onClick={onHome} className="ui-link">Back</button>
           <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>Friends Cup</div>
         </div>
         {content}

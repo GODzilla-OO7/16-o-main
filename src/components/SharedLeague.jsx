@@ -551,7 +551,7 @@ export default function SharedLeague({ room: initialRoom, uid, onBack }) {
       }}>
         <button
           onClick={onBack}
-          style={{ background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)', color: '#FF8A1F', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em', flexShrink: 0 }}
+          className="ui-link"
         >
           ← Exit
         </button>

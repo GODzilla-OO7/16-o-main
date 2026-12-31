@@ -183,6 +183,8 @@ export class Director {
       const c = S.ballAt(d, this.tc), lead = this.tIdeal - this.T, k = Math.max(0, lead); for (const m of [w.hit, w.zone]) { m.visible = true; m.position.set(c.x, c.y, c.z); m.quaternion.copy(w.cam.quaternion) } w.hit.scale.setScalar(1 + k * 5.2); const good = Math.abs(lead) < this.win; w.hit.material.color.set(good ? '#b8f23c' : lead < 0 ? '#ff2e55' : '#ffffff'); w.hit.material.opacity = lead < -.09 ? .2 : .95; w.zone.material.opacity = good ? .95 : .4; w.zone.scale.setScalar(good ? 1.18 : 1) }
     if (!this.userBats && this.aimAt && this.mode !== 'play') { w.mark.visible = w.dot.visible = true; w.mark.position.set(this.aimAt[0], .02, this.aimAt[1]); w.dot.position.copy(w.mark.position); const q = this.dwell || 0; w.mark.scale.setScalar(1.7 - q * .7 + (q ? 0 : .2 * Math.sin(w.u.t.value * 5))); w.mark.material.color.set(this.wide ? '#ff2e55' : q > .25 ? '#b8f23c' : '#ffd23f'); w.path.material.color.set(this.wide ? '#ff2e55' : '#b8f23c'); w.mark.material.opacity = 1; const e = this.aimEnd, [x, z] = this.aimAt; if (e != null && z < 8.2) { w.path.visible = true; const dx = e - x, dz = 8.6 - z; w.path.position.set(x + dx / 2, .02, z + dz / 2); w.path.scale.z = Math.hypot(dx, dz); w.path.rotation.y = Math.atan2(dx, dz) } else w.path.visible = false } else { w.dot.visible = false; w.path.visible = false }
   }
+  /** Start the next cut high over the ground and fly down into place. */
+  flyIn() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.swoop = 1.35 }
   camera(dt) {
     if (this.u1) this.u1.root.visible = this.cam !== 'bowl' // he would stand between you and the pitch
     const c = this.w.cam, port = c.aspect < .85, o = this.off, P = V(), Q = V(); let fov = port ? 46 : 36, k = 6, kl = 9
@@ -198,7 +200,8 @@ export class Director {
     else if (this.cam === 'hail') { const s = this.st.root.position; P.set(s.x + o * 2.1 + Math.sin(this.T * .5) * .4, 1.25, s.z - 2.7); Q.set(s.x, 1.55, s.z); fov = port ? 40 : 30 }
     else if (this.cam === 'replay') { const b = this.bp, s = Math.min(1, (this.T - (this.replay?.end ?? this.T) + 1.2)); if (this.broke[0] && this.res.end.kind === 'stumps') { P.set(o * 1.9, .75, 12.9); Q.set(-o * .1, .75, 9.4) } else { P.set(o * 4.4, 1.35 + s * .3, 6.4); Q.set(-o * .3, 1.05, 8.6) } if (this.hit && !this.hit.miss && this.T > this.hit.tc + .1) Q.lerp(b, .35); fov = port ? 38 : 30; k = 3 }
     else if (this.cam === 'orbit') { const a = this.w.u.t.value * .07; P.set(Math.sin(a) * 34, 13, Math.cos(a) * 34); Q.set(0, 3, 0); fov = port ? 56 : 44 }
-    if (this.cut) { this.cp.copy(P); this.cl.copy(Q); this.fov = fov; this.cut = false } else { const e = 1 - Math.exp(-k * dt), f = 1 - Math.exp(-kl * dt); this.cp.lerp(P, e); this.cl.lerp(Q, f); this.fov += (fov - this.fov) * (1 - Math.exp(-5 * dt)) }
+    if (this.swoop > 0 && !this.cut) { this.swoop -= dt; k = 3.4; kl = 5 }
+    if (this.cut) { this.cp.copy(P); this.cl.copy(Q); this.fov = fov; this.cut = false; if (this.swoop > 0) { this.cp.add(V(o * 7, 8.5, Math.sign(P.z) * 10)); this.fov += 9 } } else { const e = 1 - Math.exp(-k * dt), f = 1 - Math.exp(-kl * dt); this.cp.lerp(P, e); this.cl.lerp(Q, f); this.fov += (fov - this.fov) * (1 - Math.exp(-5 * dt)) }
     c.position.copy(this.cp); if (Math.abs(c.fov - this.fov) > .02) { c.fov = this.fov; c.updateProjectionMatrix() } c.lookAt(this.cl)
   }
   skip() { if (this.replay) { this.finish(); return true } if (this.mode !== 'play' || this.T < (this.tR0 ?? 1e9) + .25) return false; this.wantReplay = false; this.finish(); return true }

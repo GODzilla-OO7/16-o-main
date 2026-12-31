@@ -97,8 +97,8 @@
 .who i { font-style: normal; font-weight: 700; margin-right: .35rem; }
 .sn-p.inj { background: linear-gradient(90deg, rgba(255, 46, 85, .2), transparent 70%); }
 .sn-ic { width: 44px; height: 48px; flex: none; display: grid; place-items: center; background: none; border: 0; color: #C9D1F5; cursor: pointer; transition: color .12s, transform .12s; }
-.sn-ic:hover { color: var(--flood); } .sn-ic:active { transform: scale(.85); }
-.sn-ic.x:hover { color: var(--crimson); }
+@media (hover: hover) and (pointer: fine) { .sn-ic:hover { color: var(--flood); } } .sn-ic:active { transform: scale(.85); }
+@media (hover: hover) and (pointer: fine) { .sn-ic.x:hover { color: var(--crimson); } }
 .sn-ic:disabled { opacity: .2; }
 
 /* ── Table, caps, results ─────────────────────────────────────────────────── */

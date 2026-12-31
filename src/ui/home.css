@@ -1,4 +1,4 @@
-.hm { position: relative; min-height: 100vh; overflow-x: clip; background: var(--ink); color: var(--flood); }
+.hm { position: relative; min-height: 100vh; min-height: 100dvh; overflow-x: clip; background: var(--ink); color: var(--flood); }
 /* The gradient stack is a lit stadium on its own; the photo paints over it when it loads. */
 .hm-art {
   position: absolute; inset: 0 0 auto; height: 660px;
@@ -58,7 +58,7 @@
 .hm-tile b { font-size: 2.6rem; line-height: .9; }
 .hm-tile span { min-height: 2.3em; margin-top: .15rem; font-family: 'Barlow', sans-serif; font-weight: 600; font-size: .82rem; line-height: 1.15; letter-spacing: 0; }
 .hm-tile:active { transform: scale(.96); }
-.hm-tile:hover::before { filter: brightness(1.08); }
+@media (hover: hover) and (pointer: fine) { .hm-tile:hover::before { filter: brightness(1.08); } }
 .hm-tile.ipl { --sx: linear-gradient(170deg, #FFE27A, var(--gold) 50%, #F5AE12); }
 .hm-tile.odi { --sx: linear-gradient(170deg, #7ADCFF, var(--sky) 50%, #1A9FE8); }
 .hm-tile.t20 { --sx: linear-gradient(170deg, #D6FF75, var(--lime) 50%, #86CC2B); }
@@ -66,7 +66,7 @@
 .hm-list { margin-top: .85rem; }
 .hm-list button { display: grid; grid-template-columns: 24px 1fr 18px; column-gap: .9rem; align-items: center; width: 100%; min-height: 62px; padding: .55rem .9rem; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--flood); text-align: left; cursor: pointer; transition: background .12s; }
 .hm-list button:last-child { border-bottom: 0; }
-.hm-list button:hover, .hm-list button:active { background: rgba(150, 170, 255, .1); }
+.hm-list button:active { background: rgba(150, 170, 255, .1); } @media (hover: hover) and (pointer: fine) { .hm-list button:hover { background: rgba(150, 170, 255, .1); } }
 .hm-list .ui-icon { grid-row: 1 / 3; width: 24px; height: 24px; color: var(--sky); }
 .hm-list .go { grid-column: 3; width: 18px; height: 18px; color: var(--mute); }
 .hm-list b { font-weight: 700; font-size: 1.18rem; line-height: 1.1; align-self: end; }
@@ -118,7 +118,7 @@
   .hm-tile .ui-icon { width: 44px; height: 44px; }
   .hm-tile b { font-size: 4rem; }
   .hm-tile span { font-size: 1rem; }
-  .hm-tile:hover { transform: translateY(-5px); }
+  @media (hover: hover) and (pointer: fine) { .hm-tile:hover { transform: translateY(-5px); } }
   .hm-sign { grid-template-columns: 1fr auto; align-items: center; margin-top: 2.6rem; }
   .hm-modal { align-items: center; }
   .hm-sheet { padding: 1.4rem 1.8rem 2rem; }

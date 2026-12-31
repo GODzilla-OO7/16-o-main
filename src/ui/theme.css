@@ -50,7 +50,7 @@
   cursor: pointer; text-align: center;
   transition: transform .12s ease-out;
 }
-.sx-btn:hover:not(:disabled)::before { filter: brightness(1.08); }
+@media (hover: hover) and (pointer: fine) { .sx-btn:hover:not(:disabled)::before { filter: brightness(1.08); } }
 .sx-btn:active:not(:disabled) { transform: translateY(4px); }
 .sx-btn:active:not(:disabled)::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 #A84700; }
 .sx-btn:disabled { --sx: #232C66; --sx-shadow: inset 0 0 0 1px rgba(150, 170, 255, .3); color: #A9B3E3; cursor: default; }
@@ -62,7 +62,7 @@
 
 /* Plain text/icon buttons */
 .ui-link { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; min-width: 44px; padding: 0 .6rem; background: none; border: 0; color: var(--mute); font-family: 'Barlow', sans-serif; font-weight: 600; font-size: .92rem; letter-spacing: 0; cursor: pointer; transition: color .15s; }
-.ui-link:hover { color: var(--flood); }
+@media (hover: hover) and (pointer: fine) { .ui-link:hover { color: var(--flood); } }
 .ui-link.hot { color: var(--saffron); }
 
 button:focus-visible, [role='button']:focus-visible, input:focus-visible { outline: 3px solid var(--sky) !important; outline-offset: 3px; }
@@ -99,7 +99,7 @@ button:focus-visible, [role='button']:focus-visible, input:focus-visible { outli
 .draft-header button { min-height: 44px; background: none !important; border: 0 !important; color: var(--flood) !important; font-family: var(--display); font-style: italic; font-size: 1.05rem !important; }
 .draft-header button { white-space: nowrap; }
 @media (max-width: 480px) { .draft-header img { display: none; } .draft-header button { padding: 0 .4rem !important; } .draft-header > div:nth-child(2) { font-size: 1.05rem !important; } }
-.draft-header button:hover { color: var(--saffron) !important; }
+@media (hover: hover) and (pointer: fine) { .draft-header button:hover { color: var(--saffron) !important; } }
 .draft-header > div:nth-child(2) { font-family: var(--display); font-style: italic; font-size: 1.15rem !important; white-space: nowrap; }
 .draft-header > div:last-child > div { color: var(--lime) !important; font-family: var(--display); font-style: italic; font-size: 1.3rem !important; font-weight: 900 !important; }
 .draft-grid button[style*='pulse-glow'] { min-height: 60px; background: linear-gradient(180deg, #FFA545, #FF8A1F 55%, #F57606) !important; color: var(--ink) !important; font-style: italic; font-weight: 900 !important; font-size: 1.35rem !important; border-radius: 5px !important; }
@@ -140,7 +140,7 @@ button:focus-visible, [role='button']:focus-visible, input:focus-visible { outli
 @keyframes slam { from { opacity: 0; transform: translateX(-26px) scale(1.12) } to { opacity: 1; transform: none } }
 
 .prow { width: 100%; display: grid; grid-template-columns: 50px minmax(0, 1fr) auto auto; align-items: center; gap: .8rem; padding: .55rem 1rem !important; min-height: 64px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .12s, transform .12s; animation: row-in .3s var(--out) both; animation-delay: calc(var(--i) * 28ms + .12s); }
-.prow:hover { background: rgba(150, 170, 255, .1); }
+@media (hover: hover) and (pointer: fine) { .prow:hover { background: rgba(150, 170, 255, .1); } }
 .prow:active { transform: scale(.985); }
 .prow.blocked { opacity: .42; cursor: not-allowed; animation: none; }
 .prow.must { background: linear-gradient(90deg, rgba(255, 210, 63, .24), transparent 55%); }
@@ -170,12 +170,12 @@ button:focus-visible, [role='button']:focus-visible, input:focus-visible { outli
 }
 
 /* ── After the draft: play or sim ─────────────────────────────────────────── */
-.pc-in { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; min-height: 100vh; padding: 2rem 1.25rem; display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+.pc-in { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 2rem 1.25rem; display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
 .pc-in h1 { font-size: clamp(3rem, 13vw, 4.6rem); color: var(--flood); margin: 0 0 .6rem; }
 .pc-plate { text-align: left; border: 0; cursor: pointer; padding: 1.15rem 1.6rem; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); background: #202c74; color: var(--flood); transition: translate .15s, filter .15s; }
 .pc-plate b { display: block; font: italic 900 1.7rem/1 var(--display); margin-bottom: .35rem; } .pc-plate span { font-size: 1rem; opacity: .85; }
 .pc-plate.big { background: linear-gradient(100deg, var(--saffron), #ffb347); color: var(--ink); padding-block: 1.9rem; } .pc-plate.big b { font-size: 2.6rem; }
-.pc-plate:hover { filter: brightness(1.08); } .pc-plate:active { translate: 0 3px; }
+@media (hover: hover) and (pointer: fine) { .pc-plate:hover { filter: brightness(1.08); } } .pc-plate:active { translate: 0 3px; }
 
 /* ── Older screens share the same voice: display type, bevelled primary actions, readable fields ── */
 #root [style*="font-weight: 900"]:not(i) { font-family: var(--display); font-style: italic; letter-spacing: 0 !important; }

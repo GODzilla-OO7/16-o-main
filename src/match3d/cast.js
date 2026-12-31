@@ -136,6 +136,8 @@ export class Actor {
       const pit = Math.max(-.6, Math.min(.35, -Math.atan2(this.look3.y - 1.65, Math.hypot(va.x, va.z) + .6)))
       for (const n of ['neck_01', 'head']) this.bones[this.ix[n]].quaternion.premultiply(qb.setFromAxisAngle(Y, this.headYaw * .5)).multiply(qa.setFromAxisAngle(X, pit * .5))
     }
+    // No two people stand alike: each has his own lean and his own breathing. Batters are left alone, because the bat must stay in the hands.
+    if (!this.bat && this.ix.spine_02 != null) { const h = this.own ??= [...(this.look?.name || 'x')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7), a = (h % 97) / 97, b = (h % 89) / 89, br = Math.sin(performance.now() / 1000 * (1.5 + a * .7) + b * 6.28); this.bones[this.ix.spine_02].quaternion.multiply(qa.setFromAxisAngle(X, (a - .5) * .05 + br * .014)).multiply(qb.setFromAxisAngle(Y, (b - .5) * .06)) }
   }
   joint(n, out = new THREE.Vector3(), along = 0) { this.root.updateMatrixWorld(true); const b = this.bones[this.ix[n]]; b.getWorldPosition(out); if (along) { const c = this.bones[this.ix[n.replace('hand', 'middle_01')]]; c.getWorldPosition(vb); out.lerp(vb, along) } return out }
   batPoint(y, out = new THREE.Vector3()) { this.root.updateMatrixWorld(true); return out.set(0, y, .012).applyMatrix4(this.bat.matrixWorld) }

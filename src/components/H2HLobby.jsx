@@ -500,9 +500,9 @@ export default function H2HLobby({ onClose, onStartDraft, joinRoomId = null }) {
     const isValid = total === 11 && bowlers >= 2
 
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'var(--bg)', color: 'var(--text)', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1.75rem 1.25rem', overflowY: 'auto' }}>
+      <div style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'var(--bg)', color: 'var(--text)', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'calc(env(safe-area-inset-top, 0px) + 1.75rem) 1.25rem 1.75rem', overflowY: 'auto' }}>
         {/* Header */}
-        <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.25rem' }}>⚖️ Team Composition</div>
+        <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.25rem' }}>Team Composition</div>
         <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginBottom: '1.25rem', textAlign: 'center' }}>
           Pick your squad shape — you'll only bid on players that fit your chosen slots.
         </div>
@@ -609,7 +609,7 @@ export default function H2HLobby({ onClose, onStartDraft, joinRoomId = null }) {
           <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#e2e8f0' }}>
             {screen === 'waiting'     ? 'Room ' + roomId :
              screen === 'join'        ? 'Join Room'      :
-             screen === 'composition' ? '⚖️ Team Composition' : 'Multiplayer'}
+             screen === 'composition' ? 'Team Composition' : 'Multiplayer'}
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#A9B3E3', fontSize: '1.2rem', cursor: 'pointer' }}>×</button>
         </div>
@@ -773,7 +773,7 @@ export default function H2HLobby({ onClose, onStartDraft, joinRoomId = null }) {
             >
               {loading ? 'Joining…' : 'Join'}
             </button>
-            <button onClick={() => setScreen('home')} style={{ background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)', color: '#FF8A1F', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}>Back</button>
+            <button onClick={() => setScreen('home')} className="ui-link">Back</button>
           </div>
         )}
 

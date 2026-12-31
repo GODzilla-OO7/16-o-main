@@ -49,7 +49,7 @@ const FriendsCup = lazyScreen(() => import('./components/FriendsCup.jsx'))
 const WeeklyCup = lazyScreen(() => import('./components/WeeklyCup.jsx'))
 const SeasonHub = lazyScreen(() => import('./season/SeasonHub.jsx'))
 const Match3D = lazyScreen(() => import('./match3d/Match3D.jsx'))
-const SpinDraft = lazyScreen(() => import('./story/SpinDraft.jsx'))
+const Quick = lazyScreen(() => import('./story/Quick.jsx'))
 const Career = lazyScreen(() => import('./career/Career.jsx'))
 const Story = lazyScreen(() => import('./story/StoryMode.jsx'))
 const Locker = lazyScreen(() => import('./match3d/Locker.jsx'))
@@ -220,9 +220,8 @@ export default function App() {
   }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const [mode, setMode]             = useState(null)
-  const [exhibition, setExhibition] = useState(null)  // instant 3D match, no draft
   const [showLocker, setShowLocker] = useState(false)
-  const [quickDraft, setQuickDraft] = useState(false)
+  const [quick, setQuick] = useState(false)
   const [career, setCareer] = useState(() => new URLSearchParams(location.search).has('career'))
   const [story, setStory] = useState(null)            // { xi } while the story is open
   const storyDraftRef = useRef(false)
@@ -308,12 +307,6 @@ export default function App() {
     try { const d = JSON.parse(localStorage.getItem('drafted_xi') || 'null'); if (d?.team?.length === 11) { setTeam(d.team); setManager(d.manager); setMode(d.mode); setSettings(d.settings); setPhase('choose') } } catch { /* fine */ }
   }, [])
 
-  // Quick 3D match with two star-studded sides.
-  async function startQuick(xi) {
-    const { exhibitionTeams } = await import('./match3d/exhibition.js')
-    try { localStorage.setItem('quick_xi', JSON.stringify(xi)) } catch { /* fine */ }
-    setExhibition(exhibitionTeams(xi)); setQuickDraft(false)
-  }
 
   // A finished playable season counts for medals and stats exactly like a simulated one.
   function handleSeasonEnd(s) {
@@ -999,10 +992,7 @@ export default function App() {
     )
   }
 
-  if (quickDraft) return <SpinDraft title="Quick match" last={(() => { try { return JSON.parse(localStorage.getItem('quick_xi')) } catch { return null } })()} onBack={() => setQuickDraft(false)} onDone={startQuick} />
-  if (exhibition) return (
-    <Match3D key={exhibition.key} {...exhibition.match} onQuit={() => setExhibition(null)} onDone={() => setExhibition(null)} />
-  )
+  if (quick) return <Quick onHome={() => setQuick(false)} />
   if (career) return <Career onHome={() => setCareer(false)} />
   if (story) return (
     <Story xi={story.xi} onHome={() => { setStory(null); if (phase !== 'menu') handlePlayAgain() }}
@@ -1016,7 +1006,7 @@ export default function App() {
       {CLASSIC_MENU ? <ModeSelect
         onCareer={() => setCareer(true)}
         onStory={() => setStory({})}
-        onPlayNow={() => setQuickDraft(true)}
+        onPlayNow={() => setQuick(true)}
         onLocker={() => setShowLocker(true)}
         savedSeason={savedSeason}
         onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}
@@ -1042,7 +1032,7 @@ export default function App() {
       /> : <FullSwingMenu
         onCareer={() => setCareer(true)}
         onStory={() => setStory({})}
-        onPlayNow={() => setQuickDraft(true)}
+        onPlayNow={() => setQuick(true)}
         onLocker={() => setShowLocker(true)}
         savedSeason={savedSeason}
         onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}

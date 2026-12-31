@@ -25,7 +25,8 @@ export const store = c => { set(KEY, c); if (c?.id) set('career_saves', { ...get
 export const saves = () => Object.values(get('career_saves', {})).sort((x, y) => y.at - x.at)
 export const dropSave = id => { const s = get('career_saves', {}); delete s[id]; set('career_saves', s) }
 /** A match in progress, kept ball by ball. */
-export const live = { get: c => { const v = get('career_live', null); return v && v.id === c.id && v.season === c.season && v.beat === c.beat ? v : null }, set: (c, data, mid) => set('career_live', data ? { id: c.id, season: c.season, beat: c.beat, data, mid } : null) }
+const slot = c => c.id === 'bl' ? 'bl_live' : 'career_live'
+export const live = { get: c => { const v = get(slot(c), null); return v && v.id === c.id && v.season === c.season && v.beat === c.beat ? v : null }, set: (c, data, mid) => set(slot(c), data ? { id: c.id, season: c.season, beat: c.beat, data, mid } : null) }
 export const M_ = { he: 'he', He: 'He', him: 'him', his: 'his', self: 'himself', son: 'son', boy: 'boy', bro: 'brother', man: 'man', neph: 'nephew' }, W_ = { he: 'she', He: 'She', him: 'her', his: 'her', self: 'herself', son: 'daughter', boy: 'girl', bro: 'sister', man: 'woman', neph: 'niece' }
 export const clamp = v => Math.max(0, Math.min(100, v)), first = n => n.trim().split(' ')[0], family = n => n.trim().split(' ').slice(1).join(' ')
 export const ok = (cond, c) => !cond || cond.split('&').every(k => k === 'won' ? c.last === 'won' : k === 'lost' ? c.last === 'lost' : k[0] === '!' ? !c.flags.includes(k.slice(1)) : c.flags.includes(k))

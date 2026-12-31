@@ -8,15 +8,16 @@ import { Doors, MakeManager, Desk, ManagerDesk } from './Desk.jsx'
 import { migrate, xiOf } from './economy.js'
 import { fixtures as mgrFixtures, recordFixture } from './manager.js'
 import { opponentXI } from '../season/engine.js'
-import { SEASONS, CAST, TROPHY, HEARTBREAK, ENDINGS, EPILOGUE, NEWS, BANTER } from './script.js'
+import { SEASONS, TROPHY, HEARTBREAK, ENDINGS, EPILOGUE } from './script.js'
 import { PERKS, mission } from '../story/data.js'
 import { SKIN, setLook } from '../match3d/looks.js'
 import { Burst } from '../ui/Burst.jsx'
 import { teamStyle } from '../ui/teams.js'
-import { NATIONS, IPL, OPT, HAIR_W, DEF, row, kitFor, load, store, clamp, ok, pick, foe, mine, say, beside, squad, rivals, live, fixtures, table, record, saves } from './core.js'
+import { NATIONS, IPL, OPT, HAIR_W, DEF, row, kitFor, load, store, clamp, ok, pick, foe, mine, say, squad, rivals, live, fixtures, table, record, saves } from './core.js'
 import { audio } from '../match3d/audio.js'
 import { FixFace, warmFaces } from './Face.jsx'
 import { Cine, Choice, Tools } from './scene.jsx'
+import { apply, storyFor } from '../story/moment.jsx'
 import { Create } from './MakePlayer.jsx'
 import { startMusic } from '../utils/audioEngine.js'
 const Match3D = lazy(() => import('../match3d/Match3D.jsx')), Preview = lazy(() => import('./Preview.jsx'))
@@ -35,17 +36,12 @@ export default function Career({ onHome }) {
   useEffect(() => { if (step === 'card' && c?.beat) audio.scene('warm'); if (step === 'review' || step === 'end') audio.scene('glory') }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { warmFaces() }, [])
   const S = c && SEASONS[c.season], beat = S?.beats[c.beat], put = v => setC(q => store(normBeat({ ...q, ...v })))
-  const apply = (v, fx) => ({ heart: clamp(v.heart + (fx.heart || 0)), fame: clamp(v.fame + (fx.fame || 0)), honour: clamp(v.honour + (fx.honour || 0)), hard: fx.hard || 0, flags: [...new Set([...v.flags, ...(fx.set || [])])], perks: fx.perk ? [...new Set([...v.perks, fx.perk])] : v.perks })
   // Move on, stepping over beats whose condition is not met.
   const advance = (extra = {}, to = 'play') => { const v = { ...c, ...midC.current, ...extra }; midC.current = null; let s = v.season, b = v.beat + 1; while (SEASONS[s].beats[b] && !isMatch(SEASONS[s].beats[b], v)) b++; setOut(null); if (b >= SEASONS[s].beats.length) { setC(store({ ...v, beat: b - 1, done: true })); return setStep(to === 'card' ? 'card' : 'review') } setC(store({ ...v, beat: b })); setStep(to) }
   const m = beat?.m, opp = m && foe(m, c)
   const game = useMemo(() => {
     if (!m || step !== 'match') return null
-    const L = live.get(c); if (L?.mid) midC.current = L.mid
-    const me = mine(m, c), no = Math.min(16, 1 + Math.round(c.season * 1.5)), hard = c.hard || 0, story = { ...m, need: m.kind === 'chase' ? m.need + hard : m.kind === 'defend' ? m.need - hard : m.need, no, lives: 3, home: onHome, resume: L?.data, save: data => live.set(c, data, midC.current), first: c.season === 0 && !c.taught, firstBowl: false, perks: c.perks, hero: c.p.name, partner: beside(m, c).find(q => q.id === 'dev')?.name, kit: m.village ? { c1: '#f2efe6', c2: '#8a6a3a', c3: '#fff', ink: '#2a2c34', pattern: 'plain', sponsor: 'DEPOT' } : m.nat ? kitFor(c.p.nation) : c.season >= 8 ? { c1: '#15161c', c2: '#ffd23f', c3: '#fff', ink: '#ffd23f', pattern: 'slash', sponsor: 'N1GHT' } : kitFor(c.p.team) }
-    if (m.mid || m.midD) story.mid = (go, st = {}) => <Mid m={m} c={{ ...c, flags: st.out ? [...c.flags, 'wasout'] : c.flags }} x={{ made: st.runs ?? 0 }} onDone={fx => { if (fx) { midC.current = apply(c, fx); if (fx.hard) story.need += (m.kind === 'chase' ? 1 : m.kind === 'defend' ? -1 : 0) * fx.hard } go() }} />
-    const here = beside(m, c).map(q => q.id), used = new Set(), fits = t => !t || (t === 'village' ? m.village : t[0] === 's' ? (t.endsWith('+') ? c.season + 1 >= parseInt(t.slice(1)) : c.season + 1 === +t.slice(1)) : here.includes(t))
-    story.banter = (ev, foe, ctx = {}) => { const L = (BANTER[ev] || []).filter(l => fits(l[2]) && (l[0] !== 'dev' || ctx.dev) && (!ctx.out || ['foe', 'zara', 'kane', 'dada'].includes(l[0])) && !used.has(l[1]) && !(m.village && l[0] === 'zara')); if (!L.length) return null; const l = L[Math.floor(Math.random() * L.length)]; used.add(l[1]); return { name: l[0] === 'foe' ? foe : say(CAST[l[0]][0], c), img: l[0] === 'foe' ? null : `/art/cast/${l[0]}.webp`, text: say(l[1], c, { BRO: c.p.sex === 'w' ? 'SISTER' : 'BROTHER' }) } }
+    const story = storyFor(m, c, { home: onHome, midC }), me = mine(m, c)
     return { me, story, userXI: squad(m, c), oppXI: rivals(m, c, opp) }
   }, [step, key]) // eslint-disable-line react-hooks/exhaustive-deps
   const openCareer = v => { store(open_(v)); setC(open_(v)); setMenu(false); setLabel(null); setStep('card') }, fresh = () => { setMenu(false); setC(null); setLabel(null); setStep('card') }, save = () => { store(c); setSaved(true); audio.play('ui_confirm'); setTimeout(() => setSaved(false), 1600) }
@@ -78,4 +74,3 @@ export default function Career({ onHome }) {
   return <Cine key={k} lines={[...(m.pre || []), ['n', `${m.t}. ${mine(m, c)} against ${opp}. ${mission(m)}.`, 0, '', 'me']]} c={c} bg={m.village ? 'street' : 'dressing'} head={c.beat === 0 ? null : [m.final ? `${m.final} final` : m.nat ? c.p.nation : 'League', m.t]} onDone={() => { audio.scene(null); setStep('match') }} />
 }
 }
-function Mid({ m, c, x, onDone }) { const [d, setD] = useState(!m.mid); return d ? m.midD ? <Choice d={m.midD} c={c} onPick={q => onDone(q.fx)} /> : null : <Cine lines={m.mid} c={c} x={x} bg="stadium" live onDone={() => m.midD ? setD(true) : onDone()} /> }

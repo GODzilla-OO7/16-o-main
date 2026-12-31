@@ -152,20 +152,19 @@ export default function DailyChallenge({ user, onClose, onPlay }) {
 
   return (
     <div style={{
-      position: 'fixed', inset: 0, zIndex: 1500,
+      position: 'fixed', inset: 0, zIndex: 1500, paddingTop: 'env(safe-area-inset-top, 0px)',
       background: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(8px)',
       overflowY: 'auto', animation: 'fade-in 0.2s ease both',
     }}>
-      <div style={{ maxWidth: 480, margin: '0 auto', padding: '1.5rem 1rem 4rem' }}>
+      <div style={{ maxWidth: 480, margin: '0 auto', padding: '.5rem 1rem 4rem' }}>
 
         <button
           onClick={onClose}
-          style={{ background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)', color: '#FF8A1F', fontSize: '0.8rem', borderRadius: '0.4rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em', marginBottom: '1rem' }}
+          className="ui-link"
         >Back</button>
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🗓️</div>
           <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#f1f5f9' }}>Daily Challenge</div>
           <div style={{ fontSize: '0.8rem', color: '#A3AEE0', marginTop: '0.25rem' }}>
             {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}

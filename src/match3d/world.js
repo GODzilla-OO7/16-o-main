@@ -163,7 +163,10 @@ export class World {
   render(dt) {
     this.u.t.value += dt; if (this.ledT) this.ledT.offset.x += dt * (this.ledSp || .02); const P = this.pt
     if (P) { for (let i = 0; i < this.pN; i++) { if (P.life[i] <= 0) { P.s[i] = 0; continue } P.life[i] -= dt; const o = i * 3, k = P.k[i], dr = k === 0 ? 1.6 : k === 1 ? 1.1 : 2.4; P.v[o + 1] -= (k === 0 ? 3.4 : k === 1 ? 5 : .6) * dt; for (let e = 0; e < 3; e++) { P.v[o + e] *= 1 - Math.min(.9, dr * dt); P.p[o + e] += P.v[o + e] * dt } if (P.p[o + 1] < .02) { P.p[o + 1] = .02; P.v[o] = P.v[o + 2] = 0 } if (P.life[i] < .35) P.s[i] *= .93 } for (const n of ['position', 's', 'c', 'k']) this.pp.geometry.attributes[n].needsUpdate = true; this.pp.material.uniforms.h.value = this.r.domElement.height / (2 * Math.tan(this.cam.fov * Math.PI / 360)) }
-    if (this.shake > .001) { this.cam.position.x += (Math.random() - .5) * this.shake; this.cam.position.y += (Math.random() - .5) * this.shake; this.shake *= Math.exp(-dt * 7) }
+    if (this.shake > .002) { // a knock that rolls and settles, not noise: waves at odd speeds, fading in real time
+      const t = this.u.t.value, a = this.still ? 0 : this.shake, n = (p, q, r) => Math.sin(t * p) * .6 + Math.sin(t * q + 1.7) * .3 + Math.sin(t * r + 4.1) * .1
+      this.cam.position.x += n(47, 71, 113) * a * .55; this.cam.position.y += n(53, 83, 127) * a * .55; this.cam.rotateZ(n(41, 67, 97) * a * .11); this.shake *= Math.exp(-dt * 6.5)
+    }
     if (this.comp && !this.plain) this.comp.render(); else this.r.render(this.scene, this.cam)
   }
   /** The spot on the ground under a point of the screen: [x, z]. */

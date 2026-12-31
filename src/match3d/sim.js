@@ -61,7 +61,7 @@ export function makeDelivery({ kind = 'pace', type = 'good', kmh = 138, line = 0
 export function ballAt(d, t) {
   if (t <= d.t1) {
     const k = t / d.t1
-    return { x: lerp(d.x0, d.xp, k) - d.swing * 4 * k * (1 - k) * .5, y: d.y0 + d.vy0 * t - .5 * G * t * t, z: d.zr + d.v * t }
+    return { x: lerp(d.x0, d.xp, k) - d.swing * 6.75 * k * k * (1 - k) * .5, /* swing comes late: straight out of the hand, then it bends */ y: d.y0 + d.vy0 * t - .5 * G * t * t, z: d.zr + d.v * t }
   }
   const s = t - d.t1
   let y = BALL_R + d.vy2 * s - .5 * G * s * s

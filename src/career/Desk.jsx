@@ -14,21 +14,14 @@ const Meter = ({ label, right, pct, c }) => <div className="dk-meter"><div><span
 
 // ── entry: two doors ─────────────────────────────────────────────────────
 export function Doors({ onHome, onPlayer, onManager, saves, onLoad }) {
-  return <div className="st hb-start dk-doors"><header><button className="ui-link" onClick={onHome}>Main menu</button></header>
-    <div>
-      <h1>Career</h1>
-      <p>Two roads. Ten seasons. It saves itself as you go.</p>
-      <button className="dk-door player" onClick={onPlayer}>
-        <span className="tag">PLAYER</span><b>Player career</b>
-        <span className="sub">Contract, money, transfers, the India call</span><em>›</em>
-      </button>
-      <button className="dk-door manager" onClick={onManager}>
-        <span className="tag">MANAGER</span><b>Manager career</b>
-        <span className="sub">Selection, tactics, the purse, the board</span><em>›</em>
-      </button>
-      {saves?.length > 0 && <><h2>Saved careers</h2>
-        <ul className="hb-slots">{saves.map(v => <li key={v.id}><button onClick={() => onLoad(v)}><span><b>{v.label || 'My career'}</b><small>{v.role === 'manager' ? `${v.m?.name || 'Manager'}, ${v.m?.club || 'club'} · season ${v.season + 1}` : `${v.p?.name}, season ${v.season + 1}`}</small></span></button></li>)}</ul></>}
-    </div>
+  return <div className="st dk-doors"><header className="pg-top"><button className="ui-link" onClick={onHome}>Home</button><h1>Career</h1></header>
+      <p className="pg-say">Ten seasons. It saves itself as you go.</p>
+      <main className="pg-cards">
+        <button className="pg-card" style={{ '--c': '#2e6bff' }} onClick={onPlayer}><img src="/art/swing/hero-ready.webp" alt="" /><b>Player</b><span>Contracts, money, transfers and a call from your country.</span><em>Start</em></button>
+        <button className="pg-card" style={{ '--c': '#ff6a1f' }} onClick={onManager}><img src="/art/cast/ricky.webp" alt="" /><b>Manager</b><span>Selection, tactics, the purse and the board.</span><em>Start</em></button>
+      </main>
+      {saves?.length > 0 && <section className="dk-saves"><h2>Saved careers</h2>
+        <ul className="hb-slots">{saves.map(v => <li key={v.id}><button onClick={() => onLoad(v)}><span><b>{v.label || 'My career'}</b><small>{v.role === 'manager' ? `${v.m?.name || 'Manager'}, ${v.m?.club || 'club'} · season ${v.season + 1}` : `${v.p?.name}, season ${v.season + 1}`}</small></span></button></li>)}</ul></section>}
   </div>
 }
 

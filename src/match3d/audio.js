@@ -315,8 +315,23 @@ function makeRoom(name) {
   if (voices.size >= MAX_VOICES) kill([...voices].find((v) => !v.big) || [...voices][0])
 }
 
+// The same sound twice in a row is what makes a game sound like a machine. Things that happen in
+// the world are never quite the same: each one is a touch higher or lower than the last, and never
+// close to the one before. Tunes, clicks and coins keep their exact pitch.
+const NATURAL = /^(bat_|crowd_|ball_|footstep|keeper_|stumps|rope|swing_|firework)/
+const lastPitch = new Map()
+function vary(name) {
+  if (!NATURAL.test(name)) return 1
+  const width = name.startsWith('crowd_') ? 0.05 : 0.08, was = lastPitch.get(name)
+  let p = 0
+  do p = (Math.random() * 2 - 1) * width; while (was != null && Math.abs(p - was) < width * 0.3)
+  lastPitch.set(name, p)
+  return 1 + p
+}
+
 function play(name, { vol = 1, rate = 1, pan = 0, delay = 0 } = {}) {
   if (!graph()) return
+  const nat = vary(name); rate *= nat; if (nat !== 1) vol *= 0.92 + Math.random() * 0.16
   const item = buffers.get(name)
   if (!item) { loadOne(name); return }      // too late to be useful this time, ready for the next
   // While the context is blocked its clock stands still: queued sounds would all fire at once later.
