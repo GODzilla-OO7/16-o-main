@@ -143,6 +143,7 @@ export function aiOutcome(inn, pace = 1) {
 
 export function ballLabel(o) {
   if (o.extra === 'wd') return 'Wd'
+  if (o.extra === 'nb') return o.runs ? `Nb+${o.runs}` : 'Nb'
   if (o.wicket) return o.runs > 0 ? `${o.runs}+W` : 'W'
   return String(o.runs)
 }
@@ -159,6 +160,17 @@ export function applyBall(inn, o, forceBowler = null) {
 
   if (o.extra === 'wd') {
     inn.runs += 1; inn.extras += 1; bw.runs += 1; over.runs += 1
+    checkEnd(inn)
+    return { label, events, overDone: false }
+  }
+
+  // A no-ball: one run, whatever came off the bat, and it does not count as a ball.
+  if (o.extra === 'nb') {
+    const runs = Math.min(o.runs || 0, o.boundary ? 6 : 4), st = inn.bat[inn.striker]
+    inn.runs += runs + 1; inn.extras += 1; bw.runs += runs + 1; over.runs += runs + 1; st.runs += runs; st.in = true
+    if (o.boundary && runs === 4) st.fours++
+    if (o.boundary && runs === 6) st.sixes++
+    if (runs % 2 === 1) swapStrike(inn)
     checkEnd(inn)
     return { label, events, overDone: false }
   }

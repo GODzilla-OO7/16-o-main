@@ -9,7 +9,7 @@ const read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { r
 const SHOW_CAREER = false
 const STEPS = [
   ['Bat', 'Swipe or flick where you want to hit it. Do it as the white ring closes on the green one.'],
-  ['Bowl', 'Pick a ball, choose where it lands, then stop the needle on green.'],
+  ['Bowl', 'Pick a ball, choose where it lands, then hold to run in and let go in the green.'],
   ['Run', 'After a hit, tap Run. Tap Back if the throw is coming in.'],
   ['Win', 'You play the overs that matter. The rest are played for you.'],
 ]

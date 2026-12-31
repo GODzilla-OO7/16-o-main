@@ -29,7 +29,7 @@ const GROUPS = {
     'bat_sweet', 'bat_good', 'bat_edge', 'bat_thick', 'ball_bounce', 'stumps', 'keeper_glove', 'catch', 'rope',
     'throw_whoosh', 'swing_whoosh', 'footstep', 'whistle', 'firework',
     'crowd_roar', 'crowd_cheer', 'crowd_ooh', 'crowd_groan',
-    'sting_four', 'sting_six', 'sting_wicket', 'sting_fifty', 'sting_win', 'sting_lose', 'sting_over', 'sting_open',
+    'sting_four', 'sting_six', 'sting_wicket', 'sting_fifty', 'sting_win', 'sting_lose', 'sting_over', 'sting_open', 'sting_appeal', 'sting_review', 'sting_free',
     'combo_1', 'combo_2', 'combo_3', 'combo_4', 'combo_5', 'combo_6', ...COMMON,
   ],
 }
@@ -386,6 +386,13 @@ function slowmo(on) {
   glide(g.crowdLp.frequency, on ? 600 : 20000, on ? 0.1 : 0.16)
 }
 
+/** The whole ground holds its breath: crowd and music drop away until it is let go. */
+function hush(on) {
+  if (!g) return
+  glide(g.crowdVol.gain, state.sfx * (on ? 0.07 : 1), on ? 0.12 : 0.05)
+  glide(g.musicVol.gain, musicLevel() * (on ? 0.12 : 1), on ? 0.12 : 0.3)
+}
+
 function followSwitch() { if (g) glide(g.musicVol.gain, musicLevel(), 0.03) }
 
 function setVolumes({ music, sfx } = {}) {
@@ -437,6 +444,7 @@ export const audio = {
   stopMenu: () => quiet(stopMenu),
   scene: (name) => scene(name).catch(() => {}),
   duck: (amount, seconds) => quiet(() => duck(amount, seconds)),
+  hush: (on) => quiet(() => hush(on)),
   slowmo: (on) => quiet(() => slowmo(on)),
   setVolumes: (v) => quiet(() => setVolumes(v || {})),
   getVolumes: () => ({ music: musicLevel(), sfx: state.sfx }),

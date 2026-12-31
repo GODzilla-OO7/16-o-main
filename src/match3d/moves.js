@@ -178,7 +178,7 @@ export function keeping(D, t, at, stumping) {
 
 // ── Wickets ──────────────────────────────────────────────────────────────
 const JOY = [['celebrate', 1], ['cel_roar', 1.2], ['cel_pump', 1.2], ['cel_sky', 1], ['cel_spin', 1]], RUN = [['wings', 1], ['cel_jog', 1], ['cel_arms', 1]]
-const joy = (D, slot) => choose(D, 'joy' + slot, JOY, 'celebrate', 'joy' + slot), cut = (a, t) => { a.track = a.track.filter(s => s.t0 < t) }
+const joy = (D, slot) => slot === 'b' && STARS[D.b?.name]?.joy && has(STARS[D.b.name].joy) && !/wings|jog|arms|run/.test(STARS[D.b.name].joy) ? STARS[D.b.name].joy : choose(D, 'joy' + slot, JOY, 'celebrate', 'joy' + slot), cut = (a, t) => { a.track = a.track.filter(s => s.t0 < t) }
 /** The taker celebrates, the nearest team-mates run in for high fives, the rest celebrate where they are. */
 export function wicket(D, { res, out, E, tR }) {
   const b = D.b, arm = D.arm, catcher = E.kind === 'catch' ? D.fielder() : null, keeper = catcher === D.kp || res.keeperCatch, h = seedOf(D, 'wkt'), diver = catcher && family(D.fclip) === 'dive'
@@ -187,8 +187,8 @@ export function wicket(D, { res, out, E, tR }) {
   else if (E.kind !== 'field') {
     const ask = out.wicket === 'lbw' || out.wicket === 'stumped'; let t = tR + (catcher === b ? .8 : .25), P = catcher === b ? D.fp : D.bEnd, yaw = 0; cut(b, t)
     if (ask) { b.track.push({ t0: tR + .1, clip: 'appeal', to: P, yaw: Math.PI, fade: .2 }); t = tR + 1.5; yaw = Math.PI * .8 }
-    if (h % 5 < 2 && !ask && catcher !== b) {   // off he goes
-      const c = choose(D, 'joyrun', RUN, 'wings'), q = [P[0] + 6 * arm, P[1] + 4.4], d = Math.hypot(6, 4.4), v = clipInfo(c).marks.speed * 1.12, t1 = t + .15 + d / v, y = yawTo(...P, ...q); b.track.push({ t0: t + .15, clip: c, sp: 1.12, from: P, to: q, t1, yaw: y, fade: .25 })
+    if ((STARS[b.name] ? /wings|jog|arms|run/.test(STARS[b.name].joy) : h % 5 < 2) && !ask && catcher !== b) {   // off he goes
+      const c = STARS[b.name]?.joy && has(STARS[b.name].joy) && /wings|jog|arms|run/.test(STARS[b.name].joy) ? STARS[b.name].joy : choose(D, 'joyrun', RUN, 'wings'), q = [P[0] + 6 * arm, P[1] + 4.4], d = Math.hypot(6, 4.4), v = clipInfo(c).marks.speed * 1.12, t1 = t + .15 + d / v, y = yawTo(...P, ...q); b.track.push({ t0: t + .15, clip: c, sp: 1.12, from: P, to: q, t1, yaw: y, fade: .25 })
       const slide = h % 3 && has('cel_slide'); b.track.push({ t0: t1, clip: slide ? 'cel_slide' : joy(D, 'b'), to: q, yaw: y, fade: .22 }); spot = slide ? [q[0] + Math.sin(y) * 2.6, q[1] + Math.cos(y) * 2.6] : q; free = slide ? 99 : t1 + 1.1
     } else { b.track.push({ t0: t, clip: joy(D, 'b'), to: P, yaw, fade: .25 }); spot = P; free = t + 1.25 }
   }
@@ -205,3 +205,39 @@ export function wicket(D, { res, out, E, tR }) {
   })
   if (n && free < 90 && star !== kp) { const t0 = Math.max(free, met - .15), s = star.track[star.track.length - 1], f = men.find(m => m.d > 1.6 && m.d < 34); star.track.push({ t0, clip: has('high5') ? 'high5' : 'celebrate', to: spot, yaw: f ? yawTo(...spot, ...f.p) : s.yaw, fade: .3 }) }
 }
+
+// ── The field works together ──────────────────────────────────────────────
+/** A long throw goes through a man who runs in to meet it; a slide on the rope is flicked back to the man behind. */
+export function relay(D, res, a) {
+  const g = res.field, far = Math.hypot(g.x, g.z - res.throwTo), dur = res.tArrive - res.tThrow; if (far < 44 || dur < 1.35 || seedOf(D, 'relay') % 5 > 2) return null
+  const flick = g.style === 'slide', k = flick ? .10 : .56, X = g.x + (0 - g.x) * k + (flick ? 1.2 : 0), Z = g.z + (res.throwTo - g.z) * k, m = D.f.filter(q => q !== a).map(q => { const i = D.f.indexOf(q), h = D.home[i]; return { q, h, d: Math.hypot(h.x - X, h.z - Z) } }).sort((p, q) => p.d - q.d)[0]
+  const t1 = res.tThrow + (dur - .42) * k, t2 = t1 + .42, t0 = D.tc + .35; if (!m || m.d / Math.max(.2, t1 - t0) > 7.4) return null
+  const y0 = yawTo(m.h.x, m.h.z, X, Z), y1 = yawTo(X, Z, g.x, g.z), y2 = yawTo(X, Z, 0, res.throwTo); m.q.track = m.q.track.filter(s => s.t0 < t0); m.q.relays = true
+  D.at(D.T + .001, () => { m.q.track = m.q.track.filter(s => s.t0 < t0); m.q.track.push({ t0, clip: 'run', from: [m.h.x, m.h.z], to: [X, Z], t1: t1 - .22, yaw: y0, sp: clamp(m.d / Math.max(.3, t1 - .22 - t0) / 6.6, .6, 1.2), fade: .2 }, { t0: t1 - .22, clip: 'catch_high', ct: Math.max(0, clipInfo('catch_high').marks.catch.t - .22), to: [X, Z], yaw: y1, fade: .14 }, { t0: t1 + .1, clip: 'throw', ct: .22, to: [X, Z], yaw: y2, fade: .14 }) })
+  D.at(t1, () => D.a?.play('catch', { vol: .35 })); D.at(t2, () => D.a?.play('throw_whoosh', { vol: .6 }))
+  return { t1, t2, at: D.thrP?.clone?.() || null, X, Z }
+}
+export function relayBall(thr, from, T, out) {
+  const r = thr.relay; r.at ||= from.clone().set(r.X, 1.7, r.Z); const leg = (p, q, k, h) => { out.lerpVectors(p, q, k); out.y += Math.sin(k * Math.PI) * p.distanceTo(q) * h; return out }
+  if (T < r.t1) return leg(from, r.at, clamp((T - thr.t0) / (r.t1 - thr.t0), 0, 1), .06); if (T < r.t2) return out.copy(r.at); return leg(r.at, thr.to, clamp((T - r.t2) / (thr.t1 - r.t2), 0, 1), .05)
+}
+/** Two men go for the same catch and neither calls. -> the other one, or null. */
+export function collide(D, g, t, a) {
+  if (seedOf(D, 'both') % 3) return null; const m = D.f.filter(q => q !== a).map(q => { const h = D.home[D.f.indexOf(q)]; return { q, h, d: Math.hypot(h.x - g.x, h.z - g.z) } }).sort((p, q) => p.d - q.d)[0]; if (!m || m.d > 27 || m.d < 4) return null
+  const y = yawTo(m.h.x, m.h.z, g.x, g.z), P = [g.x - Math.sin(y) * .75, g.z - Math.cos(y) * .75], t0 = Math.max(D.tc + .3, t - m.d / 5.6); if (m.d / Math.max(.2, t - t0) > 7.6) return null
+  D.at(D.T + .001, () => { m.q.track = m.q.track.filter(s => s.t0 < t0); m.q.track.push({ t0, clip: 'run', from: [m.h.x, m.h.z], to: P, t1: t, yaw: y, sp: .95, fade: .2 }, { t0: t, clip: 'dive_r', ct: .25, to: P, yaw: y + .5, fade: .1 }, { t0: t + 1.5, clip: 'despair', to: [P[0], P[1]], yaw: y + .5, fade: .4 }) }); return m.q
+}
+/** Batters who feel it: they cannot leave the bat, the gloves or the helmet alone. */
+export const nervous = D => choose(D, 'nerves', [['b_tap', 1.4], ['b_glove', 1.2], ['b_helmet', 1], ['b_look', 1]], 'b_tap')
+export const head = () => has('w_head') ? 'w_head' : 'despair'
+
+// ── Players you would know from the back row ─────────────────────────────
+// run: metres of run-up. sp: how fast he comes in. clip: his action. joy: what he does when he gets one.
+const STARS = {
+  'Shoaib Akhtar': { run: 13, sp: 7.6, clip: 'bowl_leap', joy: 'wings' }, 'Brett Lee': { run: 12, sp: 7.3, clip: 'bowl_high', joy: 'cel_pump' }, 'Dale Steyn': { run: 11, sp: 7, clip: 'bowl_whip', joy: 'cel_pump' }, 'Jasprit Bumrah': { run: 7, sp: 4.9, clip: 'bowl_stiff', joy: 'cel_arms' }, 'Lasith Malinga': { run: 10, sp: 6.3, clip: 'bowl_sling', joy: 'cel_roar' },
+  'Mitchell Starc': { run: 12, sp: 7, clip: 'bowl_high', joy: 'cel_roar' }, 'Imran Tahir': { run: 4, sp: 3.9, joy: 'cel_run' }, 'Mohammed Siraj': { run: 10.5, sp: 6.7, clip: 'bowl_leap', joy: 'cel_jog' }, 'Shahid Afridi': { run: 5, sp: 5, joy: 'cel_arms' }, 'Shaheen Afridi': { run: 11.5, sp: 6.9, clip: 'bowl_high', joy: 'cel_arms' }, 'Kagiso Rabada': { run: 11, sp: 6.8, clip: 'bowl_leap', joy: 'cel_roar' },
+  'Glenn McGrath': { run: 9.5, sp: 5.6, clip: 'bowl_high', joy: 'cel_pump' }, 'Shane Warne': { run: 2.6, sp: 2.3, clip: 'bowl_leg', joy: 'cel_roar' }, 'Muttiah Muralitharan': { run: 4.2, sp: 3.6, joy: 'cel_spin' }, 'Rashid Khan': { run: 5, sp: 4.8, clip: 'bowl_leg', joy: 'cel_spin' }, 'Dwayne Bravo': { run: 9, sp: 5.6, joy: 'cel_spin' }, 'Andre Russell': { run: 9.5, sp: 6, clip: 'bowl_stiff', joy: 'cel_roar' }, 'Wasim Akram': { run: 7.5, sp: 5.6, clip: 'bowl_whip', joy: 'cel_arms' }, 'Zaheer Khan': { run: 9, sp: 5.8, clip: 'bowl_leap', joy: 'cel_pump' }, 'Harbhajan Singh': { run: 4, sp: 3.6, joy: 'cel_roar' }, 'Trent Boult': { run: 10, sp: 6.4, clip: 'bowl_high', joy: 'cel_arms' }, 'Jofra Archer': { run: 8, sp: 5.1, clip: 'bowl_whip', joy: 'cel_arms' },
+}
+export const starOf = name => STARS[name]
+/** How far and how fast a bowler comes in. No two are quite alike. */
+export function runUp(K, name, kind) { const s = STARS[name], h = hash(name + 'run') % 100 / 100; if (s) return { ...K, run: s.run, sp: s.sp, clip: s.clip && has(s.clip) ? s.clip : K.clip }; return kind === 'pace' ? { ...K, run: 8.2 + h * 3, sp: 5.6 + h * .9 } : { ...K, run: 2.8 + h * 1.8, sp: 3 + h * .9 } }

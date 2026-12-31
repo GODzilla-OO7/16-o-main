@@ -29,12 +29,14 @@ export const BALLS = {
 }
 const PITCH = { flat: { b: 1, seam: .5, turn: .7 }, green: { b: 1.06, seam: 1.6, turn: .6 }, dusty: { b: .93, seam: .6, turn: 1.6 }, cracked: { b: 1, seam: 1.1, turn: 1.2, rand: .07 } }
 
+/** The pitch as it is now: it breaks up and turns more as the match goes on, and dew at night takes the grip away. */
+const worn = (pitch, wear = 0, dew = 0) => { const P = PITCH[pitch] || PITCH.flat; return { ...P, turn: P.turn * (1 + .75 * wear) * (1 - .38 * dew), seam: P.seam * (1 + .3 * wear) * (1 - .3 * dew), rand: (P.rand || 0) + .035 * wear } }
 // The wide lines, with a little room for a ball that drifts.
 const WIDE = { off: .84, leg: .40 }
 /** How far the ball moves sideways off the pitch, for a spot picked by the player. twist: -1..1 towards +X, null for the ball's own turn. Kept inside the wide lines. */
 const reach = z => z > 7.85 ? 0 : clamp((CREASE_Z - .4 - z) / 4, 0, 1.3)   // too full to turn
-export function turnOf({ kind, type, land, z = land[1], lean = 0, twist = null, pitch = 'flat', offSide = 1, accuracy = 1, arm = 1, round = false }) {
-  const d = BALLS[kind][type], P = PITCH[pitch] || PITCH.flat, k = reach(z); let dev = kind === 'pace' ? lean * .14 : twist != null ? twist * .82 * (.55 + .45 * P.turn) * (type === 'arm' || type === 'quick' ? .55 : 1) : (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy)
+export function turnOf({ kind, type, land, z = land[1], lean = 0, twist = null, pitch = 'flat', offSide = 1, accuracy = 1, arm = 1, round = false, wear = 0, dew = 0, turn = 1 }) {
+  const d = BALLS[kind][type], P = worn(pitch, wear, dew), k = reach(z); let dev = kind === 'pace' ? lean * .14 : twist != null ? twist * .82 * (.55 + .45 * P.turn) * (type === 'arm' || type === 'quick' ? .55 : 1) : (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy) * turn
   if (round) dev += .2 * arm   // from the other side the ball slants across the batter
   if (k > 0 && !wideSpot(kind, offSide, land)) dev = clamp(dev, ...[(offSide > 0 ? -WIDE.leg : -WIDE.off) - land[0], (offSide > 0 ? WIDE.off : WIDE.leg) - land[0]].map(v => v / k)); return { dev, end: land[0] + dev * k }
 }
@@ -42,18 +44,18 @@ export function turnOf({ kind, type, land, z = land[1], lean = 0, twist = null, 
 export const pickSpot = (kind, x, z) => [clamp(x, -1.3, 1.3), clamp(z, kind === 'spin' ? -1.2 : -.9, 9.3)]
 /** The only way to bowl a wide is to pick a wide spot. A spinner may land it outside leg and turn it back. */
 export const wideSpot = (kind, offSide, [x, z]) => x * offSide > .9 || x * offSide < -.45 - (kind === 'spin' ? .45 * reach(z) : 0)
-export function makeDelivery({ kind = 'pace', type = 'good', kmh = 138, line = 0, lenShift = 0, accuracy = 1, pitch = 'flat', offSide = 1, arm = 1, round = false, land = null, lean = 0, twist = null }) {   // land: [x, z] picked by the player; lean: -1..1, extra swing or spin towards +X
-  const d = BALLS[kind][type], P = PITCH[pitch] || PITCH.flat, miss = 1 - accuracy
+export function makeDelivery({ kind = 'pace', type = 'good', kmh = 138, line = 0, lenShift = 0, accuracy = 1, pitch = 'flat', offSide = 1, arm = 1, round = false, land = null, lean = 0, twist = null, wear = 0, dew = 0, bend = 1, turn = 1 }) {   // land: [x, z] picked by the player; lean: -1..1, extra swing or spin towards +X; bend, turn: a special ball swings or turns more
+  const d = BALLS[kind][type], P = worn(pitch, wear, dew), miss = 1 - accuracy
   const v = kmh / 3.6 * d.spd
   const zp = clamp((land ? land[1] : d.len + lenShift) + gauss() * (.18 + miss * 1.7), land ? (kind === 'spin' ? -1.5 : -1.3) : -4.5, 9.4)
-  const swing = (d.swing || 0) * offSide * (.6 + .5 * accuracy) + (kind === 'pace' ? lean * .5 : 0)
-  const seam = gauss() * .05 * P.seam, dev = land ? turnOf({ kind, type, land, z: zp, lean, twist, pitch, offSide, accuracy, arm, round }).dev + (kind === 'pace' ? seam : 0) : kind === 'spin' ? (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy) : seam
+  const swing = (d.swing || 0) * offSide * (.6 + .5 * accuracy) * bend + (kind === 'pace' ? lean * .5 : 0)
+  const seam = gauss() * .05 * P.seam, dev = land ? turnOf({ kind, type, land, z: zp, lean, twist, pitch, offSide, accuracy, arm, round, wear, dew, turn }).dev + (kind === 'pace' ? seam : 0) : kind === 'spin' ? (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy) : seam
   let xs = (land ? land[0] + dev * reach(zp) : line) + gauss() * (.03 + miss * .22)   // where it should be at the bat
   const fair = land && !wideSpot(kind, offSide, land); if (fair) xs = clamp(xs * offSide, kind === 'pace' ? -.40 : -.5, kind === 'pace' ? .84 : .93) * offSide   // a bad needle costs length, never a wide
   const zr = kind === 'spin' ? -8.9 : -8.55, x0 = (round ? -.74 : .45) * arm, y0 = kind === 'spin' ? 2.02 : 2.08
   const t1 = (zp - zr) / v, vy0 = (BALL_R - y0 + .5 * G * t1 * t1) / t1, vyb = vy0 - G * t1
   const low = P.rand ? 1 + gauss() * P.rand * 1.6 : 1
-  const e = (kind === 'spin' ? .60 : .55) * P.b * low, v2 = v * (kind === 'spin' ? .80 : .86)
+  const e = (kind === 'spin' ? .60 : .55) * P.b * low, v2 = v * (kind === 'spin' ? .80 : .86) * (1 + .05 * dew)
   const tb = t1 + Math.max(0, (CREASE_Z - .4 - zp) / v2)
   const xp = xs - dev * reach(zp), vx2 = tb > t1 + .02 ? (xs - xp) / (tb - t1) : 0
   let vy2 = -vyb * e; if (land) { const q = (CREASE_Z - .4 - zp) / v2; if (q > .05) vy2 = Math.min(vy2, (2.08 - BALL_R + .5 * G * q * q) / q) }
@@ -179,7 +181,7 @@ export function catchWindow(tc, tg, mark) {
   return { mark: m, ta, tr }
 }
 
-export function chase(fl, men, { from = 0, catching = 78, skip = -1 } = {}) {
+export function chase(fl, men, { from = 0, catching = 78, skip = -1, fix = null } = {}) {
   let best = null
   const end = fl.rope ? fl.rope.t : (fl.P.length - 1) * DT
   men.forEach((m, i) => {
@@ -202,27 +204,30 @@ export function chase(fl, men, { from = 0, catching = 78, skip = -1 } = {}) {
   if (!best) return null
   if (best.air) {
     const spd = Math.hypot(...[0, 1, 2].map(c => (at(fl.P, best.t + .02)[c] - at(fl.P, best.t)[c]) / .02)), short = clamp((.75 - best.t) * 1.0, 0, .55)
-    best.pCatch = clamp(.985 - best.strain * .42 - short - clamp((spd - 26) * .012, 0, .2) + (catching - 78) * .004, .06, .99); best.caught = R() < best.pCatch
+    best.pCatch = clamp(.985 - best.strain * .42 - short - clamp((spd - 26) * .012, 0, .2) + (catching - 78) * .004, .06, .99); best.caught = fix ?? R() < best.pCatch
   }
   return best
 }
 
 const RUN1 = 2.2, RUNN = 3.0
 /** Everything after the bat (or a miss): ball path, fielder, runs, dismissal. Times are from release. */
-export function resolve(d, hit, { offSide = 1, field, catching = 78, outfield = 1, cautious = .5, nonStriker = true, manual = false }) {
+export function resolve(d, hit, { offSide = 1, field, catching = 78, outfield = 1, cautious = .5, nonStriker = true, manual = false, duel = false, fix = null }) {
   const men = [...field, { name: 'bowler', x: .3, z: -5.6, bowler: true }, { name: 'keeper', x: d.kind === 'spin' ? .1 * offSide : .25 * offSide, z: d.kind === 'spin' ? 11.2 : 19.5, keeper: true }], K = men.length - 1
   if (!hit || hit.miss) {
     const tS = timeAtZ(d, STUMPS_Z), s = ballAt(d, tS), tK = timeAtZ(d, men[K].z - .45), k = ballAt(d, tK), c = ballAt(d, timeAtZ(d, CREASE_Z - .4)), offx = c.x * offSide
     if (Math.abs(s.x) < .145 && s.y < .76) {
-      const pad = hit && !hit.miss ? false : R() < .30 && Math.abs(d.xp) < .2 && s.y < .62
+      const pad = hit && !hit.miss ? false : R() < (duel ? .42 : .30) && Math.abs(d.xp) < .2 && s.y < .62
+      if (pad && duel && d.xp * offSide < -.24) return { men, outcome: { runs: 0 }, end: { t: timeAtZ(d, CREASE_Z - .3), kind: 'pad' }, done: timeAtZ(d, CREASE_Z) + 1.6 }   // pitched outside leg: never out
+      if (pad && duel) return { men, outcome: { runs: 0 }, lbw: { hit: true, x: s.x, y: s.y }, end: { t: timeAtZ(d, CREASE_Z - .3), kind: 'pad' }, done: timeAtZ(d, CREASE_Z) + 1.6 }
       if (pad) return { men, outcome: { wicket: 'lbw', runs: 0 }, end: { t: timeAtZ(d, CREASE_Z - .3), kind: 'pad' }, done: timeAtZ(d, CREASE_Z) + 1.6 }
       return { men, outcome: { wicket: 'bowled', runs: 0 }, end: { t: tS, kind: 'stumps' }, done: tS + 1.7 }
     }
+    if (duel && Math.abs(s.x) < .36 && s.y < .84 && d.xp * offSide < .42 && d.xp * offSide > -.24 && R() < .55) return { men, outcome: { runs: 0 }, lbw: { hit: false, x: s.x, y: s.y }, end: { t: timeAtZ(d, CREASE_Z - .3), kind: 'pad' }, done: timeAtZ(d, CREASE_Z) + 1.6 }
     if (offx > .98 || offx < -.55 || c.y > 2.15) return { men, outcome: { extra: 'wd', runs: 0 }, end: { t: tK, kind: 'keeper', at: k }, done: tK + 1.0 }
     if (hit?.miss && d.kind === 'spin' && R() < .07) return { men, outcome: { wicket: 'stumped', runs: 0 }, end: { t: tK, kind: 'keeper', at: k }, done: tK + 1.3, near: true }
     return { men, outcome: { runs: 0 }, end: { t: tK, kind: 'keeper', at: k }, done: tK + 1.0, near: Math.abs(s.x) < .30 && s.y < .95 }
   }
-  let fl = Object.assign(flight(hit.contact, hit.ev, hit.az, hit.el, offSide, { outfield }), { edge: hit.edge }), g = chase(fl, men, { catching }), drop = null
+  let fl = Object.assign(flight(hit.contact, hit.ev, hit.az, hit.el, offSide, { outfield }), { edge: hit.edge }), g = chase(fl, men, { catching, fix }), drop = null
   const T0 = hit.tc
   if (g && g.air) {
     if (g.caught) return { men, fl, outcome: { wicket: 'caught', runs: 0, by: g.i }, field: g, end: { t: T0 + g.t, kind: 'catch' }, done: T0 + g.t + 1.5, keeperCatch: g.i === K }
@@ -244,6 +249,11 @@ export function resolve(d, hit, { offSide = 1, field, catching = 78, outfield = 
   const style = styleOf(g); const rel = { slide: .94, dive: 1.25, barrier: .70, scoop: .38, catch: .5, throw: .44 }[style]
   let runs = 0; while (runs < 3 && RUN1 + runs * RUNN + .10 + cautious * .2 < tT) runs++
   if (manual) return { men, fl, drop, live: true, outcome: { runs: 0, boundary: false }, field: g, throwTo: toZ, tThrow: T0 + g.t + rel, tArrive: T0 + tT, end: { t: T0 + g.t, kind: 'field' }, ran: 0, tRun: 0, done: T0 + tT + .3 }
+  // They chance one more: the fielding side picks an end to throw at.
+  if (duel && runs < 3 && !g.keeper && !men[g.i].bowler && nonStriker) {
+    const need = RUN1 + runs * RUNN, ends = [STUMPS_Z, -STUMPS_Z].map(z => { const tA = g.t + (tT - g.t - dist / 27) + Math.hypot(g.x, g.z - z) / 27, sure = z > 0 ? .95 : .78; return { z, tA, p: clamp(.5 + (need - tA) / .7, .04, .94) * sure } })
+    if (Math.max(ends[0].p, ends[1].p) > .16 && need - tT < .5 && need - tT > -.35 && R() < .2 + .15 * (1 - cautious)) return { men, fl, drop, outcome: { runs: runs + 1, boundary: false }, chance: { ends, runs }, field: g, throwTo: toZ, tThrow: T0 + g.t + rel, tArrive: T0 + tT, end: { t: T0 + g.t, kind: 'field' }, ran: runs + 1, tRun: need, done: T0 + Math.max(need, tT) + .45 }
+  }
   let out = null; const spare = tT - (RUN1 + runs * RUNN)
   if (nonStriker && runs < 3 && spare > -.28 && spare < .3 && R() < .34 * (1 - cautious)) { runs++; if (R() < .42) { out = 'runout'; runs-- } }
   const tRun = runs + (out ? 1 : 0) ? RUN1 + (runs + (out ? 1 : 0) - 1) * RUNN : 0
@@ -256,9 +266,9 @@ function carry(h) { const f = flight({ x: 0, y: .6, z: CREASE_Z }, h.ev, 0, h.el
 
 // ─── AI ───────────────────────────────────────────────────────────────────
 const wpick = o => { let r = R() * Object.values(o).reduce((a, b) => a + b, 0); for (const k in o) if ((r -= o[k]) <= 0) return k; return Object.keys(o)[0] }
-export function aiBall({ kind, skill, death, offSide = 1, pitch, fast = true, arm = 1 }) {
+export function aiBall({ kind, skill, death, offSide = 1, pitch, fast = true, arm = 1, wear = 0, dew = 0 }) {
   const type = kind === 'pace' ? wpick(death ? { yorker: 3.2, slower: 2, good: 1.6, bouncer: 1.2, inswing: .8, outswing: .8 } : { good: 3.4, outswing: 1.6, inswing: 1.4, bouncer: 1, slower: .8, yorker: .7 }) : wpick({ good: 3.2, arm: 1.2, wrongun: 1, flight: 1.4, quick: .9 })
-  return makeDelivery({ kind, type, kmh: kmhOf(kind, skill, fast), line: offSide * (R() < .72 ? .05 + R() * .28 : R() < .6 ? -.12 + R() * .1 : .4 + R() * .2), accuracy: clamp(.50 + skill * .0048 + gauss() * .05, .3, .985), pitch, offSide, arm })
+  return makeDelivery({ kind, type, kmh: kmhOf(kind, skill, fast), line: offSide * (R() < .72 ? .05 + R() * .28 : R() < .6 ? -.12 + R() * .1 : .4 + R() * .2), accuracy: clamp(.50 + skill * .0048 + gauss() * .05, .3, .985) * (1 - .06 * dew), pitch, offSide, arm, wear, dew })
 }
 /** A ball that ends the way the scorecard says: '6', '4', '1', '0', 'W', 'Wd'. null if none turns up quickly. */
 export function stagedBall(label, { kind, fast, arm, offSide, field, pitch = 'flat' }) {
@@ -272,7 +282,7 @@ export function stagedBall(label, { kind, fast, arm, offSide, field, pitch = 'fl
 }
 export const kmhOf = (kind, skill, fast) => kind === 'spin' ? 80 + R() * 10 : (fast ? 134 : 122) + (skill - 70) * .28 + gauss() * 3
 /** AI batter. aggression 0..1.6 from the match situation; pressure: how well the user bowled (0..1). */
-export function aiShot(d, { skill, aggression = 1, offSide = 1, good = .6, tail = false, surprise = 0 }) {
+export function aiShot(d, { skill, aggression = 1, offSide = 1, good = .6, tail = false, surprise = 0, side = null }) {
   const tc = timeAtZ(d, CREASE_Z - .42), b = ballAt(d, tc), off = b.x * offSide, len = d.zp
   if (off > 1.0 || off < -.6) return null
   if (off > .62 && R() < .75) return null
@@ -280,8 +290,12 @@ export function aiShot(d, { skill, aggression = 1, offSide = 1, good = .6, tail 
   let aim
   if (b.y > .85) aim = off > .25 ? 80 + gauss() * 14 : -72 + gauss() * 22
   else if (off > .22) aim = 48 + gauss() * 24; else if (off < -.02) aim = -52 + gauss() * 22; else aim = gauss() * 30
+  if (side != null && R() < .3) aim = side + gauss() * 14   // his favourite shot
   if (loft && aim > 40 && R() < .6) aim = -40 + gauss() * 25
   if (d.kind === 'spin') surprise += clamp((Math.abs(d.dev) - .32) * 1.1, 0, .6)   // big turn beats the bat
-  const sg = (.047 + (100 - skill) * .00085) * (1 + good * .55 + surprise * .5) * (len >= 8.0 ? 1.35 : 1) * (tail ? 1.15 : 1)
+  const sg = (.042 + (100 - skill) * .00085) * (1 + good * .55 + surprise * .5) * (len >= 8.0 ? 1.35 : 1) * (tail ? 1.15 : 1)
   return { aim, loft, block, err: gauss() * sg + (d.type === 'slower' ? -.018 : 0) }
 }
+
+/** The same ball in the field, with the throw sent to the end you picked. */
+export function throwAt(res, z, out) { const e = res.chance.ends.find(q => q.z === z), T0 = res.end.t - res.field.t; return { ...res, chance: null, throwTo: z, tArrive: T0 + e.tA, outcome: out ? { wicket: 'runout', runs: res.chance.runs } : { runs: res.chance.runs + 1, boundary: false }, done: T0 + Math.max(res.tRun, e.tA) + .45 } }

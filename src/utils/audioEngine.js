@@ -131,12 +131,12 @@ export function playTickClick() {
 // ── Lobby music, looping ─────────────────────────────────────────────────────
 
 const SONG = '/audio/lobby.m4a'
-const SONG_END = 121.4      // the track closes with two seconds of silence
-let isPlaying = false, volume = 0.45
-let song = null             // decoded, only while it is wanted: it is about 40 MB
+const SONG_FROM = 0.15, SONG_LEN = 32 * 4 * 60 / 104      // 32 bars, with a little of the loop kept at each end so the join is never heard
+let isPlaying = false, volume = 0.6
+let song = null             // decoded, only while it is wanted: it is about 28 MB
 let songLoading = null
 let playing = null          // { src, gain, ac, at }
-let songPos = 0             // where to carry on from
+let songPos = SONG_FROM             // where to carry on from
 
 function songStart() {
   if (!isPlaying || playing || away) return
@@ -148,14 +148,14 @@ function songStart() {
     return
   }
   quiet(() => {
-    const ac = getAudioContext(), end = Math.min(SONG_END, song.duration)
+    const ac = getAudioContext()
     const src = ac.createBufferSource(), gain = ac.createGain(), t = ac.currentTime
-    src.buffer = song; src.loop = true; src.loopStart = 0; src.loopEnd = end
+    src.buffer = song; src.loop = true; src.loopStart = SONG_FROM; src.loopEnd = SONG_FROM + SONG_LEN
     gain.gain.setValueAtTime(0, t)
     gain.gain.setTargetAtTime(volume, t, 0.12)
     src.connect(gain); gain.connect(ac.destination)
     src.start(t, songPos)
-    playing = { src, gain, ac, at: t - songPos, end }
+    playing = { src, gain, ac, at: t - (songPos - SONG_FROM) }
     nudge()
   })
 }
@@ -164,7 +164,7 @@ function songHalt(fade) {
   const p = playing
   playing = null
   if (!p) return
-  songPos = Math.max(0, p.ac.currentTime - p.at) % p.end
+  songPos = SONG_FROM + Math.max(0, p.ac.currentTime - p.at) % SONG_LEN
   quiet(() => {
     const t = p.ac.currentTime
     p.gain.gain.cancelScheduledValues(t)
@@ -187,7 +187,7 @@ export function stopMusic() {
   if (!isPlaying) return
   isPlaying = false
   songHalt(0.06)
-  songPos = 0
+  songPos = SONG_FROM
   song = null
 }
 

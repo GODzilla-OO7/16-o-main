@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Synthesises every music track and sound effect of the 3D match. No samples.
+Synthesises the crowd and every sound effect of the 3D match. No samples. The music is in tools/music.
 
     python3 tools/audio/build.py              # everything
-    python3 tools/audio/build.py menu coin    # a subset (manifest is merged)
+    python3 tools/audio/build.py whistle coin    # a subset (manifest is merged)
 
 Needs numpy, scipy, numba and ffmpeg. Uncompressed masters go to $AUDIO_WAV
 (default /tmp/match-audio-wav), encoded files to public/audio/.
@@ -30,7 +30,6 @@ PAD = 0.15                      # periodic padding either side of a loop, second
 CEIL = 10 ** (-1.6 / 20)        # limiter ceiling; AAC overshoots a little
 TAU = 2 * np.pi
 MATCH_BEAT = 147 * 145          # 124.14 bpm
-MENU_BEAT = 147 * 173           # 104.05 bpm
 
 
 # ───────────────────────────── DSP core ─────────────────────────────
@@ -367,18 +366,6 @@ def pluck(m, dur=.35, bright=1.0, seed=0):
 
 
 @lru_cache(None)
-def bass(m, dur, vel=1.0, drive=1.0, slide=0.0):
-    """Sub sine with enough grit in the 150-600 Hz range to survive phone speakers."""
-    n = N(dur + .03); t = T(n)
-    f = hz(m + slide * np.exp(-t / .05))
-    ph = TAU * np.cumsum(f) / SR
-    sub = np.sin(ph)
-    s = svf(blep_saw(f, .5), 180 + 1300 * vel * np.exp(-t / .1), 1.1, 0)
-    x = np.tanh((sub * 1.0 + s * .55 * drive) * 1.5) * .75
-    return fade(x * (.75 + .25 * np.exp(-t / .12)), .004, .03) * vel
-
-
-@lru_cache(None)
 def bell(m, dur=1.2, seed=0):
     n = N(dur); t = T(n); f = hz(m)
     y = sum(a * np.exp(-t / d) * np.sin(TAU * f * r * t)
@@ -411,30 +398,6 @@ def dhol_treb(v=0, vel=1.0):
 
 
 @lru_cache(None)
-def tabla_na(v=0, vel=1.0, m=62):
-    r = _r(3, v); f = hz(m) * r.uniform(.998, 1.002)
-    y = modes([f, 2 * f, 3 * f, 4.02 * f, 5.05 * f, 7.1 * f], (.25, 1, .75, .35, .3, .15), (.16, .2, .15, .09, .05, .02), .5, r)
-    n = len(y)
-    return fade(y + bpf(r.standard_normal(n), 2500, 8000) * dec(n, .005) * .9, 0, .05) * .6 * vel
-
-
-@lru_cache(None)
-def tabla_ge(v=0, vel=1.0):
-    r = _r(4, v); n = N(.5); t = T(n)
-    f = 73.4 + 34 * (1 - np.exp(-t / .07)) * np.exp(-t / .25) + 60 * np.exp(-t / .006)
-    ph = TAU * np.cumsum(f) / SR
-    y = np.sin(ph) + .35 * np.sin(2 * ph) + .12 * np.sin(3 * ph)
-    y = y * np.exp(-t / .19) + lpf(r.standard_normal(n), 900) * np.exp(-t / .01)
-    return fade(np.tanh(y * 1.3), .001, .08) * .8 * vel
-
-
-@lru_cache(None)
-def tabla_ke(v=0, vel=1.0):
-    r = _r(5, v); n = N(.09)
-    return fade(bpf(r.standard_normal(n), 500, 3200) * dec(n, .013), .0008, .02) * 1.2 * vel
-
-
-@lru_cache(None)
 def kick(v=0, vel=1.0, soft=False):
     r = _r(6, v); n = N(.42); t = T(n)
     ph = TAU * np.cumsum(55 + 55 * np.exp(-t / .03) + (0 if soft else 220) * np.exp(-t / .006)) / SR
@@ -458,22 +421,6 @@ def clap(v=0, vel=1.0):
 
 
 @lru_cache(None)
-def shaker(v=0, vel=1.0, long=False):
-    r = _r(8, v); d = .1 if long else .055; n = N(d)
-    e = np.sin(np.pi * np.linspace(0, 1, n) ** .55) ** 2
-    return bpf(r.standard_normal(n), 4800, 12000) * e * .55 * vel
-
-
-@lru_cache(None)
-def manjira(v=0, vel=1.0, open=True):
-    """Tiny hand cymbals."""
-    r = _r(9, v); d = .32 if open else .05
-    fs = np.array([2930, 4270, 5310, 6480, 7930, 9350, 11200]) * r.uniform(.997, 1.003)
-    y = modes(list(fs) + list(fs * 1.0035), [.6, 1, .7, .7, .5, .4, .3] * 2, [d, d * .8, d * .7, d * .55, d * .4, d * .3, d * .2] * 2, d * 3, r)
-    return y * .22 * vel
-
-
-@lru_cache(None)
 def crash(v=0, dur=2.2, vel=1.0):
     r = _r(10, v); n = N(dur); t = T(n)
     y = np.stack([sum(bpf(r.standard_normal(n), a, b) * np.exp(-t / (d * dur / 2)) * g
@@ -489,18 +436,6 @@ def boom(v=0, dur=1.6, vel=1.0):
     y = np.sin(ph) * np.exp(-t / (dur * .27)) * 1.4 + .4 * np.sin(2.1 * ph) * np.exp(-t / .12)
     y += lpf(r.standard_normal(n), 500) * np.exp(-t / .12) * 2.4 + bpf(r.standard_normal(n), 800, 4000) * np.exp(-t / .02) * .8
     return fade(np.tanh(y * 1.4), .001, dur * .3) * vel
-
-
-@lru_cache(None)
-def riser(dur, v=0, lo=300, hi=7000, tone=0):
-    """Ends exactly at dur."""
-    r = _r(12, v); n = N(dur); u = np.linspace(0, 1, n)
-    fc = lo * (hi / lo) ** (u ** 1.3)
-    x = np.stack([svf(r.standard_normal(n), fc, 1.6, 1) for _ in (0, 1)], 1)
-    if tone:
-        x += saws(hz(tone), n, (-15, -5, 5, 15), r, 2 ** (u ** 1.5)) @ np.eye(2) * .22
-    trem = 1 - .4 * u * (.5 + .5 * np.sin(TAU * np.cumsum(5 + 13 * u) / SR))
-    return fade(x * (u ** 2.2 * trem)[:, None], .01, .006)
 
 
 def pump(n, beat, depth, loop_beats=1, rel=.16):
@@ -519,200 +454,14 @@ def hits(pat):
     return [(i, {'X': 1., 'x': .72, 'o': .4}[c]) for i, c in enumerate(pat.replace(' ', '')) if c in 'Xxo']
 
 
-def human(rng, ms=3.0): return rng.normal(0, ms / 1000 * SR)
-
-
 # ───────────────────────────── music ─────────────────────────────
-
-D_CH = {'D': (50, 57, 62, 66, 69), 'D/F#': (54, 57, 62, 66, 69), 'G': (43, 59, 62, 67, 69), 'A': (45, 57, 61, 64, 69),
-        'Bm': (47, 59, 62, 66, 69), 'F#m': (42, 57, 61, 66, 69), 'D/A': (45, 57, 62, 66, 69), 'Asus': (45, 57, 62, 64, 69)}
-
-
-def menu():
-    """16 bars, D major, melody on the five notes D E F# A C# (a Hamsadhwani colour)."""
-    B = MENU_BEAT; bars = 16; n = bars * 4 * B; g = grid(B, .14)
-    r = np.random.default_rng(7)
-    drum, perc, low, pads, lead, br = (Bus(n, True) for _ in range(6))
-    ch = 'D D/F# G A Bm G D/A A G A F#m Bm G A D Asus'.split()
-
-    A5 = [  # (bar, beat, length, note)
-        (0, 0, .75, 69), (0, .75, .75, 74), (0, 1.5, .5, 76), (0, 2, 1.5, 78), (0, 3.5, .5, 76),
-        (1, 0, .75, 74), (1, .75, .75, 76), (1, 1.5, .5, 73), (1, 2, 1.5, 69), (1, 3.5, .5, 69),
-        (2, 0, .75, 74), (2, .75, .25, 76), (2, 1, 1, 78), (2, 2, 1, 81), (2, 3, .5, 78), (2, 3.5, .5, 76),
-        (3, 0, 1.5, 76), (3, 1.5, .5, 73), (3, 2, 2, 76),
-        (4, 0, .75, 78), (4, .75, .75, 81), (4, 1.5, .5, 78), (4, 2, .5, 76), (4, 2.5, 1, 74), (4, 3.5, .5, 69),
-        (5, 0, 1, 74), (5, 1, .5, 76), (5, 1.5, .5, 74), (5, 2, 1, 69), (5, 3, .5, 74), (5, 3.5, .5, 76),
-        (6, 0, 1.5, 78), (6, 1.5, .5, 76), (6, 2, 1, 74), (6, 3, 1, 76),
-        (7, 0, .5, 73), (7, .5, .5, 76), (7, 1, 3, 81)]
-    B5 = [
-        (8, 0, 1.5, 74), (8, 1.5, .5, 78), (8, 2, 2, 81),
-        (9, 0, .75, 85), (9, .75, .75, 81), (9, 1.5, .5, 76), (9, 2, 1, 76), (9, 3, .5, 78), (9, 3.5, .5, 76),
-        (10, 0, 1.5, 73), (10, 1.5, .5, 76), (10, 2, 1.5, 78), (10, 3.5, .5, 81),
-        (11, 0, 1, 78), (11, 1, .5, 76), (11, 1.5, 2, 74), (11, 3.5, .5, 78),
-        (12, 0, .75, 81), (12, .75, .75, 81), (12, 1.5, .5, 78), (12, 2, 1, 74), (12, 3, .5, 76), (12, 3.5, .5, 78),
-        (13, 0, .75, 76), (13, .75, .75, 81), (13, 1.5, .5, 85), (13, 2, 1, 85), (13, 3, 1, 81),
-        (14, 0, 2, 86), (14, 2, .5, 81), (14, 2.5, .5, 78), (14, 3, .5, 76), (14, 3.5, .5, 78),
-        (15, 0, 1.5, 74), (15, 1.5, .5, 73), (15, 2, 1, 76), (15, 3, .5, 69), (15, 3.5, .5, 73)]
-    prev = 73
-    for i, (b, t, l, m) in enumerate(A5 + B5):
-        d = l * B / SR; at = (b * 4 + t) * B
-        # slide up into long notes, small upper turn when they ring on
-        bend = ((0, 0),)
-        if l >= 1: bend = ((0, -2), (.05, -2), (.11, 0), (d * .55, 0), (d * .6, .5), (d * .68, 0))
-        lead.add(sitar(m, max(d * 1.25, .45), bend, 1.0 + .1 * (i % 3)), at + human(r, 2), .30 if b < 8 else .22, -.12)
-        if l <= .75 or b >= 8: lead.add(sitar(m - 12, max(d, .4), (), .9, 5), at + human(r, 4), .13, .3)
-        if b >= 8: lead.add(flute(m, d * .98, prev), at, .20, .12)
-        elif b in (3, 7) and l >= 2: lead.add(flute(m, d * .98, prev), at, .12, .2)
-        prev = m
-    # santoor-like sparkle answering the melody
-    for b in range(16):
-        tones = [x + 12 for x in D_CH[ch[b]][1:]]
-        for s in (2, 5, 8, 11, 14) if b < 8 else range(0, 16, 2):
-            lead.add(pluck(tones[(s * 3 + b) % 4], .4, .55), g(b, s), .07, .7 * (-1) ** s)
-
-    for b, c in enumerate(ch):
-        v = D_CH[c]; L = 4 * B / SR
-        for i, m in enumerate(v[1:]): pads.add(pad(m, L, 600, 1500 + 60 * b), b * 4 * B, .085, (i - 1.5) * .35)
-        root = v[0] if v[0] <= 47 else v[0] - 12
-        for s, l, o in ((0, 1.4, 0), (6, .5, 0), (8, .9, 0), (12, .45, 7 if b % 2 else 12), (14, .45, 0)):
-            low.add(bass(root + o if root + o < 55 else root, l * B / SR, .95 if s == 0 else .75, 1.0, -5 if s == 0 and b % 4 == 0 else 0), g(b, s), .36)
-        # brass: short proud answers in A, sustained harmony in B
-        top = v[2:]
-        if b < 8:
-            pat = ((0, .3), (3, .3), (6, .45)) if b % 2 == 0 else ((10, .22), (12, .22), (14, .4))
-            for s, l in pat:
-                for i, m in enumerate(top): br.add(brass(m, l * B / SR * 1.3, .75, i), g(b, s), .085, (i - 1) * .5)
-        else:
-            for s, l in ((0, 1.3), (6, .35), (8, 1.6)) + (((14, .4),) if b % 2 else ()):
-                for i, m in enumerate(top): br.add(brass(m, l * B / SR, .9, i), g(b, s), .085, (i - 1) * .5)
-        br.add(brass(root + 12, 1.2 * B / SR, .7, 9), g(b, 0), .10)
-    for m in (57, 64, 69): br.add(brass(m, 2 * B / SR, .95, 3, True), (15 * 4 + 2) * B, .08)
-
-    for b in range(16):
-        big = b >= 8; fill = b % 4 == 3
-        bp = 'X..x..X...x.x...' if not fill else 'X..x..X.x.x.xxX.'
-        tp = 'o.x.x.xoo.x.x.xo' if not fill else 'o.x.x.xox.xxxxXx'
-        for s, v in hits(bp): drum.add(dhol_bass((b * 5 + s) % 6, v), g(b, s) + human(r), .42, -.12)
-        for s, v in hits(tp): drum.add(dhol_treb((b * 3 + s) % 7, v), g(b, s) + human(r), .23 if big else .18, .22)
-        for s, v in hits('X...X...X...X...' if big else 'X.......X.......'): drum.add(kick(s % 3, v), g(b, s), .40)
-        for s, v in hits('....X.......X...'): drum.add(clap((b * 2 + s) % 5, v), g(b, s) + human(r, 2), .38 if big else .28)
-        for s, v in hits('x.oox.o.x.oox.oo'):
-            perc.add((tabla_na if s % 4 == 0 or s == 6 else tabla_ke)((b + s) % 6, v), g(b, s) + human(r), .15, .45)
-        for s, v in hits('X..o..x...x.....'): perc.add(tabla_ge((b + s) % 4, v), g(b, s) + human(r), .13, .35)
-        for s in range(16): perc.add(shaker((b * 16 + s) % 9, (.9, .4, .65, .4)[s % 4], s % 4 == 0), g(b, s) + human(r), .12, -.5)
-        for s, v in hits('....x.......x...' if not big else 'x...X...x...X...'): perc.add(manjira((b + s) % 4, v, s % 8 == 4), g(b, s), .16, -.35)
-    for b, v in ((0, 1), (8, 1), (12, .7)): drum.add(crash(b % 3, 2.4, v), b * 4 * B, .22)
-    drum.add(boom(0, 1.8), 0, .3); drum.add(boom(1, 1.8), 8 * 4 * B, .3)
-    ri = riser(2 * 4 * B / SR, 1, 350, 7000); pads.add(ri, 8 * 4 * B - len(ri), .12); pads.add(ri, 16 * 4 * B - len(ri), .14)
-
-    sc = pump(n, B, .35, 2)
-    dr = periodic(lambda v: np.tanh(v * 1.25) * .85 + comp(v, -28, 5, .004, .1) * .5, drum.b, True)
-    mix = (dr + perc.b + low.b * sc + pads.b * sc + lead.b + br.b
-           + verb(drum.b * .14 + perc.b * .25, True, 1.5, 2) * .55
-           + verb(lead.b * .32 + br.b * .5 + pads.b * .3, True, 2.6, 3, .9, .03) * .8
-           + delay(lead.b, int(.75 * B), .38, True) * .5)
-    return master(mix, True, -16), {'bpm': 60 * SR / B, 'bars': 16, 'key': 'D major'}
 
 
 # Match music: D minor pentatonic colour (D F G A C) over an 8-bar cycle, so the
 # 8-bar fever layer lines up with either half of the 16-bar stems.
-M_ROOT = [38, 41, 34, 36, 38, 41, 43, 36]
 M_CH = [(62, 65, 69), (60, 65, 69), (62, 65, 70), (60, 64, 67), (62, 65, 69), (60, 65, 69), (62, 67, 70), (60, 64, 67)]
 M_LEN = 16 * 4 * MATCH_BEAT
 M_INFO = {'bpm': 60 * SR / MATCH_BEAT, 'bars': 16, 'key': 'D minor'}
-
-
-def match_base():
-    B = MATCH_BEAT; n = M_LEN; g = grid(B, .1); r = np.random.default_rng(21)
-    perc, low, at = Bus(n, True), Bus(n, True), Bus(n, True)
-    for b in range(16):
-        R = M_ROOT[b % 8]
-        for s, l, o, v in ((0, .7, 0, 1), (3, .35, 0, .7), (6, .6, 0, .9), (10, .3, 12, .6), (11, .3, 0, .7), (14, .45, 7 if b % 2 else 10 if R in (38, 43) else 7, .75)):
-            low.add(bass(R + o, l * B / SR, v, 1.1), g(b, s), .42)
-        fill = b % 8 == 7
-        for s, v in hits('X..x..x...x.x.o.'): perc.add(tabla_ge((b + s) % 5, v), g(b, s) + human(r), .26, -.2)
-        for s, v in hits('o.x.x.xox.x.xoxo' if not fill else 'xoxxxoxxXxxxXxXx'):
-            perc.add((tabla_na if s % 4 == 0 or s in (6, 10) else tabla_ke)((b * 3 + s) % 7, v), g(b, s) + human(r), .27, .25)
-        for s in range(16): perc.add(shaker((b * 7 + s) % 9, (.9, .4, .7, .45)[s % 4], s % 4 == 2), g(b, s) + human(r, 2), .20, -.45)
-        for s, v in hits('X.......x.......'): perc.add(kick(s % 3, v, True), g(b, s), .5)
-        for s, v in hits('....x.......x...'): perc.add(manjira((b + s) % 4, v), g(b, s), .13, .5)
-        # sparse plucked calls, one per two bars
-        if b % 2 == 0:
-            for s, m in (((4, 69), (6, 72), (8, 74)), ((4, 74), (7, 72), (8, 69)), ((4, 69), (6, 67), (8, 65)), ((4, 67), (6, 69), (8, 74)))[(b // 2 + b // 8) % 4]:
-                at.add(sitar(m, .9, ((0, -2), (.03, -2), (.09, 0)) if s == 8 else (), .85, 3), g(b, s), .13, .1)
-        for i, m in enumerate(M_CH[b % 8]): at.add(pad(m, 4 * B / SR, 380, 800, 4), b * 4 * B, .038, (i - 1) * .6)
-    mix = (perc.b + low.b * pump(n, B, .25, 2) + at.b + verb(perc.b * .16 + at.b * .6, True, 1.7, 5) * .6
-           + delay(at.b, int(.75 * B), .4, True) * .4)
-    return master(mix, True, -19.5), M_INFO
-
-
-def match_drive():
-    B = MATCH_BEAT; n = M_LEN; g = grid(B, .1); r = np.random.default_rng(22)
-    drum, syn, br = Bus(n, True), Bus(n, True), Bus(n, True)
-    for b in range(16):
-        c = M_CH[b % 8]; fill = b % 4 == 3; big = b % 8 == 7
-        bp = 'X..x..X.x..x..x.' if not fill else ('X..x..X.x.x.X.X.' if not big else 'X.x.X.x.XxXxXXXX')
-        tp = 'x.xxo.xxx.xxo.xx' if not fill else 'x.xxo.xxxxXxxxXx'
-        for s, v in hits(bp): drum.add(dhol_bass((b * 5 + s) % 6, v), g(b, s) + human(r, 2), .44, -.15)
-        for s, v in hits(tp): drum.add(dhol_treb((b * 3 + s) % 7, v), g(b, s) + human(r, 2), .24, .25)
-        for s, v in hits('X...X...X...X...'): drum.add(kick(s % 3, v), g(b, s), .34)
-        for s, v in hits('....X.......X...' if not fill else '....X.......X.xx'): drum.add(clap((b * 2 + s) % 5, v), g(b, s) + human(r, 2), .44)
-        for s, v in hits('..x...x...x...x.'): drum.add(manjira((b + s) % 4, v, False), g(b, s), .3, -.4)
-        arp = [c[0], c[1], c[2], c[0] + 12, c[2], c[1] + 12, c[0] + 12, c[2]]
-        for s in range(16):
-            u = (s + b * 16) / (16 * 8) % 1
-            syn.add(pluck(arp[(s * 3 if b >= 8 else s) % 8] + 12 * (b >= 8 and s % 4 == 3), .3, .45 + .5 * u), g(b, s), .21 * (1 if s % 3 == 0 else .7), .65 * (-1) ** s)
-        for s, l in ((0, .28), (3, .28), (6, .5)) if b % 2 == 0 else ((8, .25), (11, .25), (14, .4)):
-            for i, m in enumerate(c): br.add(brass(m, l * B / SR * 1.2, .8, i), g(b, s), .10, (i - 1) * .6)
-    drum.add(crash(0, 2.2), 0, .22); drum.add(crash(1, 2.0), 8 * 4 * B, .18)
-    dr = periodic(lambda v: np.tanh(v * 1.3) * .8 + comp(v, -28, 5, .004, .1) * .5, drum.b, True)
-    sc = pump(n, B, .5)
-    mix = (dr + (syn.b + delay(syn.b, int(.75 * B), .35, True) * .5) * sc + br.b
-           + verb(drum.b * .1 + syn.b * .25 * sc + br.b * .5, True, 1.6, 6) * .7)
-    return master(mix, True, -18), M_INFO
-
-
-def match_tension():
-    B = MATCH_BEAT; n = M_LEN; g = grid(B); r = np.random.default_rng(23)
-    low, s_, fx = Bus(n, True), Bus(n, True), Bus(n, True)
-    for b in range(16):
-        c = M_CH[b % 8]; R = M_ROOT[b % 8]; u = (b % 8) / 7
-        for t, v in ((0, 1), (.36, .62), (2, 1), (2.36, .62)): low.add(kick(int(t * 9) % 3, v, True), (b * 4 + t) * B, .58)
-        cell = (c[0], c[0], c[1], c[0], c[2], c[0], c[1], c[0]) if b < 8 else (c[0], c[2], c[1], c[2], c[0] + 12, c[2], c[1], c[2])
-        for s in range(16):
-            acc = 1. if s in (0, 3, 6, 8, 11, 14) else .55
-            s_.add(string(cell[s % 8], .15, acc * (.7 + .3 * u), s % 3), g(b, s) + human(r, 3), .26, -.45)
-            if s in (0, 3, 6, 8, 11, 14): s_.add(string(cell[s % 8] - 12, .18, acc, s % 3 + 5), g(b, s) + human(r, 3), .25, .45)
-        # high pedal: the tonic, dead still, growing
-        s_.add(pad(74, 4 * B / SR, 1200, 2600, 8, .6, .8), b * 4 * B, .018 + .02 * u, .3)
-        s_.add(pad(R if R > 36 else R + 12, 4 * B / SR, 180, 420, 9), b * 4 * B, .07)
-        if b % 2: 
-            for k in range(8): fx.add(tabla_ke(k, .5 + .06 * k), (b * 4 + 3 + k / 8) * B, .2, .4 - k * .1)
-    for half in (0, 8):
-        end = (half + 8) * 4 * B
-        x = riser(3 * 4 * B / SR, half, 250, 6000, 62); fx.add(x, end - len(x), .22)
-        fx.add(boom(half // 8, 1.8), half * 4 * B, .4)
-        x = riser(4 * B / SR, 3, 500, 5000); fx.add(x, (half + 4) * 4 * B - len(x), .16)
-    mix = low.b + s_.b * pump(n, B, .2, 2) + fx.b + verb(low.b * .06 + s_.b * .55 + fx.b * .4, True, 2.2, 7, .8) * .7
-    return master(mix, True, -19), M_INFO
-
-
-def match_last():
-    """The last over: a heartbeat, the crowd clapping in time and faster, low brass that climbs, and a drum roll into the turn."""
-    B = MATCH_BEAT; n = M_LEN // 2; g = grid(B); r = np.random.default_rng(31)
-    low, hi, cr = Bus(n, True), Bus(n, True), Bus(n, True)
-    for b in range(8):
-        c = M_CH[b]; R = M_ROOT[b]; u = b / 7
-        for t, v in ((0, 1.), (.32, .7), (2, 1.), (2.32, .7)): low.add(kick(int(t * 9) % 3, v, True), (b * 4 + t) * B, .74)
-        for t in ((0, 1, 2, 3) if b < 4 else (0, .5, 1, 1.5, 2, 2.5, 3, 3.5)): handclaps(cr, r, 16, lambda i, t=t: (b * 4 + t) * B / SR, .017, .05 + .035 * u)
-        for s in range(16):
-            if s % 4 == 0 or (b > 3 and s % 2 == 0): low.add(dhol_bass(s % 6, .55 + .3 * u), g(b, s) + human(r, 2), .3, -.12)
-            hi.add(string(c[2] + 12 if s % 2 else c[0] + 12, .13, (.5 if s % 4 else .95) * (.55 + .45 * u), s % 3), g(b, s) + human(r, 2), .13, .4 * (-1) ** s)
-        if b % 2 == 0: hi.add(brass(R + 12, 7.4 * B / SR, .8, b, True), b * 4 * B, .2, -.2); hi.add(brass(R + 19, 7.4 * B / SR, .7, b + 1, True), b * 4 * B, .13, .25)
-    for i in range(16): low.add(dhol_treb(i % 7, .35 + .04 * i), g(7, 0) + i * B / 4, .24, .5 - i * .06)
-    x = riser(4 * B / SR, 5, 300, 6500, 62); hi.add(x, n - len(x), .24); low.add(boom(1, 1.8), 0, .5)
-    mix = low.b + hi.b * pump(n, B, .25, 2) + cr.b + verb(low.b * .06 + hi.b * .4 + cr.b * .5, True, 2.2, 7, .8) * .7
-    return master(mix, True, -18.5), dict(M_INFO, bars=8)
 
 
 def fever():
@@ -751,15 +500,6 @@ def fever():
 
 # ───────────────────────────── stingers ─────────────────────────────
 
-def sting(fn, dur, target, wet=.35, room=2.2):
-    b = Bus(N(dur)); w = Bus(N(dur)); fn(b, w)
-    x = b.b + w.b + verb(w.b, False, room, 9) * wet
-    return master(fade(x, 0, min(1.0, dur * .4)), False, target, False), {}
-
-
-def chord(w, ms, at, dur, g=.12, vel=1., swell=False):
-    for i, m in enumerate(ms): w.add(brass(m, dur, vel, i, swell), at * SR, g, (i / max(1, len(ms) - 1) - .5) * 1.2)
-
 
 def glitter(w, t0, t1, k, seed, notes=(86, 88, 90, 93, 98, 100, 102, 105), g=.07):
     r = np.random.default_rng(seed)
@@ -769,105 +509,6 @@ def glitter(w, t0, t1, k, seed, notes=(86, 88, 90, 93, 98, 100, 102, 105), g=.07
 
 
 # Stingers use D F G A C + open fifths, so they sit on any bar of the match loop.
-def sting_four():
-    def f(b, w):
-        for i, m in enumerate((69, 72, 74, 77, 79, 81)):
-            w.add(sitar(m, .8, (), 1.1, 2), i * .07 * SR, .26, -.3 + i * .12); w.add(bell(m + 12, .8), i * .07 * SR, .12, .4 - i * .15)
-        b.add(kick(0), 0, .6); b.add(dhol_bass(1), 0, .4)
-        chord(w, (57, 62, 69, 74), .42, .9, .15); w.add(sitar(86, 1.4, ((0, -2), (.05, -2), (.12, 0)), 1.1), .42 * SR, .3)
-        b.add(dhol_bass(2), .42 * SR, .6); b.add(boom(1, 1.2), .42 * SR, .4); w.add(crash(1, 1.5), .42 * SR, .28); b.add(clap(1), .42 * SR, .5)
-        for i in range(4): b.add(dhol_treb(i, .8), (.14 + i * .07) * SR, .25, .3)
-        glitter(w, .5, 1.3, 14, 4, (81, 84, 86, 89, 91, 93, 96, 98))
-    return sting(f, 2.0, -14)
-
-
-def sting_six():
-    def f(b, w):
-        x = riser(.55, 5, 400, 9000, 62); w.add(x, 0, .55)
-        for i in range(8): b.add(dhol_treb(i % 7, .4 + .07 * i), i * .069 * SR, .3, -.5 + i * .14)
-        h = .56
-        b.add(boom(2, 2.6), h * SR, .95); b.add(kick(1), h * SR, .6); w.add(crash(0, 3.0), h * SR, .5); b.add(clap(2), h * SR, .6)
-        chord(w, (50, 57, 62, 65, 69), h, .34, .17)
-        chord(w, (48, 55, 60, 64, 72), h + .4, .34, .17)
-        chord(w, (50, 57, 62, 69, 74, 81), h + .8, 1.5, .17)
-        b.add(boom(3, 1.8), (h + .8) * SR, .7); w.add(crash(1, 2.4), (h + .8) * SR, .35)
-        for t in (0, .2, .4, .6, .8, 1.2, 1.4, 1.6): b.add(dhol_bass(int(t * 10) % 6), (h + t) * SR, .42)
-        for t in (.1, .3, .5, .7, 1.0, 1.1, 1.3, 1.5): b.add(dhol_treb(int(t * 10) % 7), (h + t) * SR, .25, .3)
-        glitter(w, h + .05, h + 1.0, 26, 5, (74, 77, 79, 81, 84, 86, 89, 91, 93, 96), .10)
-        glitter(w, h + 1.0, h + 2.4, 30, 6, (86, 89, 91, 93, 96, 98, 101, 103), .08)
-        w.add(flute(86, 1.4, 84, .3), (h + .8) * SR, .16)
-    return sting(f, 3.8, -13, .4, 2.8)
-
-
-def sting_wicket():
-    def f(b, w):
-        b.add(boom(4, 2.4), 0, 1.0); b.add(dhol_bass(3), 0, .5); w.add(crash(2, 1.6), 0, .25)
-        chord(w, (38, 45, 50, 51, 57), 0, .5, .17)
-        chord(w, (37, 44, 49, 52), .55, .4, .15); chord(w, (36, 43, 48, 51), .95, 1.2, .17)
-        b.add(boom(5, 1.8), .95 * SR, .7)
-        n = N(1.6); t = T(n)
-        w.add(fade(np.stack([svf(blep_saw(hz(62 - 14 * (t / 1.6) ** .7 + d), .1), 2200 * np.exp(-t / .8) + 200, 1, 0) for d in (-.1, .1)], 1), .01, .5), 0, .16)
-        for i in range(6): b.add(tabla_ke(i, 1 - i * .12), (.55 + i * .09 + i * i * .006) * SR, .3, .3)
-    return sting(f, 2.6, -14, .4, 2.6)
-
-
-def sting_fifty():
-    def f(b, w):
-        for t, l, c in ((0, .16, (57, 62, 66, 69)), (.2, .16, (57, 62, 66, 69)), (.4, .42, (59, 62, 67, 74)), (.9, .3, (57, 61, 64, 76)), (1.25, 1.4, (50, 57, 62, 66, 69, 78))):
-            chord(w, c, t, l, .16); b.add(dhol_bass(int(t * 7) % 6), t * SR, .55)
-        for i, (t, m) in enumerate(((0, 69), (.2, 69), (.4, 74), (.65, 73), (.9, 76), (1.25, 78), (1.5, 81), (1.65, 86))):
-            w.add(sitar(m, .9, (), 1.1), t * SR, .26); w.add(bell(m + 12, 1.0), t * SR, .1)
-        for i in range(16): b.add(dhol_treb(i % 7, .5 + (i % 4 == 0) * .4), i * .1 * SR, .2, .3)
-        b.add(boom(1, 2), 1.25 * SR, .7); w.add(crash(0, 2.2), 1.25 * SR, .4); b.add(clap(0), 1.25 * SR, .5)
-        glitter(w, 1.3, 2.5, 26, 8)
-    return sting(f, 3.3, -14, .38, 2.6)
-
-
-def sting_open():
-    """The broadcast opens: two calls, an answer, and the lights come up."""
-    def f(b, w):
-        q = .242
-        w.add(riser(.5, 4, 500, 6000), 0, .2)
-        for t, l, c in ((2, .8, (50, 57, 62, 65)), (3, .8, (50, 57, 62, 67)), (4, 1.8, (53, 60, 65, 69)), (6, .8, (55, 62, 67, 70)), (7, 4.4, (50, 57, 62, 69, 74))): chord(w, c, t * q, l * q, .13); b.add(boom(int(t), 1.1), t * q * SR, .42)
-        for i in range(12): b.add(dhol_bass(i % 6), (2 + i / 2) * q * SR, .42, -.1); b.add(dhol_treb(i % 7, .7), (2.25 + i / 2) * q * SR, .18, .3)
-        w.add(crash(1, 2.6), 7 * q * SR, .4); glitter(w, 7 * q, 7 * q + 1, 18, 12, g=.05)
-    return sting(f, 3.4, -15, .4, 2.6)
-
-
-def sting_win():
-    def f(b, w):
-        q = .29
-        w.add(riser(q, 6, 600, 6000), 0, .2)
-        seq = ((0, .9, (50, 57, 62, 66, 69)), (1, .9, (52, 57, 61, 64, 73)), (2, 1.8, (55, 59, 62, 67, 74)), (4, .9, (54, 57, 62, 66, 78)), (5, .9, (57, 61, 64, 69, 76)), (6, 4.5, (50, 57, 62, 66, 69, 74, 81)))
-        for t, l, c in seq: chord(w, c, t * q, l * q, .14); b.add(boom(int(t), 1.2), t * q * SR, .45)
-        for t, l, m in ((0, 1, 74), (1, 1, 76), (2, 1.5, 78), (3.5, .5, 74), (4, 1, 81), (5, .5, 78), (5.5, .5, 76), (6, 4, 86)):
-            w.add(sitar(m, max(.6, l * q * 1.3), (), 1.1), t * q * SR, .25); w.add(flute(m, l * q, m - 2), t * q * SR, .16)
-        for i in range(22):
-            t = i * q / 2
-            if i in (0, 3, 4, 6, 8, 10, 11, 12, 14, 15, 17, 18, 20): b.add(dhol_bass(i % 6), t * SR, .5, -.1)
-            if i % 4 != 0: b.add(dhol_treb(i % 7, .8), t * SR, .24, .3)
-            if i % 4 == 2: b.add(clap(i % 5), t * SR, .45)
-        w.add(crash(0, 2.4), 0, .3); w.add(crash(1, 3), 6 * q * SR, .45); glitter(w, 6 * q, 6 * q + 1.7, 40, 9)
-    return sting(f, 4.0, -13.5, .4, 2.8)
-
-
-def sting_lose():
-    def f(b, w):
-        for t, l, c in ((0, .75, (50, 57, 62, 65)), (.8, .75, (48, 55, 60, 64)), (1.6, 1.8, (46, 53, 58, 62))):
-            for i, m in enumerate(c): w.add(brass(m, l, .3, i), t * SR, .24, (i - 1.5) * .4); w.add(pad(m, l, 500, 900, 3, .05, .5), t * SR, .1)
-            b.add(tabla_ge(1, .9), t * SR, .5); b.add(kick(0, .8, True), t * SR, .5)
-        for t, l, m in ((0, .8, 77), (.4, .4, 76), (.8, .8, 72), (1.2, .4, 74), (1.6, 1.6, 70)): w.add(flute(m, l, m + 1, .3), t * SR, .26)
-    return sting(f, 3.6, -17, .5, 2.8)
-
-
-def sting_over():
-    def f(b, w):
-        # tihai: the same phrase three times, landing on the last stroke
-        for k in range(3):
-            for j, (fn, v) in enumerate(((tabla_na, .8), (tabla_ke, .7), (tabla_ge, 1))): b.add(fn(j + k, v), (k * .24 + j * .08) * SR, .55, -.3 + k * .3)
-        b.add(dhol_bass(0, .8), .72 * SR, .5)
-        for i, m in enumerate((74, 81, 86)): w.add(bell(m, 1.1), (.72 + i * .035) * SR, .3); w.add(sitar(m - 12, .8), (.72 + i * .035) * SR, .15)
-    return sting(f, 1.8, -17, .3, 1.6)
 
 
 # ───────────────────────────── crowd ─────────────────────────────
@@ -1180,71 +821,11 @@ def whistle():
 
 # ───────────────────────────── cut scenes ─────────────────────────────
 
-@lru_cache(None)
-def piano(m, dur, vel=1.0):
-    """Felt piano: inharmonic partials, two detuned strings, a soft hammer."""
-    n = N(dur + .4); t = T(n); f = hz(m); y = np.zeros((n, 2)); rng = np.random.default_rng(m)
-    for k in range(1, 13):
-        fk = f * k * math.sqrt(1 + 4e-4 * k * k)
-        if fk > 9000: break
-        a = vel * (1 / k ** 1.45) * (.55 + .45 * vel) ** (k - 1); d = 2.6 * (60 / max(30, m)) ** 1.6 / (1 + .32 * k)
-        for c, dt in ((0, -.35), (1, .35)): y[:, c] += a * np.exp(-t / d) * np.sin(TAU * (fk * 2 ** (dt * 2 / 1200)) * t + rng.uniform(0, 6))
-    y += (lpf(rng.standard_normal(n), 900) * np.exp(-t / .012) * .10 * vel)[:, None]
-    return fade(lpf(y, 3800 + 2500 * vel) * .42, .003, .4)
-
-
-SB = 147 * 260   # 69 bpm
-
-
-def score(chords, tune, roots, pads, arp, kind, target):
-    n = SB * 4 * len(chords); pn, sg, lo = Bus(n, True), Bus(n, True), Bus(n, True); r = np.random.default_rng(5); q = SB / SR
-    for b, c in enumerate(chords):
-        at = b * 4 * SB
-        for m in c: sg.add(pad(m, 4 * q, pads[0], pads[1], m % 5, 1.0, 1.4), at, .050, ((m * 7) % 5 - 2) * .22)
-        lo.add(pad(roots[b], 4 * q, 160, 380, 3, .8, 1.2), at, .16)
-        for i, (k, v) in enumerate(arp):
-            if k is None: continue
-            pn.add(piano(c[k % len(c)] + 12 * (k // len(c)), 1.8, v), at + i * SB / 2 + human(r, 9), .42, -.15 + .1 * (i % 4))
-    for t, m, d, v in tune: pn.add(piano(m, d * q + .8, v), t * SB + human(r, 8), .62, .12)
-    if kind == 'dark':
-        for b in range(len(chords)):
-            for t, v in ((0, 1), (.32, .6), (2, 1), (2.32, .6)): lo.add(kick(b % 3, v, True), (b * 4 + t) * SB, .42)
-        for b in (3, 7): x = riser(3 * q, b, 200, 2600, 50); lo.add(x, (b * 4 + 4) * SB - len(x), .10)
-        lo.add(boom(1, 2.6), 0, .30)
-    if kind == 'glory':
-        for b, c in enumerate(chords):
-            for m in c[:3]: sg.add(brass(m, 3.6 * q, .8, m % 3, True), b * 4 * SB, .075, ((m * 5) % 5 - 2) * .25)
-            for t, v in ((0, 1), (2.5, .5), (3, .7)): lo.add(boom(int(t), 1.4, v), (b * 4 + t) * SB, .30)
-            for i in range(8): sg.add(string(c[(i * 2) % len(c)] + 12, .26, .75 if i % 2 else 1), b * 4 * SB + i * SB / 2 + human(r, 4), .11, .4 - .1 * i)
-    mix = pn.b + sg.b + lo.b + verb(pn.b * .5 + sg.b * .5 + lo.b * .06, True, 2.8, 11, .7) * .8
-    return master(mix, True, target), {'bpm': 60 * SR / SB, 'bars': len(chords), 'key': 'D'}
-
-
-def scene_warm():
-    ch = [(62, 66, 69), (59, 62, 66, 69), (55, 59, 62, 66), (57, 62, 64), (62, 66, 69), (54, 57, 61, 66), (55, 59, 62), (57, 61, 64)]
-    tune = [(0, 78, 2, .55), (2, 76, 1, .45), (3, 74, 3, .5), (6, 73, .5, .4), (6.5, 74, 1.5, .5), (8, 71, 3, .5), (11, 69, 1, .4), (12, 74, 2, .5), (14, 76, 2, .5), (16, 78, 2, .6), (18, 81, 2, .62), (20, 78, 1, .5), (21, 76, 3, .5), (24, 74, 2, .5), (26, 71, 2, .45), (28, 73, 3, .45)]
-    return score(ch, tune, [38, 35, 43, 45, 38, 42, 43, 45], (420, 900), [(0, .3), (1, .22), (2, .26), (1, .2), (3, .28), (2, .2), (1, .24), (2, .18)], 'warm', -19)
-
-
-def scene_dark():
-    ch = [(50, 53, 57), (50, 53, 58), (50, 55, 58), (49, 52, 57), (50, 53, 57), (46, 50, 53), (43, 50, 58), (45, 49, 52)]
-    tune = [(1, 65, 3, .4), (5, 64, 1, .35), (6, 62, 2, .4), (10, 70, 2, .42), (13, 69, 3, .4), (17, 65, 1, .4), (18, 64, 3, .38), (22, 58, 2, .4), (25, 62, 1, .35), (26, 61, 4, .42)]
-    return score(ch, tune, [38, 38, 31, 33, 38, 34, 31, 33], (260, 620), [(None, 0), (None, 0), (0, .16), (None, 0), (None, 0), (None, 0), (1, .14), (None, 0)], 'dark', -20)
-
-
-def scene_glory():
-    ch = [(62, 66, 69), (59, 66, 71), (55, 62, 67), (57, 64, 69), (62, 66, 69), (58, 62, 65), (60, 64, 67), (57, 61, 69)]
-    tune = [(0, 81, 1.5, .8), (1.5, 78, .5, .7), (2, 74, 2, .8), (4, 78, 1, .75), (5, 79, 1, .75), (6, 81, 2, .85), (8, 83, 2, .85), (10, 81, 1, .8), (11, 79, 1, .75), (12, 81, 4, .85), (16, 86, 2, .95), (18, 85, 1, .8), (19, 81, 1, .8), (20, 82, 2, .9), (22, 81, 1, .8), (23, 77, 1, .8), (24, 79, 2, .85), (26, 76, 2, .8), (28, 81, 4, .9)]
-    return score(ch, tune, [38, 35, 31, 33, 38, 34, 36, 33], (700, 1700), [(0, .4), (2, .3), (1, .35), (2, .3), (3, .4), (2, .3), (1, .35), (2, .3)], 'glory', -16)
-
 
 # ───────────────────────────── export ─────────────────────────────
 
-LOOPS = {'menu': (menu, 116), 'match_base': (match_base, 104), 'match_drive': (match_drive, 112), 'match_tension': (match_tension, 104), 'match_last': (match_last, 104),
-         'fever': (fever, 112), 'crowd_loop': (crowd_loop, 96), 'crowd_chant': (crowd_chant, 88),
-         'scene_warm': (scene_warm, 88), 'scene_dark': (scene_dark, 80), 'scene_glory': (scene_glory, 104)}
-STEREO = {f.__name__: (f, 104) for f in (sting_four, sting_six, sting_wicket, sting_fifty, sting_win, sting_lose, sting_over, sting_open,
-          crowd_roar, crowd_cheer, crowd_ooh, crowd_groan, coins_burst, slot_win, firework, stumps)}
+LOOPS = {'crowd_loop': (crowd_loop, 96), 'crowd_chant': (crowd_chant, 88)}
+STEREO = {f.__name__: (f, 104) for f in (crowd_roar, crowd_cheer, crowd_ooh, crowd_groan, coins_burst, slot_win, firework, stumps)}
 MONO = {f.__name__: (f, 72) for f in (bat_sweet, bat_good, bat_edge, bat_thick, ball_bounce, keeper_glove, catch, rope, throw_whoosh,
         swing_whoosh, footstep, coin, ui_tap, ui_confirm, ui_swipe, slot_tick, whistle)}
 MONO.update({k: (MONO[k][0], 128) for k in ('bat_sweet', 'bat_good', 'bat_edge', 'stumps') if k in MONO})
@@ -1300,14 +881,14 @@ def main():
     jobs = {**{k: (*v, True, False) for k, v in LOOPS.items()}, **{k: (*v, False, False) for k, v in STEREO.items()}, **{k: (*v, False, True) for k, v in MONO.items()}}
     want = sys.argv[1:] or list(jobs)
     mf = os.path.join(OUT, 'manifest.json')
-    man = json.load(open(mf)) if os.path.exists(mf) and sys.argv[1:] else {}
+    man = json.load(open(mf)) if os.path.exists(mf) else {}     # the music in it comes from tools/music
     for name in want:
         t0 = time.time(); fn, kb, loop, mono = jobs[name]
         x, info = fn()
         assert np.isfinite(x).all(), name
         man[name] = export(name, x, kb, loop, mono, info)
         print(f'{name:15s} {len(x) / SR:6.2f}s  peak {man[name]["peak"]:6.2f} dB  {time.time() - t0:5.1f}s', flush=True)
-    json.dump({k: man[k] for k in jobs if k in man}, open(mf, 'w'), indent=1)
+    json.dump(man, open(mf, 'w'), indent=1)
     print('total %.2f MB' % (sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) / 1e6))
 
 
