@@ -33,7 +33,7 @@ export default function Reel({ name, shot, hero, kit, number, onReady, onFail })
           s.t += dt; const t = s.t, k = Q.loop ? t % Q.loop : t, port = c.aspect < .85
           for (const id in A) if (A[id].root.visible) A[id].pose(k, dt); if (Q.head) A.dev.bones[A.dev.ix.head].rotateY(Q.head(t))
           const b = Q.ball?.(k, o); ball.visible = !!b && b[1] > 0; if (b) ball.position.set(...b); if (w) ball.scale.setScalar(Q.big ? 2.4 : 1)
-          const v = Q.at(t, o); c.position.set(...v.P); c.fov = v.f[port ? 1 : 0]; c.updateProjectionMatrix(); c.lookAt(...v.Q)
+          const v = Q.at(t, o); c.position.set(...v.P); c.fov = v.f[port ? 1 : 0]; if (port) c.clearViewOffset(); else c.setViewOffset(innerWidth, innerHeight, 0, innerHeight * (innerHeight < 480 ? .16 : .07), innerWidth, innerHeight); c.updateProjectionMatrix();   /* wide screens: lift the picture clear of the words */ c.lookAt(...v.Q)
           if (key) { key.position.set(v.P[0] + 1.5, v.P[1] + 2.2, v.P[2] + 1); key.target.position.set(...v.Q) }
           if (w) { w.u.hype.value = R.crowd ? .6 : 0; const f = Object.values(A).find(a => a.root.visible)?.root.position; w.focus(f?.x || 0, f?.z || 0); w.render(dt) } else r.render(sc, c)
           if (!s.up) { s.up = true; onReady?.() }
