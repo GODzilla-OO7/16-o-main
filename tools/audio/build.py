@@ -697,6 +697,24 @@ def match_tension():
     return master(mix, True, -19), M_INFO
 
 
+def match_last():
+    """The last over: a heartbeat, the crowd clapping in time and faster, low brass that climbs, and a drum roll into the turn."""
+    B = MATCH_BEAT; n = M_LEN // 2; g = grid(B); r = np.random.default_rng(31)
+    low, hi, cr = Bus(n, True), Bus(n, True), Bus(n, True)
+    for b in range(8):
+        c = M_CH[b]; R = M_ROOT[b]; u = b / 7
+        for t, v in ((0, 1.), (.32, .7), (2, 1.), (2.32, .7)): low.add(kick(int(t * 9) % 3, v, True), (b * 4 + t) * B, .74)
+        for t in ((0, 1, 2, 3) if b < 4 else (0, .5, 1, 1.5, 2, 2.5, 3, 3.5)): handclaps(cr, r, 16, lambda i, t=t: (b * 4 + t) * B / SR, .017, .05 + .035 * u)
+        for s in range(16):
+            if s % 4 == 0 or (b > 3 and s % 2 == 0): low.add(dhol_bass(s % 6, .55 + .3 * u), g(b, s) + human(r, 2), .3, -.12)
+            hi.add(string(c[2] + 12 if s % 2 else c[0] + 12, .13, (.5 if s % 4 else .95) * (.55 + .45 * u), s % 3), g(b, s) + human(r, 2), .13, .4 * (-1) ** s)
+        if b % 2 == 0: hi.add(brass(R + 12, 7.4 * B / SR, .8, b, True), b * 4 * B, .2, -.2); hi.add(brass(R + 19, 7.4 * B / SR, .7, b + 1, True), b * 4 * B, .13, .25)
+    for i in range(16): low.add(dhol_treb(i % 7, .35 + .04 * i), g(7, 0) + i * B / 4, .24, .5 - i * .06)
+    x = riser(4 * B / SR, 5, 300, 6500, 62); hi.add(x, n - len(x), .24); low.add(boom(1, 1.8), 0, .5)
+    mix = low.b + hi.b * pump(n, B, .25, 2) + cr.b + verb(low.b * .06 + hi.b * .4 + cr.b * .5, True, 2.2, 7, .8) * .7
+    return master(mix, True, -18.5), dict(M_INFO, bars=8)
+
+
 def fever():
     B = MATCH_BEAT; n = M_LEN // 2; g = grid(B, .1); r = np.random.default_rng(24)
     syn, lead, dr = Bus(n, True), Bus(n, True), Bus(n, True)
@@ -803,6 +821,17 @@ def sting_fifty():
         b.add(boom(1, 2), 1.25 * SR, .7); w.add(crash(0, 2.2), 1.25 * SR, .4); b.add(clap(0), 1.25 * SR, .5)
         glitter(w, 1.3, 2.5, 26, 8)
     return sting(f, 3.3, -14, .38, 2.6)
+
+
+def sting_open():
+    """The broadcast opens: two calls, an answer, and the lights come up."""
+    def f(b, w):
+        q = .242
+        w.add(riser(.5, 4, 500, 6000), 0, .2)
+        for t, l, c in ((2, .8, (50, 57, 62, 65)), (3, .8, (50, 57, 62, 67)), (4, 1.8, (53, 60, 65, 69)), (6, .8, (55, 62, 67, 70)), (7, 4.4, (50, 57, 62, 69, 74))): chord(w, c, t * q, l * q, .13); b.add(boom(int(t), 1.1), t * q * SR, .42)
+        for i in range(12): b.add(dhol_bass(i % 6), (2 + i / 2) * q * SR, .42, -.1); b.add(dhol_treb(i % 7, .7), (2.25 + i / 2) * q * SR, .18, .3)
+        w.add(crash(1, 2.6), 7 * q * SR, .4); glitter(w, 7 * q, 7 * q + 1, 18, 12, g=.05)
+    return sting(f, 3.4, -15, .4, 2.6)
 
 
 def sting_win():
@@ -1211,10 +1240,10 @@ def scene_glory():
 
 # ───────────────────────────── export ─────────────────────────────
 
-LOOPS = {'menu': (menu, 116), 'match_base': (match_base, 104), 'match_drive': (match_drive, 112), 'match_tension': (match_tension, 104),
+LOOPS = {'menu': (menu, 116), 'match_base': (match_base, 104), 'match_drive': (match_drive, 112), 'match_tension': (match_tension, 104), 'match_last': (match_last, 104),
          'fever': (fever, 112), 'crowd_loop': (crowd_loop, 96), 'crowd_chant': (crowd_chant, 88),
          'scene_warm': (scene_warm, 88), 'scene_dark': (scene_dark, 80), 'scene_glory': (scene_glory, 104)}
-STEREO = {f.__name__: (f, 104) for f in (sting_four, sting_six, sting_wicket, sting_fifty, sting_win, sting_lose, sting_over,
+STEREO = {f.__name__: (f, 104) for f in (sting_four, sting_six, sting_wicket, sting_fifty, sting_win, sting_lose, sting_over, sting_open,
           crowd_roar, crowd_cheer, crowd_ooh, crowd_groan, coins_burst, slot_win, firework, stumps)}
 MONO = {f.__name__: (f, 72) for f in (bat_sweet, bat_good, bat_edge, bat_thick, ball_bounce, keeper_glove, catch, rope, throw_whoosh,
         swing_whoosh, footstep, coin, ui_tap, ui_confirm, ui_swipe, slot_tick, whistle)}

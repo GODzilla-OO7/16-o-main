@@ -20,7 +20,7 @@ const STORE = 'match-audio'
 const MAX_VOICES = 24
 const MAX_SAME = 4
 
-const STEMS = ['match_base', 'match_drive', 'match_tension', 'fever']
+const STEMS = ['match_base', 'match_drive', 'match_tension', 'match_last', 'fever']
 const COMMON = ['ui_tap', 'ui_confirm', 'ui_swipe', 'slot_tick', 'slot_win', 'coin', 'coins_burst']
 const GROUPS = {
   menu: ['menu', ...COMMON],
@@ -29,7 +29,7 @@ const GROUPS = {
     'bat_sweet', 'bat_good', 'bat_edge', 'bat_thick', 'ball_bounce', 'stumps', 'keeper_glove', 'catch', 'rope',
     'throw_whoosh', 'swing_whoosh', 'footstep', 'whistle', 'firework',
     'crowd_roar', 'crowd_cheer', 'crowd_ooh', 'crowd_groan',
-    'sting_four', 'sting_six', 'sting_wicket', 'sting_fifty', 'sting_win', 'sting_lose', 'sting_over',
+    'sting_four', 'sting_six', 'sting_wicket', 'sting_fifty', 'sting_win', 'sting_lose', 'sting_over', 'sting_open',
     'combo_1', 'combo_2', 'combo_3', 'combo_4', 'combo_5', 'combo_6', ...COMMON,
   ],
 }
@@ -52,7 +52,7 @@ const pending = new Map()   // name -> promise
 const voices = new Set()
 
 const state = {
-  match: false, menu: false, intensity: 0, fever: false, crowd: 0.35, slow: false,
+  match: false, menu: false, intensity: 0, fever: false, last: false, crowd: 0.35, slow: false,
   music: 0.7, sfx: 0.9, muted: false,
 }
 let loops = {}          // name -> { src, gain, at } currently running
@@ -221,10 +221,13 @@ function stemLevels() {
   const f = state.fever ? 1 : 0
   const drive = ramp(0.15, 0.6, x)
   const tension = ramp(0.55, 1, x)
+  // The last over has music of its own: everything else steps back and a heartbeat takes over.
+  const l = state.last && !f ? 1 : 0
   return {
-    match_base: 1 - 0.25 * tension - 0.1 * f,
-    match_drive: Math.max(drive * (1 - 0.2 * tension), 0.75 * f),
-    match_tension: tension * (f ? 0.4 : 0.85),
+    match_base: (1 - 0.25 * tension - 0.1 * f) * (1 - 0.45 * l),
+    match_drive: Math.max(drive * (1 - 0.2 * tension), 0.75 * f) * (1 - 0.7 * l),
+    match_tension: tension * (f ? 0.4 : 0.85) * (1 - 0.35 * l),
+    match_last: 0.95 * l,
     fever: f * 0.75,
   }
 }
@@ -261,7 +264,7 @@ async function startMatch() {
 
 function stopMatch() {
   state.match = false
-  state.fever = false
+  state.fever = state.last = false
   matchToken++
   for (const n of [...STEMS, 'crowd_loop', 'crowd_chant']) stopLoop(n, 0.3)
   slowmo(false)
@@ -422,6 +425,8 @@ export const audio = {
   startMatch: () => startMatch().catch(() => {}),
   stopMatch: () => quiet(stopMatch),
   setIntensity(x) { state.intensity = clamp(x); applyStems() },
+  /** The over that decides a chase. */
+  setLast(on) { if (state.last !== !!on) { state.last = !!on; applyStems(1.2) } },
   setFever(on) {
     if (state.fever === !!on) return
     state.fever = !!on

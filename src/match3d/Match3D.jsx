@@ -86,7 +86,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     setTimeout(() => { if (g.live) { board(); audio.setCrowd(.38 + g.tension * .3) } }, 2300)
   }
   function board() { const g = G.current, inn = g.inn; if (!inn) return; const s = teamStyle(inn.batTeam), need = inn.target ? inn.target - inn.runs : 0; g.w.led(inn.target ? [`${need} TO WIN`, '16-0', `${inn.maxBalls - inn.balls} BALLS`] : ['16-0', inn.batTeam.toUpperCase(), 'GO UNBEATEN'], '#0e201b', '#fff'); g.w.screen({ title: inn.batTeam.toUpperCase(), big: `${inn.runs}/${inn.wkts}`, sub: inn.target ? `NEED ${need} OFF ${inn.maxBalls - inn.balls}` : `OVER ${oversText(inn.balls)}`, c1: inn.batTeam === userName ? g.kit.c1 : g.okit.c1, c2: inn.batTeam === userName ? g.kit.c2 : s.c2 }) }
-  function mood() { const g = G.current, i = g.inn; let t = .2 + .3 * i.balls / i.maxBalls; if (i.target) { const nd = i.target - i.runs, b = i.maxBalls - i.balls, rr = nd / Math.max(1, b) * 6; t = clamp(.35 + (1 - b / i.maxBalls) * .45 + (rr > 6 && rr < 20 ? .22 : 0), 0, 1) } g.tension = t; audio.setIntensity(t) }
+  function mood() { const g = G.current, i = g.inn; let t = .2 + .3 * i.balls / i.maxBalls; if (i.target) { const nd = i.target - i.runs, b = i.maxBalls - i.balls, rr = nd / Math.max(1, b) * 6; t = clamp(.35 + (1 - b / i.maxBalls) * .45 + (rr > 6 && rr < 20 ? .22 : 0), 0, 1) } g.tension = t; audio.setIntensity(t); audio.setLast(!!i.target && !g.inTurn && i.maxBalls - i.balls <= 6 && i.maxBalls >= 6) }
 
   // ── Match flow ───────────────────────────────────────────────────────────
   const XI = who => who === 'user' ? userXI : oppXI, nm = who => who === 'user' ? userName : oppName
@@ -128,7 +128,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   const names = () => { const i = G.current.inn; return { striker: i.bat[i.striker].name, nonStriker: i.bat[i.nonStriker].name, bowler: (i.bowl[i.curBowler ?? 0] || i.bowl[0]).name } }
   function bowlers() { const i = G.current.inn, per = Math.max(1, Math.ceil(i.maxBalls / 30)); return i.bowl.map((b, k) => ({ ...b, k })).filter(b => b.name === story?.hero ? b.k !== i.lastBowler : b.overs < per && b.k !== i.lastBowler && b.r >= 25).sort((a, b) => (b.name === story?.hero) - (a.name === story?.hero) || b.r - a.r).slice(0, 5) }
   function pickBowler(k) { G.current.bk = k; audio.play('ui_confirm'); startOverIfNeeded(G.current.inn, k); overCard() }
-  async function overCard() { const g = G.current; if (g.over) return; startOverIfNeeded(g.inn); g.overRuns0 = g.inn.runs; g.overW0 = g.inn.wkts; stageBall(true); g.d.flyIn(); patch({ phase: 'over' }); audio.play('whistle', { vol: .5 }); await wait(1500); if (g.live && !g.over && !g.out) ready() }
+  async function overCard() { const g = G.current; if (g.over) return; startOverIfNeeded(g.inn); g.overRuns0 = g.inn.runs; g.overW0 = g.inn.wkts; stageBall(true); g.d.flyIn(); patch({ phase: 'over' }); audio.play(g.opened ? 'whistle' : 'sting_open', { vol: g.opened ? .5 : .8 }); g.opened = true; await wait(1500); if (g.live && !g.over && !g.out) ready() }
   function stageBall(cut) {
     const g = G.current, mine = g.mine
     if (mine && !g.field.opp) g.field.opp = F.preset(Sim.fieldPositions('balanced', 1, 0))   // the field they start with, before they answer your shots
@@ -235,7 +235,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     if (k === 'survive') { won = lost === 0; why = 'A wicket fell. Try the ground shot: it is safer.'; s2 = conceded >= 6; s3 = conceded >= 12 }
     if (g.goalStat) { const q = g.goalStat; s2 = k === 'chase' ? q.lost === 0 : k === 'hunt' ? q.left >= 2 : s2; s3 = k === 'chase' ? q.lastB : k === 'hunt' ? q.conceded < 10 : s3 }
     if (!won && story.lives && g.left > 0 && final !== true && !(k === 'survive')) return patch({ phase: 'life', life: 'target', whyL: why })
-    story.save?.(null); setPop(null); setSay(null); const stars = won ? 1 + (s2 ? 1 : 0) + (s3 ? 1 : 0) : 0; g.d.cam = 'orbit'; audio.setFever(false); audio.play(won ? 'sting_win' : 'sting_lose'); g.hype = won ? 1 : .2; g.w.led([won ? 'WINNERS' : 'BEATEN', '16-0'], won ? '#6ede9d' : '#7a230f', won ? '#0e201b' : '#fff', won)
+    story.save?.(null); setPop(null); setSay(null); const stars = won ? 1 + (s2 ? 1 : 0) + (s3 ? 1 : 0) : 0; g.d.cam = 'orbit'; audio.setFever(false); audio.setLast(false); audio.play(won ? 'sting_win' : 'sting_lose'); g.hype = won ? 1 : .2; g.w.led([won ? 'WINNERS' : 'BEATEN', '16-0'], won ? '#6ede9d' : '#7a230f', won ? '#0e201b' : '#fff', won)
     if (won) { audio.play('crowd_roar'); if (!story.final) g.j.rays('#ffd23f', 2.4); g.j.confetti(200); g.j.rain(220); for (let q = 0; q < 8; q++) setTimeout(() => g.live && g.w.firework((Math.random() - .5) * 150, Math.random() < .5 ? -75 : 75), q * 280) }
     g.pts += won ? 80 * stars : 20; g.coins = g.pts; const L = saveLocker({ coins: locker().coins + g.pts, best: Math.max(locker().best, g.pts), seenBat: locker().seenBat + 1, seenBowl: locker().seenBowl + 1 }); g.out = { won, stars, why, hero: heroLine() }; const sheet = { phase: 'sres', won, stars, why, wallet: L.coins, ticks: [won, won && s2, won && s3] }
     if (!story.final) return patch(sheet)
@@ -286,7 +286,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     if (m.inn1.runs === m.inn2.runs) { g.super = prepareSuperOver(m, userXI, oppXI, mods); g.inn = g.super.first; g.mine = g.super.userFirst; board(); return patch({ phase: 'break', sup: true }) } finish()
   }
   function finish() {
-    const g = G.current, o = matchOutcome(g.match), won = !!o.won; g.hype = won ? 1 : .2; audio.play(won ? 'sting_win' : 'sting_lose'); if (won) { audio.play('crowd_roar'); g.j.rays('#ffd23f', 2.4); g.j.confetti(200); g.j.rain(240); for (let i = 0; i < 10; i++) setTimeout(() => g.live && g.w.firework((Math.random() - .5) * 150, Math.random() < .5 ? -75 : 75), i * 300) } g.w.led([won ? 'WINNERS' : 'FULL TIME', '16-0'], won ? '#6ede9d' : '#0e201b', won ? '#0e201b' : '#fff', won)
+    const g = G.current, o = matchOutcome(g.match), won = !!o.won; g.hype = won ? 1 : .2; audio.setLast(false); audio.play(won ? 'sting_win' : 'sting_lose'); if (won) { audio.play('crowd_roar'); g.j.rays('#ffd23f', 2.4); g.j.confetti(200); g.j.rain(240); for (let i = 0; i < 10; i++) setTimeout(() => g.live && g.w.firework((Math.random() - .5) * 150, Math.random() < .5 ? -75 : 75), i * 300) } g.w.led([won ? 'WINNERS' : 'FULL TIME', '16-0'], won ? '#6ede9d' : '#0e201b', won ? '#0e201b' : '#fff', won)
     const bonus = won ? 250 : 60; g.pts += bonus; g.coins = g.pts; const L = saveLocker({ coins: locker().coins + g.pts, best: Math.max(locker().best, g.pts), seenBat: locker().seenBat + 4, seenBowl: locker().seenBowl + 4 }); patch({ phase: 'result', out: o, won, wallet: L.coins, bonus })
   }
   /** Walk off: the match ends there, goes down as a loss, and takes the ending a played match takes. */

@@ -47,6 +47,18 @@
   "loopEnd": 31.17231292517007,
   "peak": -4.99
  },
+ "match_last": {
+  "file": "match_last.m4a",
+  "duration": 15.466667,
+  "bpm": 124.138,
+  "bars": 8,
+  "key": "D minor",
+  "loop": true,
+  "start": 0.15,
+  "loopStart": 0.23900226757369614,
+  "loopEnd": 15.705668934240363,
+  "peak": -3.88
+ },
  "fever": {
   "file": "fever.m4a",
   "duration": 15.466667,
@@ -147,6 +159,11 @@
   "file": "sting_over.m4a",
   "duration": 1.8,
   "peak": -4.88
+ },
+ "sting_open": {
+  "file": "sting_open.m4a",
+  "duration": 3.4,
+  "peak": -1.6
  },
  "crowd_roar": {
   "file": "crowd_roar.m4a",
