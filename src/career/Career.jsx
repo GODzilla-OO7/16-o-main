@@ -21,7 +21,7 @@ import { apply, storyFor } from '../story/moment.jsx'
 import { Create } from './MakePlayer.jsx'
 import { startMusic } from '../utils/audioEngine.js'
 const Match3D = lazy(() => import('../match3d/Match3D.jsx')), Preview = lazy(() => import('./Preview.jsx'))
-const Cup = () => <svg viewBox="0 0 200 240" className="cr-cup" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stopColor="#8f5a00" /><stop offset=".35" stopColor="#ffd23f" /><stop offset=".55" stopColor="#fff6c9" /><stop offset="1" stopColor="#b06f00" /></linearGradient></defs><path fill="none" stroke="url(#cg)" strokeWidth="11" d="M52 48C8 40 14 108 72 116M148 48c44-8 38 60-20 68" /><path fill="url(#cg)" d="M46 26h108c0 70-18 108-44 118v28h22l12 26H56l12-26h22v-28C64 134 46 96 46 26z" /><path fill="#1b1f3f" d="M44 198h112v26H44z" /></svg>
+const Cup = () => <svg viewBox="0 0 200 240" className="cr-cup" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stopColor="#8f5a00" /><stop offset=".35" stopColor="#ffd23f" /><stop offset=".55" stopColor="#fff6c9" /><stop offset="1" stopColor="#b06f00" /></linearGradient></defs><path fill="none" stroke="url(#cg)" strokeWidth="11" d="M52 48C8 40 14 108 72 116M148 48c44-8 38 60-20 68" /><path fill="url(#cg)" d="M46 26h108c0 70-18 108-44 118v28h22l12 26H56l12-26h22v-28C64 134 46 96 46 26z" /><path fill="#1d302a" d="M44 198h112v26H44z" /></svg>
 // ── The ten seasons ──────────────────────────────────────────────────────
 // A career plays matches. Scenes and decisions belong to the stories, never to a career.
 const isMatch = (beat, v) => !!beat?.m && (!beat.m.when || ok(beat.m.when, v))

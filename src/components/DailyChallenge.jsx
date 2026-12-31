@@ -4,11 +4,11 @@ import { getSupabase } from '../lib/supabase'
 // ─── Local fallback pool (used when no DB entry for today) ─────────────────────
 const CHALLENGE_POOL = [
   { challenge_type: 'only_imports',   constraint_label: 'Overseas XI',      constraint_desc: 'Your entire squad must be non-Indian (overseas) players.' },
-  { challenge_type: 'no_allrounders', constraint_label: '🎯 Specialists Only', constraint_desc: 'No all-rounders allowed — pick pure batsmen and bowlers.' },
-  { challenge_type: 'all_pace',       constraint_label: '💨 Pace Attack',      constraint_desc: 'At least 4 pace bowlers, zero spinners.' },
-  { challenge_type: 'uncapped',       constraint_label: '🌱 Uncapped Heroes',  constraint_desc: 'Only players with an overall rating of 72 or below.' },
-  { challenge_type: 'big_hitters',    constraint_label: '💥 Batting Lineup',   constraint_desc: 'At least 5 openers or middle-order batsmen in your XI.' },
-  { challenge_type: 'all_spin',       constraint_label: '🌀 Spin Web',         constraint_desc: 'At least 3 spinners, zero pace bowlers.' },
+  { challenge_type: 'no_allrounders', constraint_label: 'Specialists Only', constraint_desc: 'No all-rounders allowed — pick pure batsmen and bowlers.' },
+  { challenge_type: 'all_pace',       constraint_label: 'Pace Attack',      constraint_desc: 'At least 4 pace bowlers, zero spinners.' },
+  { challenge_type: 'uncapped',       constraint_label: 'Uncapped Heroes',  constraint_desc: 'Only players with an overall rating of 72 or below.' },
+  { challenge_type: 'big_hitters',    constraint_label: 'Batting Lineup',   constraint_desc: 'At least 5 openers or middle-order batsmen in your XI.' },
+  { challenge_type: 'all_spin',       constraint_label: 'Spin Web',         constraint_desc: 'At least 3 spinners, zero pace bowlers.' },
   { challenge_type: 'only_indians',   constraint_label: '🇮🇳 Desi XI',        constraint_desc: 'All 11 players must be Indian.' },
 ]
 
@@ -69,29 +69,29 @@ export function calcChallengeScore(wins, losses, perfect) {
 // ─── Leaderboard row ───────────────────────────────────────────────────────
 
 function LeaderRow({ rank, entry }) {
-  const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null
+  const medal = rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : null
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       padding: '0.6rem 0.875rem',
-      background: rank <= 3 ? 'rgba(255,138,31,0.06)' : '#121A45',
-      border: `1px solid ${rank <= 3 ? '#FF8A1F33' : '#37448F'}`,
+      background: rank <= 3 ? 'rgba(255, 59, 121,0.06)' : '#18332a',
+      border: `1px solid ${rank <= 3 ? '#ff3b7933' : '#3e6d5e'}`,
       borderRadius: '0.5rem',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
         <span style={{ width: 20, textAlign: 'center', fontSize: '0.9rem' }}>
-          {medal ?? <span style={{ fontSize: '0.78rem', color: '#8793CC' }}>#{rank}</span>}
+          {medal ?? <span style={{ fontSize: '0.78rem', color: '#a2b1aa' }}>#{rank}</span>}
         </span>
         <div>
-          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f1f5f9' }}>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f4f6f5' }}>
             {entry.display_name || entry.email?.split('@')[0] || 'Anonymous'}
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#A3AEE0' }}>
+          <div style={{ fontSize: '0.78rem', color: '#bbc8c2' }}>
             {entry.wins}W · {entry.losses}L{entry.perfect ? ' · ✨ Perfect' : ''}
           </div>
         </div>
       </div>
-      <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#FF8A1F' }}>
+      <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#ff3b79' }}>
         {entry.score.toLocaleString()}
       </div>
     </div>
@@ -165,38 +165,38 @@ export default function DailyChallenge({ user, onClose, onPlay }) {
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#f1f5f9' }}>Daily Challenge</div>
-          <div style={{ fontSize: '0.8rem', color: '#A3AEE0', marginTop: '0.25rem' }}>
+          <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#f4f6f5' }}>Daily Challenge</div>
+          <div style={{ fontSize: '0.8rem', color: '#bbc8c2', marginTop: '0.25rem' }}>
             {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
           </div>
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', color: '#A3AEE0', paddingTop: '3rem' }}>Loading today's challenge…</div>
+          <div style={{ textAlign: 'center', color: '#bbc8c2', paddingTop: '3rem' }}>Loading today's challenge…</div>
         ) : error ? (
-          <div style={{ textAlign: 'center', color: '#A9B3E3', paddingTop: '3rem', fontSize: '0.9rem' }}>{error}</div>
+          <div style={{ textAlign: 'center', color: '#c0ccc6', paddingTop: '3rem', fontSize: '0.9rem' }}>{error}</div>
         ) : (
           <>
             {/* Challenge card */}
             <div style={{
-              background: '#1B2768', border: '1px solid #FF8A1F44',
+              background: '#244d40', border: '1px solid #ff3b7944',
               borderRadius: '1rem', padding: '1.25rem',
               marginBottom: '1.25rem',
-              boxShadow: '0 0 30px rgba(255,138,31,0.1)',
+              boxShadow: '0 0 30px rgba(255, 59, 121,0.1)',
             }}>
-              <div style={{ fontSize: '0.78rem', color: '#FF8A1F', fontWeight: 800, textTransform: 'none', letterSpacing: 0, marginBottom: '0.4rem' }}>
+              <div style={{ fontSize: '0.78rem', color: '#ff3b79', fontWeight: 800, textTransform: 'none', letterSpacing: 0, marginBottom: '0.4rem' }}>
                 Today's Restriction
               </div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#f1f5f9', marginBottom: '0.3rem' }}>
+              <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#f4f6f5', marginBottom: '0.3rem' }}>
                 {challenge.constraint_label}
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#A9B3E3' }}>
+              <div style={{ fontSize: '0.85rem', color: '#c0ccc6' }}>
                 {challenge.constraint_desc}
               </div>
 
               {/* Scoring */}
-              <div style={{ marginTop: '1rem', padding: '0.75rem', background: '#0D1338', borderRadius: '0.5rem', fontSize: '0.78rem', color: '#A3AEE0' }}>
-                <div style={{ fontWeight: 700, color: '#C3CBF2', marginBottom: '0.25rem' }}>Scoring</div>
+              <div style={{ marginTop: '1rem', padding: '0.75rem', background: '#122922', borderRadius: '0.5rem', fontSize: '0.78rem', color: '#bbc8c2' }}>
+                <div style={{ fontWeight: 700, color: '#d5e0da', marginBottom: '0.25rem' }}>Scoring</div>
                 +100 pts per win  ·  −10 pts per loss  ·  +500 pts for perfect season
               </div>
             </div>
@@ -204,13 +204,13 @@ export default function DailyChallenge({ user, onClose, onPlay }) {
             {/* My result if already played */}
             {alreadyPlayed && (
               <div style={{
-                background: '#1B2768', border: '1px solid #B8F23C33',
+                background: '#244d40', border: '1px solid #6ede9d33',
                 borderRadius: '0.75rem', padding: '1rem 1.25rem',
                 marginBottom: '1.25rem', textAlign: 'center',
               }}>
-                <div style={{ fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700, textTransform: 'none', letterSpacing: 0, marginBottom: '0.4rem' }}>Your score today</div>
-                <div style={{ fontSize: '2rem', fontWeight: 900, color: '#FF8A1F' }}>{myResult.score.toLocaleString()}</div>
-                <div style={{ fontSize: '0.78rem', color: '#A3AEE0', marginTop: '0.2rem' }}>
+                <div style={{ fontSize: '0.78rem', color: '#c0ccc6', fontWeight: 700, textTransform: 'none', letterSpacing: 0, marginBottom: '0.4rem' }}>Your score today</div>
+                <div style={{ fontSize: '2rem', fontWeight: 900, color: '#ff3b79' }}>{myResult.score.toLocaleString()}</div>
+                <div style={{ fontSize: '0.78rem', color: '#bbc8c2', marginTop: '0.2rem' }}>
                   {myResult.wins}W · {myResult.losses}L{myResult.perfect ? ' · ✨ Perfect' : ''}
                 </div>
               </div>
@@ -222,11 +222,11 @@ export default function DailyChallenge({ user, onClose, onPlay }) {
                 onClick={() => onPlay(challenge)}
                 style={{
                   width: '100%', padding: '1rem',
-                  background: '#FF8A1F',
+                  background: '#ff3b79',
                   border: 'none', borderRadius: '0.75rem',
-                  color: '#0A0F2C', fontSize: '1rem', fontWeight: 800,
+                  color: '#0e201b', fontSize: '1rem', fontWeight: 800,
                   cursor: 'pointer', marginBottom: '1.25rem',
-                  boxShadow: '0 4px 20px rgba(255,138,31,0.35)',
+                  boxShadow: '0 4px 20px rgba(255, 59, 121,0.35)',
                 }}
               >
                 Play Today's Challenge
@@ -235,11 +235,11 @@ export default function DailyChallenge({ user, onClose, onPlay }) {
 
             {/* Leaderboard */}
             <div>
-              <div style={{ fontSize: '0.78rem', color: '#A3AEE0', fontWeight: 800, textTransform: 'none', letterSpacing: 0, marginBottom: '0.625rem' }}>
+              <div style={{ fontSize: '0.78rem', color: '#bbc8c2', fontWeight: 800, textTransform: 'none', letterSpacing: 0, marginBottom: '0.625rem' }}>
                 Leaderboard
               </div>
               {leaderboard.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '2rem', color: '#8793CC', fontSize: '0.85rem' }}>
+                <div style={{ textAlign: 'center', padding: '2rem', color: '#a2b1aa', fontSize: '0.85rem' }}>
                   No entries yet — be the first to play!
                 </div>
               ) : (

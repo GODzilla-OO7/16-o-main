@@ -1,6 +1,6 @@
 // Short codes and plate colours for opponents. c1 = plate, c2 = trim, ink = readable text on c1.
 const T = {
-  'Your XI': ['YOU', '#B8F23C', '#FF8A1F', '#0A0F2C'],
+  'Your XI': ['YOU', '#F4F8F5', '#FF3B79', '#0A1B16'],
   'Mumbai Indians': ['MI', '#0B5FD0', '#E7C15A', '#fff'],
   'Chennai Super Kings': ['CSK', '#FFC814', '#0E5FB5', '#0A0F2C'],
   'Kolkata Knight Riders': ['KKR', '#5A2C91', '#F2C230', '#fff'],

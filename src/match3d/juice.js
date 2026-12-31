@@ -1,5 +1,5 @@
 // Full-screen celebration layer: confetti, light rays, shockwaves, coins that fly to the score. One 2D canvas.
-const COL = ['#ffd23f', '#ff8a1f', '#ff2e55', '#2ec5ff', '#b8f23c', '#ffffff'], R = Math.random
+const COL = ['#ffd23f', '#ff3b79', '#ff542e', '#2ec5ff', '#6ede9d', '#ffffff'], R = Math.random
 export class Juice {
   constructor(c) { this.c = c; this.g = c.getContext('2d'); this.p = []; this.fx = []; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; this.size() }
   size() { this.d = Math.min(1.5, devicePixelRatio || 1); this.W = innerWidth; this.H = innerHeight; this.c.width = this.W * this.d; this.c.height = this.H * this.d }
@@ -22,7 +22,7 @@ export class Juice {
       if (p.k === 2) { p.d += p.v * dt; const c = Math.cos(p.a), s = Math.sin(p.a); g.globalAlpha = p.l * 1.6; g.strokeStyle = p.c; g.lineWidth = p.s; g.beginPath(); g.moveTo(W / 2 + c * p.d, H * .42 + s * p.d); g.lineTo(W / 2 + c * (p.d + 90), H * .42 + s * (p.d + 90)); g.stroke(); continue }
       if (p.k === 0) { p.vx *= 1 - 1.7 * dt; p.vy = p.vy * (1 - 1.7 * dt) + 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; g.globalAlpha = Math.min(1, p.l * 2.4); g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.r * 1.7)); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s * .32, p.s, p.s * .64); g.restore(); continue }
       p.t += dt; if (p.t < p.dl) { p.vx *= 1 - 3 * dt; p.vy = p.vy * (1 - 3 * dt) + 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.ox = p.x; p.oy = p.y } else { const k = Math.min(1, (p.t - p.dl) / .42), e = k * k * k; p.x = p.ox + (p.to[0] - p.ox) * e; p.y = p.oy + (p.to[1] - p.oy) * e - Math.sin(k * 3.14) * 40; if (k >= 1) { p.l = 0; p.onHit?.() } }
-      p.r += dt * 11; g.globalAlpha = 1; g.save(); g.translate(p.x, p.y); g.scale(Math.max(.18, Math.abs(Math.cos(p.r))), 1); g.fillStyle = '#c97a00'; g.beginPath(); g.arc(0, 1.6, p.s, 0, 7); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(0, 0, p.s, 0, 7); g.fill(); g.fillStyle = '#fff3b8'; g.beginPath(); g.arc(-p.s * .22, -p.s * .25, p.s * .36, 0, 7); g.fill(); g.restore()
+      p.r += dt * 11; g.globalAlpha = 1; g.save(); g.translate(p.x, p.y); g.scale(Math.max(.18, Math.abs(Math.cos(p.r))), 1); g.fillStyle = '#c90040'; g.beginPath(); g.arc(0, 1.6, p.s, 0, 7); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(0, 0, p.s, 0, 7); g.fill(); g.fillStyle = '#fff3b8'; g.beginPath(); g.arc(-p.s * .22, -p.s * .25, p.s * .36, 0, 7); g.fill(); g.restore()
     } g.globalAlpha = 1
   }
 }

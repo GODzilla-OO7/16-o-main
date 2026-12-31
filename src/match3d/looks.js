@@ -81,11 +81,11 @@ export function paintAtlas({ look, kit, size = 1024, mirror = false, name = '', 
   g.fillStyle = sk; g.fillRect(0, 0, S, S); pattern(g, S, K)
   const flipText = (x, y, f) => { g.save(); g.translate(x, y); g.scale(mirror ? -1.18 : 1.18, 1); f(); g.restore() }
   g.textAlign = 'center'; g.textBaseline = 'middle'; const ink = K.ink || '#ffffff', edge = shade(K.c1, -.45)
-  const put = (t, px, y, x) => flipText(X(x), X(y), () => { g.font = `italic 900 ${px}px "Barlow Condensed", Impact, sans-serif`; g.lineJoin = 'round'; g.lineWidth = px * .14; g.strokeStyle = edge; g.strokeText(t, 0, 0); g.fillStyle = ink; g.fillText(t, 0, 0) })
+  const put = (t, px, y, x) => flipText(X(x), X(y), () => { g.font = `900 ${px}px "Night", Impact, sans-serif`; g.lineJoin = 'round'; g.lineWidth = px * .14; g.strokeStyle = edge; g.strokeText(t, 0, 0); g.fillStyle = ink; g.fillText(t, 0, 0) })
   if (!wht) {
-    let n = (name || '').split(' ').pop().toUpperCase(), px = S * .052; g.font = `italic 900 ${px}px "Barlow Condensed", Impact, sans-serif`; const w = g.measureText(n).width; if (w > S * .20) px *= S * .20 / w
+    let n = (name || '').split(' ').pop().toUpperCase(), px = S * .052; g.font = `900 ${px}px "Night", Impact, sans-serif`; const w = g.measureText(n).width; if (w > S * .20) px *= S * .20 / w
     if (n) put(n, px, .128, .75); put(String(number), S * .165, .245, .75); put(String(number), S * .045, .165, .305)
-    flipText(X(.25), X(.255), () => { g.font = `italic 900 ${S * .062}px "Barlow Condensed", Impact, sans-serif`; g.lineWidth = S * .008; g.strokeStyle = edge; const t = kit.sponsor || '16-0'; g.strokeText(t, 0, 0); g.fillStyle = ink; g.fillText(t, 0, 0) })
+    flipText(X(.25), X(.255), () => { g.font = `900 ${S * .062}px "Night", Impact, sans-serif`; g.lineWidth = S * .008; g.strokeStyle = edge; const t = kit.sponsor || '16-0'; g.strokeText(t, 0, 0); g.fillStyle = ink; g.fillText(t, 0, 0) })
     g.save(); g.translate(X(.195), X(.165)); g.fillStyle = K.c2; g.beginPath(); g.moveTo(-S * .02, -S * .022); g.lineTo(S * .02, -S * .022); g.lineTo(S * .02, S * .008); g.lineTo(0, S * .026); g.lineTo(-S * .02, S * .008); g.fill(); g.restore()
   }
   // Sleeves, trousers with an outer stripe

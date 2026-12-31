@@ -10,9 +10,9 @@ import { loadRun } from './run.js'
 import { audio } from '../match3d/audio.js'
 
 const STORIES = [
-  { id: 'unbeaten', n: 'The last unbeaten', d: 'Sixteen matches, one season, no losses allowed. Chance deals your team; you bat the overs that matter.', tag: '16 matches', c: '#2EC5FF', img: '/art/cast/dada.webp' },
-  { id: 'blood', n: 'Blood and Leather', d: 'Ten seasons, one player, from a dirt lot behind the bus depot to the last over of a final.', tag: '10 seasons', c: '#FF8A1F', img: '/art/cast/dad.webp' },
-  { id: 'list', n: 'The List', d: 'Every player who ever left and what they said on the way out. Not written yet.', tag: 'Being written', c: '#B8F23C', img: '/art/cast/sunny.webp', off: true },
+  { id: 'unbeaten', n: 'The last unbeaten', d: 'Sixteen matches, one season, no losses allowed. Chance deals your team; you bat the overs that matter.', tag: '16 matches', img: '/art/feed/go.webp' },
+  { id: 'blood', n: 'Blood and Leather', d: 'Ten seasons, one player, from a dirt lot behind the bus depot to the last over of a final.', tag: '10 seasons', img: '/art/feed/story.webp' },
+  { id: 'list', n: 'The List', d: 'Every player who ever left and what they said on the way out. Not written yet.', tag: 'Being written', img: '/art/feed/career.webp', off: true },
 ]
 
 export default function StoryMode({ xi, onHome, onDraft }) {
@@ -21,8 +21,8 @@ export default function StoryMode({ xi, onHome, onDraft }) {
     <p className="pg-say">You make one player, and every story uses that name.</p>
     <main className="pg-cards">{STORIES.map(s => {
       const run = s.id === 'unbeaten' ? loadRun() : s.id === 'blood' ? blSaved() : null
-      return <button key={s.id} className={`pg-card ${s.off ? 'off' : ''}`} style={{ '--c': s.c }} disabled={s.off} onClick={() => { audio.unlock(); audio.play('ui_confirm'); setPick(s.id); if (run) setResume(true) }}>
-        <img src={s.img} alt="" /><i>{s.tag}</i><b>{s.n}</b><span>{s.d}</span>{run ? <em>Continue</em> : s.off ? <em>Soon</em> : <em>Start</em>}
+      return <button key={s.id} className={`pg-card ${s.off ? 'off' : ''}`} disabled={s.off} onClick={() => { audio.unlock(); audio.play('ui_confirm'); setPick(s.id); if (run) setResume(true) }}>
+        <img src={s.img} alt="" /><b>{s.n}</b><span>{s.d}</span>{run ? <em>Continue</em> : <i>{s.tag}</i>}
       </button>
     })}</main>
   </div>

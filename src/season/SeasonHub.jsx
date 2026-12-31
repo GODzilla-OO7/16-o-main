@@ -280,7 +280,7 @@ function XIPicker({ season, onChange, onImpact }) {
   )
 }
 
-const ROLE_CLR = { opener: 'var(--saffron)', 'top-order': 'var(--saffron)', 'middle-order': 'var(--saffron)', 'wicket-keeper': 'var(--gold)', 'all-rounder': 'var(--lime)', 'pace-bowler': '#FF7A93', 'spin-bowler': 'var(--sky)' }
+const ROLE_CLR = { opener: 'var(--saffron)', 'top-order': 'var(--saffron)', 'middle-order': 'var(--saffron)', 'wicket-keeper': 'var(--gold)', 'all-rounder': 'var(--lime)', 'pace-bowler': '#ff927a', 'spin-bowler': 'var(--sky)' }
 function PlayerCell({ p, status }) {
   return (
     <span className="who">
@@ -311,7 +311,7 @@ function CapsView({ season }) {
   const { orange, purple } = capLeaders(season)
   const board = (title, unit, color, list, val) => (
     <section className="ui-panel sn-pad sn-cap" style={{ '--cc': color }}>
-      <h2 className="ui-title"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><path d="M5 19C5 8 11 2 19 2s14 6 14 15v2z" fill={color} /><path d="M3 18h26c5 0 9 2 9 4 0 1-1 2-3 2-9 0-15-2-32-2z" fill={color} /><path d="M19 2v16" stroke="#0A0F2C" strokeOpacity=".35" strokeWidth="1.500" /></svg>{title}</h2>
+      <h2 className="ui-title"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><path d="M5 19C5 8 11 2 19 2s14 6 14 15v2z" fill={color} /><path d="M3 18h26c5 0 9 2 9 4 0 1-1 2-3 2-9 0-15-2-32-2z" fill={color} /><path d="M19 2v16" stroke="#0e201b" strokeOpacity=".35" strokeWidth="1.500" /></svg>{title}</h2>
       {list.length ? list.map((x, i) => (
         <div key={x.name + x.team} className={`sn-cr ${i === 0 ? 'top' : ''} ${x.team === USER_TEAM ? 'me' : ''}`}>
           <span className="ui-num n">{i + 1}</span>
@@ -323,7 +323,7 @@ function CapsView({ season }) {
   )
   return (
     <div className="sn-caps">
-      {board('Orange Cap', 'run scorers', '#FF8A1F', orange, x => x.runs)}
+      {board('Orange Cap', 'run scorers', '#ff8a1f', orange, x => x.runs)}
       {board('Purple Cap', 'wicket takers', '#A978FF', purple, x => x.wkts)}
     </div>
   )
@@ -360,9 +360,9 @@ function SeasonOver({ season, rec, onNewSeason }) {
   const wonAll = season.champion
   return (
     <section className={`over ${perfect ? 'perfect' : wonAll ? 'champ' : ''}`}>
-      {wonAll && <Burst color={perfect ? '#FFD23F' : '#FF8A1F'} tier={3} />}
+      {wonAll && <Burst color={perfect ? '#FFD23F' : '#ff3b79'} tier={3} />}
       {wonAll && <div className="over-rays" aria-hidden="true" />}
-      {wonAll && <div className="over-conf" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ '--l': `${(i * 37) % 100}%`, '--c': ['#FFD23F', '#FF8A1F', '#B8F23C', '#2EC5FF', '#F6F7FF'][i % 5], '--d': `${-((i * 53) % 60) / 10}s`, '--t': `${4 + (i % 5) * .7}s` }} />)}</div>}
+      {wonAll && <div className="over-conf" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ '--l': `${(i * 37) % 100}%`, '--c': ['#FFD23F', '#ff3b79', '#6ede9d', '#2EC5FF', '#fafbfb'][i % 5], '--d': `${-((i * 53) % 60) / 10}s`, '--t': `${4 + (i % 5) * .7}s` }} />)}</div>}
       <Icon name={perfect ? 'crown' : 'trophy'} className="over-ic" />
       <h2 className="ui-display">{perfect ? 'Perfect season' : wonAll ? `${mode} champions` : 'Season over'}</h2>
       <div className="ui-num over-rec"><CountUp to={rec.w} ms={1100} delay={250} />-{rec.l}</div>

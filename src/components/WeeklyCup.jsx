@@ -31,13 +31,13 @@ const MODES = ['ipl', 'odi-wc', 't20-wc']
 
 // ─── Shared UI ────────────────────────────────────────────────────────────────
 const Card = ({ children, style }) => (
-  <div style={{ background: 'rgba(18,26,69,0.72)', border: '1.5px solid rgba(255,255,255,0.11)', borderRadius: '1rem', padding: '1.25rem', ...style }}>
+  <div style={{ background: 'rgba(24, 51, 42,0.72)', border: '1.5px solid rgba(255,255,255,0.11)', borderRadius: '1rem', padding: '1.25rem', ...style }}>
     {children}
   </div>
 )
 const PrimaryBtn = ({ onClick, disabled, children, style }) => (
   <button onClick={onClick} disabled={disabled} style={{
-    padding: '0.75rem 1.5rem', background: disabled ? 'rgba(255,255,255,0.07)' : 'linear-gradient(135deg,#FF8A1F,#9b0e24)',
+    padding: '0.75rem 1.5rem', background: disabled ? 'rgba(255,255,255,0.07)' : 'linear-gradient(135deg,#ff3b79,#9b280e)',
     color: disabled ? 'rgba(255,255,255,0.3)' : '#fff', border: 'none', borderRadius: '0.625rem',
     fontSize: '0.9rem', fontWeight: 800, cursor: disabled ? 'default' : 'pointer', ...style,
   }}>{children}</button>
@@ -50,18 +50,18 @@ const GhostBtn = ({ onClick, children, style }) => (
 )
 
 function stageLabel(r) {
-  if (r.ipl_outcome === 'Champion') return '🏆 Champion'
-  if (r.ipl_outcome === 'Finalist') return '🥈 Finalist'
+  if (r.ipl_outcome === 'Champion') return 'Champion'
+  if (r.ipl_outcome === 'Finalist') return 'Finalist'
   if (r.ipl_outcome) return r.ipl_outcome
   if (r.stage_reached) return r.stage_reached
   return `${r.wins}W-${r.losses}L`
 }
 
 function Rank({ n }) {
-  if (n === 1) return <span style={{ fontSize: '1rem' }}>🥇</span>
-  if (n === 2) return <span style={{ fontSize: '1rem' }}>🥈</span>
-  if (n === 3) return <span style={{ fontSize: '1rem' }}>🥉</span>
-  return <span style={{ fontWeight: 800, color: '#A9B3E3', fontSize: '0.78rem' }}>#{n}</span>
+  if (n === 1) return <span style={{ fontSize: '1rem' }}></span>
+  if (n === 2) return <span style={{ fontSize: '1rem' }}></span>
+  if (n === 3) return <span style={{ fontSize: '1rem' }}></span>
+  return <span style={{ fontWeight: 800, color: '#c0ccc6', fontSize: '0.78rem' }}>#{n}</span>
 }
 
 // ─── Main component ────────────────────────────────────────────────────────────
@@ -125,8 +125,8 @@ export default function WeeklyCup({ user, onStartSeason, onHome }) {
       <div style={{ width: '100%', maxWidth: 540 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
           <button onClick={onHome} className="ui-link">Back</button>
-          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>Weekly Cup</div>
-          <div style={{ marginLeft: 'auto', fontSize: '0.78rem', fontWeight: 700, color: '#A3AEE0', padding: '0.2rem 0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '0.35rem' }}>{weekKey}</div>
+          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#c0ccc6', textTransform: 'none', letterSpacing: 0 }}>Weekly Cup</div>
+          <div style={{ marginLeft: 'auto', fontSize: '0.78rem', fontWeight: 700, color: '#bbc8c2', padding: '0.2rem 0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '0.35rem' }}>{weekKey}</div>
         </div>
         {content}
       </div>
@@ -138,7 +138,7 @@ export default function WeeklyCup({ user, onStartSeason, onHome }) {
   return wrap(<>
     <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
       <div style={{ fontSize: window.innerWidth <= 640 ? '1.8rem' : '2.2rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.25rem' }}>Weekly Cup</div>
-      <div style={{ fontSize: '0.82rem', color: '#A9B3E3' }}>Global leaderboard — new week, fresh start. Anyone can play.</div>
+      <div style={{ fontSize: '0.82rem', color: '#c0ccc6' }}>Global leaderboard — new week, fresh start. Anyone can play.</div>
     </div>
 
     {/* Play section */}
@@ -146,19 +146,19 @@ export default function WeeklyCup({ user, onStartSeason, onHome }) {
       <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text)', marginBottom: '0.75rem' }}>Play This Week</div>
 
       <div style={{ marginBottom: '0.625rem' }}>
-        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.35rem' }}>Your name</div>
+        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#c0ccc6', textTransform: 'none', letterSpacing: 0, marginBottom: '0.35rem' }}>Your name</div>
         <input value={nameInput} onChange={e => setNameInput(e.target.value)} placeholder="e.g. Aryaman" maxLength={24}
           style={{ width: '100%', padding: '0.5rem 0.75rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '0.5rem', color: 'var(--text)', fontSize: '0.88rem', fontWeight: 700, outline: 'none', boxSizing: 'border-box' }} />
       </div>
 
       <div style={{ marginBottom: '0.75rem' }}>
-        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.35rem' }}>Mode</div>
+        <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#c0ccc6', textTransform: 'none', letterSpacing: 0, marginBottom: '0.35rem' }}>Mode</div>
         <div style={{ display: 'flex', gap: '0.4rem' }}>
           {MODES.map(m => (
             <button key={m} onClick={() => setSelectedMode(m)}
               style={{
-                flex: 1, padding: '0.45rem 0.25rem', borderRadius: '0.5rem', border: `1.5px solid ${selectedMode === m ? '#FF8A1F' : 'rgba(255,255,255,0.1)'}`,
-                background: selectedMode === m ? 'rgba(255,138,31,0.1)' : 'rgba(255,255,255,0.03)',
+                flex: 1, padding: '0.45rem 0.25rem', borderRadius: '0.5rem', border: `1.5px solid ${selectedMode === m ? '#ff3b79' : 'rgba(255,255,255,0.1)'}`,
+                background: selectedMode === m ? 'rgba(255, 59, 121,0.1)' : 'rgba(255,255,255,0.03)',
                 color: selectedMode === m ? '#fff' : 'rgba(255,255,255,0.5)', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer',
               }}>
               {MODE_LABELS[m]}
@@ -169,10 +169,10 @@ export default function WeeklyCup({ user, onStartSeason, onHome }) {
 
       {myEntry ? (
         <div style={{ marginBottom: '0.625rem' }}>
-          <div style={{ padding: '0.625rem 0.75rem', background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '0.5rem', fontSize: '0.78rem', color: '#B8F23C', fontWeight: 800, marginBottom: '0.5rem' }}>
+          <div style={{ padding: '0.625rem 0.75rem', background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '0.5rem', fontSize: '0.78rem', color: '#6ede9d', fontWeight: 800, marginBottom: '0.5rem' }}>
             ✓ You submitted: {myEntry.wins}W-{myEntry.losses}L ({stageLabel(myEntry)})
           </div>
-          <GhostBtn onClick={handlePlay} disabled={!nameInput.trim()} style={{ width: '100%' }}>🔄 Play Again (replaces your best result)</GhostBtn>
+          <GhostBtn onClick={handlePlay} disabled={!nameInput.trim()} style={{ width: '100%' }}>Play Again (replaces your best result)</GhostBtn>
         </div>
       ) : (
         <PrimaryBtn onClick={handlePlay} disabled={!nameInput.trim()} style={{ width: '100%' }}>
@@ -189,8 +189,8 @@ export default function WeeklyCup({ user, onStartSeason, onHome }) {
           {['all', ...MODES].map(m => (
             <button key={m} onClick={() => setFilterMode(m)}
               style={{
-                padding: '0.2rem 0.45rem', borderRadius: '0.35rem', border: `1px solid ${filterMode === m ? '#FF8A1F' : 'rgba(255,255,255,0.1)'}`,
-                background: filterMode === m ? 'rgba(255,138,31,0.1)' : 'none',
+                padding: '0.2rem 0.45rem', borderRadius: '0.35rem', border: `1px solid ${filterMode === m ? '#ff3b79' : 'rgba(255,255,255,0.1)'}`,
+                background: filterMode === m ? 'rgba(255, 59, 121,0.1)' : 'none',
                 color: filterMode === m ? '#fff' : 'rgba(255,255,255,0.4)', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer',
               }}>
               {m === 'all' ? 'All' : MODE_LABELS[m].split(' ')[0]}
@@ -200,10 +200,10 @@ export default function WeeklyCup({ user, onStartSeason, onHome }) {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '2rem', color: '#A3AEE0', fontSize: '0.82rem' }}>Loading…</div>
+        <div style={{ textAlign: 'center', padding: '2rem', color: '#bbc8c2', fontSize: '0.82rem' }}>Loading…</div>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '2rem', color: '#A3AEE0', fontSize: '0.82rem' }}>
-          No entries yet this week. Be the first! 🏆
+        <div style={{ textAlign: 'center', padding: '2rem', color: '#bbc8c2', fontSize: '0.82rem' }}>
+          No entries yet this week. Be the first! 
         </div>
       ) : (
         filtered
@@ -216,8 +216,8 @@ export default function WeeklyCup({ user, onStartSeason, onHome }) {
             <div key={entry.id ?? entry.player_id + entry.mode} style={{
               display: 'flex', alignItems: 'center', gap: '0.625rem',
               padding: '0.5rem 0.625rem', marginBottom: '0.3rem',
-              background: entry.player_id === myId ? 'rgba(255,138,31,0.07)' : 'rgba(255,255,255,0.025)',
-              border: `1px solid ${entry.player_id === myId ? 'rgba(255,138,31,0.2)' : 'rgba(255,255,255,0.06)'}`,
+              background: entry.player_id === myId ? 'rgba(255, 59, 121,0.07)' : 'rgba(255,255,255,0.025)',
+              border: `1px solid ${entry.player_id === myId ? 'rgba(255, 59, 121,0.2)' : 'rgba(255,255,255,0.06)'}`,
               borderRadius: '0.5rem',
             }}>
               <div style={{ width: 26, textAlign: 'center', flexShrink: 0 }}><Rank n={idx + 1} /></div>
@@ -225,13 +225,13 @@ export default function WeeklyCup({ user, onStartSeason, onHome }) {
                 <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {entry.display_name}{entry.player_id === myId ? ' ★' : ''}
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
+                <div style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>
                   {MODE_LABELS[entry.mode] ?? entry.mode} · {stageLabel(entry)}
                 </div>
               </div>
               <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#B8F23C' }}>{entry.wins}W</div>
-                <div style={{ fontSize: '0.78rem', color: '#A3AEE0' }}>{entry.losses}L</div>
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#6ede9d' }}>{entry.wins}W</div>
+                <div style={{ fontSize: '0.78rem', color: '#bbc8c2' }}>{entry.losses}L</div>
               </div>
             </div>
           ))

@@ -32,5 +32,5 @@ const Changed = ({ fx = {} }) => { const p = PERKS.find(x => x.id === fx.perk), 
 export function Choice({ d, c, onPick }) {
   const [did, setDid] = useState(null), menu = useContext(Tools)
   if (did) return <Cine lines={[did.say || ['n', 'There is no taking it back.', 0, '', 'me']]} c={c} bg="night" note={<Changed fx={did.fx} />} onDone={() => onPick(did)} />
-  return <div className="st-scene cr-cine cr-choice night"><div className="cr-tools"><button className="ui-link" onClick={menu}>Menu</button></div><Face who={d.who} c={c} /><div className="cr-opts"><Face who={d.who} c={c} inset /><h2>{say(d.q, c)}</h2>{d.o.map((q, i) => <button key={q.l} className="st-opt" style={{ '--c': ['#ff8a1f', '#2ec5ff', '#b8f23c'][i] }} onClick={() => { audio.play('ui_confirm'); setDid(q) }}><b>{q.l}</b><span>{q.d}</span></button>)}<p>This will follow you.</p></div></div>
+  return <div className="st-scene cr-cine cr-choice night"><div className="cr-tools"><button className="ui-link" onClick={menu}>Menu</button></div><Face who={d.who} c={c} /><div className="cr-opts"><Face who={d.who} c={c} inset /><h2>{say(d.q, c)}</h2>{d.o.map((q, i) => <button key={q.l} className="st-opt" style={{ '--c': ['#ff3b79', '#2ec5ff', '#6ede9d'][i] }} onClick={() => { audio.play('ui_confirm'); setDid(q) }}><b>{q.l}</b><span>{q.d}</span></button>)}<p>This will follow you.</p></div></div>
 }

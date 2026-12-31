@@ -38,7 +38,7 @@ const EVENTS = [
     id: 'team-raid',
     icon: '🎯',
     label: 'Team Raid',
-    color: '#FF8A1F',
+    color: '#ff3b79',
     desc: 'You raid a rival squad. A quality player (85+) spins in — your weakest of that role exits.',
     replaceTarget: 'weakest',
     minRating: 85,
@@ -47,7 +47,7 @@ const EVENTS = [
     id: 'headhunt',
     icon: '🦅',
     label: 'Headhunt',
-    color: '#f97316',
+    color: '#fa3171',
     desc: 'Your scouts secure elite talent (82+). An exceptional player arrives — weakest of that role leaves.',
     replaceTarget: 'weakest',
     minRating: 82,
@@ -75,7 +75,7 @@ const EVENTS = [
     id: 'wildcard',
     icon: '🎲',
     label: 'Wildcard',
-    color: '#B8F23C',
+    color: '#6ede9d',
     desc: 'Complete chaos — anyone can spin in, any rating. Your weakest of that same role exits.',
     replaceTarget: 'weakest',
   },
@@ -112,7 +112,7 @@ const EVENTS = [
     id: 'best-is-lost',
     icon: '💔',
     label: 'Best is Lost',
-    color: '#FF5C7A',
+    color: '#ff7a5c',
     desc: 'Your highest-rated player walks out. A replacement (max 80) of the same role spins in.',
     replaceTarget: 'best',
     maxRating: 80,
@@ -345,7 +345,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
               <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.4rem' }}>
                 Impact Sub Window
               </div>
-              <div style={{ fontSize: '0.82rem', color: '#A9B3E3', lineHeight: 1.6 }}>
+              <div style={{ fontSize: '0.82rem', color: '#c0ccc6', lineHeight: 1.6 }}>
                 The transfer window is open before the playoffs. Spin the wheel — fate decides who comes in and who goes out.
               </div>
             </div>
@@ -353,7 +353,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
               onClick={spinEvent}
               style={{
                 width: '100%', padding: '0.9rem',
-                background: 'linear-gradient(135deg, #FFD23F, #d97706)',
+                background: 'linear-gradient(135deg, #FFD23F, #f40752)',
                 color: '#fff', border: 'none', borderRadius: '0.625rem',
                 fontSize: '1rem', fontWeight: 800, cursor: 'pointer',
                 marginBottom: '0.625rem',
@@ -365,7 +365,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
               onClick={onSkip}
               style={{
                 width: '100%', padding: '0.65rem',
-                background: 'transparent', color: '#A9B3E3',
+                background: 'transparent', color: '#c0ccc6',
                 border: '1px solid var(--border)', borderRadius: '0.625rem',
                 fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer',
               }}
@@ -401,7 +401,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
                 {displayed?.label ?? '—'}
               </div>
               {phase === 'event-landed' && displayed?.desc && (
-                <div style={{ fontSize: '0.78rem', color: '#C3CBF2', marginTop: '0.5rem', lineHeight: 1.5, animation: 'fade-in 0.3s ease both' }}>
+                <div style={{ fontSize: '0.78rem', color: '#d5e0da', marginTop: '0.5rem', lineHeight: 1.5, animation: 'fade-in 0.3s ease both' }}>
                   {displayed.desc}
                 </div>
               )}
@@ -422,7 +422,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
             )}
 
             {isEventSpinning && (
-              <div style={{ textAlign: 'center', color: '#A3AEE0', fontSize: '0.8rem', fontWeight: 700 }}>Spinning…</div>
+              <div style={{ textAlign: 'center', color: '#bbc8c2', fontSize: '0.8rem', fontWeight: 700 }}>Spinning…</div>
             )}
           </>
         )}
@@ -431,11 +431,11 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
         {(phase === 'player-spin' || phase === 'player-landed') && (
           <>
             <div style={{ textAlign: 'center', marginBottom: '0.875rem' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.2rem 0.75rem', background: (eventEntry?.color ?? '#FF8A1F') + '22', border: `1px solid ${(eventEntry?.color ?? '#FF8A1F')}44`, borderRadius: '999px', marginBottom: '0.5rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.2rem 0.75rem', background: (eventEntry?.color ?? '#ff3b79') + '22', border: `1px solid ${(eventEntry?.color ?? '#ff3b79')}44`, borderRadius: '999px', marginBottom: '0.5rem' }}>
                 <span>{eventEntry?.icon}</span>
-                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: eventEntry?.color ?? '#FF8A1F' }}>{eventEntry?.label}</span>
+                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: eventEntry?.color ?? '#ff3b79' }}>{eventEntry?.label}</span>
               </div>
-              <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>Spinning for your replacement player…</div>
+              <div style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>Spinning for your replacement player…</div>
             </div>
 
             {/* Player reel */}
@@ -450,7 +450,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
                 <div style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--text)', filter: isPlayerSpinning ? 'blur(1.5px)' : 'none', transition: 'filter 0.08s' }}>
                   {displayedPlayer?.name ?? '—'}
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginTop: '0.2rem', filter: isPlayerSpinning ? 'blur(1px)' : 'none', transition: 'filter 0.08s' }}>
+                <div style={{ fontSize: '0.78rem', color: '#c0ccc6', marginTop: '0.2rem', filter: isPlayerSpinning ? 'blur(1px)' : 'none', transition: 'filter 0.08s' }}>
                   {displayedPlayer ? `${displayedPlayer.nationality} · ${displayedPlayer.role}` : '—'}
                 </div>
               </div>
@@ -464,22 +464,22 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
             {/* Who goes out */}
             {phase === 'player-landed' && outgoing && (
               <div style={{ marginBottom: '1.25rem', padding: '0.75rem 1rem', background: 'var(--loss-bg)', border: '1px solid var(--loss-border)', borderRadius: '0.625rem', animation: 'fade-in 0.3s ease both' }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#FF5C7A', textTransform: 'none', letterSpacing: 0, marginBottom: '0.2rem' }}>Out</div>
+                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#ff7a5c', textTransform: 'none', letterSpacing: 0, marginBottom: '0.2rem' }}>Out</div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
                     <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#f87171' }}>{outgoing.name}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>{outgoing.nationality} · {outgoing.role}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>{outgoing.nationality} · {outgoing.role}</div>
                   </div>
-                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#FF5C7A' }}>{showRating(outgoing)}</div>
+                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#ff7a5c' }}>{showRating(outgoing)}</div>
                 </div>
-                <div style={{ borderTop: '1px solid #FF5C7A22', margin: '0.5rem 0' }} />
-                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#B8F23C', textTransform: 'none', letterSpacing: 0, marginBottom: '0.2rem' }}>In</div>
+                <div style={{ borderTop: '1px solid #ff7a5c22', margin: '0.5rem 0' }} />
+                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#6ede9d', textTransform: 'none', letterSpacing: 0, marginBottom: '0.2rem' }}>In</div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
                     <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#86efac' }}>{playerEntry?.name}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>{playerEntry?.nationality} · {playerEntry?.role}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>{playerEntry?.nationality} · {playerEntry?.role}</div>
                   </div>
-                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#B8F23C' }}>{showRating(playerEntry)}</div>
+                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#6ede9d' }}>{showRating(playerEntry)}</div>
                 </div>
               </div>
             )}
@@ -488,7 +488,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
             {phase === 'player-landed' && playerEntry?._isIcon && (
               <div style={{
                 marginBottom: '1rem', padding: '0.75rem 1rem',
-                background: 'linear-gradient(135deg, #78350f22, #92400e22)',
+                background: 'linear-gradient(135deg, #780f3022, #920e3822)',
                 border: '2px solid #FFD23F66',
                 borderRadius: '0.75rem',
                 textAlign: 'center',
@@ -498,7 +498,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
                 <div style={{ fontSize: '0.78rem', fontWeight: 900, color: '#FFD23F', textTransform: 'none', letterSpacing: 0 }}>
                   LEGEND APPEARED
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#C3CBF2', marginTop: '0.25rem' }}>
+                <div style={{ fontSize: '0.78rem', color: '#d5e0da', marginTop: '0.25rem' }}>
                   A once-in-a-lifetime signing. This player will be remembered.
                 </div>
               </div>
@@ -510,8 +510,8 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
                 style={{
                   width: '100%', padding: '0.875rem',
                   background: playerEntry?._isIcon
-                    ? 'linear-gradient(135deg, #FFD23F, #d97706)'
-                    : 'linear-gradient(135deg, #B8F23C, #16a34a)',
+                    ? 'linear-gradient(135deg, #FFD23F, #f40752)'
+                    : 'linear-gradient(135deg, #6ede9d, #16a34a)',
                   color: 'var(--bg)', border: 'none', borderRadius: '0.625rem',
                   fontSize: '0.95rem', fontWeight: 800, cursor: 'pointer',
                 }}
@@ -521,7 +521,7 @@ export default function ImpactSub({ team, mode, ratingType = 'season', onComplet
             )}
 
             {isPlayerSpinning && (
-              <div style={{ textAlign: 'center', color: '#A3AEE0', fontSize: '0.8rem', fontWeight: 700 }}>Spinning…</div>
+              <div style={{ textAlign: 'center', color: '#bbc8c2', fontSize: '0.8rem', fontWeight: 700 }}>Spinning…</div>
             )}
           </>
         )}

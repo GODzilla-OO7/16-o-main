@@ -153,7 +153,7 @@ function tiles() {   // bumps that repeat: knitted cloth in the first two channe
   const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t
 }
 // ── Kit ──────────────────────────────────────────────────────────────────
-const kits = new Map(), FT = 'italic 900 ', FF = 'px "Barlow Condensed", Impact, sans-serif'
+const kits = new Map(), FT = '900 ', FF = 'px "Night", Impact, sans-serif'
 function kitTex(kit, plain) {   // front above, back below, 1.2 pixels a millimetre
   const key = JSON.stringify(kit) + plain; if (kits.has(key)) return kits.get(key); const W = 1024, c = canvas(W, W), x = c.getContext('2d'), X = m => (m + .42) / .84 * W, Y = m => (1.58 - m) / .70 * 512, c1 = rgb(kit.c1)
   const old = canvas(512, 512), g = old.getContext('2d'); if (plain) { g.fillStyle = kit.c1; g.fillRect(0, 0, 512, 512) } else pattern(g, 512, kit)

@@ -10,7 +10,7 @@ export async function loadCast() {
 }
 function loadOld() {
   return loading ??= (async () => {
-    const [ab, m, ao, nm] = await Promise.all([fetch('/3d/cricketer.bin').then(r => { if (!r.ok) throw new Error('cricketer.bin ' + r.status); return r.arrayBuffer() }), img('/3d/face_masks.webp'), img('/3d/kit_ao.webp'), img('/3d/kit_normal.webp'), document.fonts?.load?.('italic 900 40px "Barlow Condensed"').catch(() => 0)])
+    const [ab, m, ao, nm] = await Promise.all([fetch('/3d/cricketer.bin').then(r => { if (!r.ok) throw new Error('cricketer.bin ' + r.status); return r.arrayBuffer() }), img('/3d/face_masks.webp'), img('/3d/kit_ao.webp'), img('/3d/kit_normal.webp'), document.fonts?.load?.('900 40px "Night"').catch(() => 0)])
     let u = new Uint8Array(ab); if (u[0] === 0x1f && u[1] === 0x8b) u = gunzipSync(u)
     const n = new DataView(u.buffer, u.byteOffset).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), base = u.slice(4 + n).buffer
     D = { H, a: (T, [o, c]) => new T(base, o, c) }; setMasks(m, ao)
@@ -58,7 +58,7 @@ function buildBat() {
 function batMaterial(kit, mirror) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 256, 0); l.addColorStop(0, '#e9c88f'); l.addColorStop(.5, '#f5dcae'); l.addColorStop(1, '#ddb679'); g.fillStyle = l; g.fillRect(0, 0, 256, 512)
   g.globalAlpha = .16; g.strokeStyle = '#8a5a26'; for (let i = 0; i < 22; i++) { g.beginPath(); g.moveTo(i * 12 + 3, 0); g.bezierCurveTo(i * 12 + 8, 170, i * 12 - 4, 340, i * 12 + 4, 512); g.stroke() } g.globalAlpha = 1
-  for (const x of [77, 179]) { g.save(); g.translate(x, 0); g.fillStyle = kit.c1; g.beginPath(); g.moveTo(-46, 70); g.lineTo(46, 40); g.lineTo(46, 190); g.lineTo(-46, 235); g.fill(); g.fillStyle = kit.c2; g.beginPath(); g.moveTo(-46, 245); g.lineTo(46, 200); g.lineTo(46, 216); g.lineTo(-46, 262); g.fill(); g.translate(0, 135); g.rotate(-Math.PI / 2); g.scale(1, mirror ? -1 : 1); g.fillStyle = '#fff'; g.font = 'italic 900 66px "Barlow Condensed", Impact'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('16-0', 0, 0); g.restore() }
+  for (const x of [77, 179]) { g.save(); g.translate(x, 0); g.fillStyle = kit.c1; g.beginPath(); g.moveTo(-46, 70); g.lineTo(46, 40); g.lineTo(46, 190); g.lineTo(-46, 235); g.fill(); g.fillStyle = kit.c2; g.beginPath(); g.moveTo(-46, 245); g.lineTo(46, 200); g.lineTo(46, 216); g.lineTo(-46, 262); g.fill(); g.translate(0, 135); g.rotate(-Math.PI / 2); g.scale(1, mirror ? -1 : 1); g.fillStyle = '#fff'; g.font = '900 66px "Night", Impact'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('16-0', 0, 0); g.restore() }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.ClampToEdgeWrapping; return new THREE.MeshStandardMaterial({ map: t, roughness: .5 })
 }
 // Soft rim light so players separate from the stands at night.

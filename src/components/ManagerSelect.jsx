@@ -18,15 +18,15 @@ function scaleDisplay(v) { return Math.max(1, Math.min(99, Math.round(v * 0.88 +
 function getPredictedRank(str, mode) {
   if (mode === 'ipl') {
     if (str >= 85) return { pos: '1st–2nd',  label: 'Champions contender', color: '#FFD23F' }
-    if (str >= 80) return { pos: 'Top 4',    label: 'Playoff favourite',   color: '#FF8A1F' }
-    if (str >= 75) return { pos: '5th–6th',  label: 'On the bubble',       color: '#FF8A1F' }
-    if (str >= 68) return { pos: '7th–8th',  label: 'Mid-table side',      color: '#C9D1F5' }
-    return               { pos: 'Bottom 3',  label: 'Uphill battle',        color: '#FF4D6D' }
+    if (str >= 80) return { pos: 'Top 4',    label: 'Playoff favourite',   color: '#ff3b79' }
+    if (str >= 75) return { pos: '5th–6th',  label: 'On the bubble',       color: '#ff3b79' }
+    if (str >= 68) return { pos: '7th–8th',  label: 'Mid-table side',      color: '#dae4df' }
+    return               { pos: 'Bottom 3',  label: 'Uphill battle',        color: '#ff6e4d' }
   }
   if (str >= 84) return { pos: 'Champions',     label: 'Tournament favourite', color: '#FFD23F' }
-  if (str >= 78) return { pos: 'Semi-final',    label: 'Deep run expected',    color: '#FF8A1F' }
-  if (str >= 70) return { pos: 'Quarter-final', label: 'Competitive side',     color: '#FF8A1F' }
-  return               { pos: 'Group stage',    label: 'Underdog story',        color: '#C9D1F5' }
+  if (str >= 78) return { pos: 'Semi-final',    label: 'Deep run expected',    color: '#ff3b79' }
+  if (str >= 70) return { pos: 'Quarter-final', label: 'Competitive side',     color: '#ff3b79' }
+  return               { pos: 'Group stage',    label: 'Underdog story',        color: '#dae4df' }
 }
 
 function getStoryPrediction(team, manager, mode, str) {
@@ -151,7 +151,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
     <div style={{
       position: 'relative',
       background: 'var(--card)',
-      border: `2px solid ${phase === 'landed' ? '#FF8A1F66' : 'var(--card-border)'}`,
+      border: `2px solid ${phase === 'landed' ? '#ff3b7966' : 'var(--card-border)'}`,
       borderRadius: '1.25rem',
       overflow: 'hidden',
       marginBottom: '1rem',
@@ -160,7 +160,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
       alignItems: 'center', justifyContent: 'center',
       padding: '1.75rem 1.5rem',
       transition: 'border-color 0.3s, box-shadow 0.3s',
-      boxShadow: phase === 'landed' ? '0 0 40px #FF8A1F18' : 'none',
+      boxShadow: phase === 'landed' ? '0 0 40px #ff3b7918' : 'none',
     }}>
       {isSpinning && (
         <>
@@ -174,14 +174,14 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
           <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.2rem', letterSpacing: '-0.02em' }}>
             {displayed.name}
           </div>
-          <div style={{ fontSize: '0.86rem', color: '#9AA5D9', marginBottom: phase === 'landed' ? '0.75rem' : 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+          <div style={{ fontSize: '0.86rem', color: '#b3c0ba', marginBottom: phase === 'landed' ? '0.75rem' : 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
             {displayed.nationality}, {displayed.style}
             {isDisplayedWCWinner && <span style={{ fontSize: '0.8rem', padding: '0.1rem 0.35rem', background: '#FFD23F22', border: '1px solid #FFD23F55', borderRadius: '999px', color: '#FFD23F', fontWeight: 800 }}>{getSpinChipLabel(mode)}</span>}
           </div>
           {phase === 'landed' && landed && (
             <div style={{ animation: 'fade-in 0.3s ease both' }}>
               <Burst color={isWCWinner ? '#FFD23F' : '#2EC5FF'} tier={isWCWinner ? 2 : 0} y="50%" />
-              <div style={{ fontSize: '0.875rem', color: '#C9D1F5', lineHeight: 1.5, marginBottom: '0.625rem', maxWidth: 280, margin: '0 auto 0.625rem' }}>
+              <div style={{ fontSize: '0.875rem', color: '#dae4df', lineHeight: 1.5, marginBottom: '0.625rem', maxWidth: 280, margin: '0 auto 0.625rem' }}>
                 {landed.description}
               </div>
               {isWCWinner && (
@@ -207,14 +207,14 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
       borderRadius: '0.75rem', padding: '1.1rem 1.25rem',
       marginBottom: '1rem', animation: 'fade-in 0.4s ease both',
     }}>
-      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#FF8A1F', marginBottom: '0.4rem' }}>
+      <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#ff3b79', marginBottom: '0.4rem' }}>
         Season outlook
       </div>
-      <p style={{ fontSize: '0.97rem', color: 'var(--muted)', lineHeight: 1.6, margin: '0 0 0.75rem', fontStyle: 'italic' }}>
+      <p style={{ fontSize: '0.97rem', color: 'var(--muted)', lineHeight: 1.6, margin: '0 0 0.75rem', fontStyle: 'normal' }}>
         {storyData.narrative}
       </p>
       <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.625rem', textAlign: 'center' }}>
-        <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#9AA5D9', marginBottom: '0.25rem' }}>
+        <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#b3c0ba', marginBottom: '0.25rem' }}>
           Predicted Finish
         </div>
         <div style={{ fontSize: '1.6rem', fontWeight: 900, color: storyData.predictedColor, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
@@ -227,7 +227,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
   const fullPageButtons = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', alignItems: 'center' }}>
       {isSpinning ? (
-        <div style={{ width: '100%', padding: '0.875rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: '0.75rem', textAlign: 'center', color: '#9AA5D9', fontSize: '0.875rem', fontWeight: 700 }}>
+        <div style={{ width: '100%', padding: '0.875rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: '0.75rem', textAlign: 'center', color: '#b3c0ba', fontSize: '0.875rem', fontWeight: 700 }}>
           Spinning…
         </div>
       ) : phase === 'landed' ? (
@@ -242,7 +242,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
           onClick={spin}
           className="sx sx-btn"
         >
-          SPIN FOR COACH
+          Spin for a coach
         </button>
       )}
       <button
@@ -268,11 +268,11 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
                 {landed.name}
                 {isWCWinner && <span style={{ fontSize: '0.78rem', padding: '0.1rem 0.3rem', background: '#FFD23F22', border: '1px solid #FFD23F55', borderRadius: '999px', color: '#FFD23F', fontWeight: 800 }}>Winner</span>}
               </div>
-              <div style={{ fontSize: '0.82rem', color: '#9AA5D9' }}>{landed.nationality}, {landed.style}</div>
+              <div style={{ fontSize: '0.82rem', color: '#b3c0ba' }}>{landed.nationality}, {landed.style}</div>
             </div>
-            <span style={{ fontSize: '0.9rem', color: '#FF8A1F', fontWeight: 800, flexShrink: 0 }}><Icon name="check" /></span>
+            <span style={{ fontSize: '0.9rem', color: '#ff3b79', fontWeight: 800, flexShrink: 0 }}><Icon name="check" /></span>
           </div>
-          <div style={{ marginTop: '0.5rem', fontSize: '0.85rem', color: '#C9D1F5', lineHeight: 1.5 }}>
+          <div style={{ marginTop: '0.5rem', fontSize: '0.85rem', color: '#dae4df', lineHeight: 1.5 }}>
             {shortDesc}
           </div>
         </div>
@@ -280,7 +280,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
     }
 
     return (
-      <div style={{ background: 'var(--panel)', borderTop: '2px solid rgba(150,170,255,.38)', borderRadius: 4, padding: '0.75rem 0.875rem', animation: 'fade-in 0.3s ease both' }}>
+      <div style={{ background: 'var(--panel)', borderTop: '2px solid rgba(191, 214, 203,.38)', borderRadius: 4, padding: '0.75rem 0.875rem', animation: 'fade-in 0.3s ease both' }}>
         <div className="ui-title" style={{ marginBottom: '0.7rem' }}>
           Your coach
         </div>
@@ -289,7 +289,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
         <div style={{
           position: 'relative',
           background: 'var(--bg)',
-          border: `1.5px solid ${phase === 'landed' ? '#FF8A1F66' : 'var(--border2)'}`,
+          border: `1.5px solid ${phase === 'landed' ? '#ff3b7966' : 'var(--border2)'}`,
           borderRadius: '0.625rem',
           overflow: 'hidden',
           marginBottom: '0.625rem',
@@ -306,7 +306,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
             <div style={{ fontSize: '0.97rem', fontWeight: 900, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', filter: isSpinning ? 'blur(1px)' : 'none', transition: 'filter 0.08s' }}>
               {displayed?.name ?? '—'}
             </div>
-            <div style={{ fontSize: '0.8rem', color: '#9AA5D9', filter: isSpinning ? 'blur(1px)' : 'none', transition: 'filter 0.08s' }}>
+            <div style={{ fontSize: '0.8rem', color: '#b3c0ba', filter: isSpinning ? 'blur(1px)' : 'none', transition: 'filter 0.08s' }}>
               {displayed ? `${displayed.nationality}, ${displayed.style}` : '—'}
               {isDisplayedWCWinner && <span style={{ marginLeft: '0.3rem', color: '#FFD23F' }}>Winner</span>}
             </div>
@@ -316,7 +316,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
         {/* Landed coach brief description */}
         {phase === 'landed' && landed && <Burst color={isWCWinner ? '#FFD23F' : '#2EC5FF'} tier={isWCWinner ? 2 : 0} y="60%" />}
         {phase === 'landed' && landed && (
-          <div style={{ fontSize: '0.85rem', color: '#C9D1F5', lineHeight: 1.45, marginBottom: '0.625rem', animation: 'fade-in 0.3s ease both' }}>
+          <div style={{ fontSize: '0.85rem', color: '#dae4df', lineHeight: 1.45, marginBottom: '0.625rem', animation: 'fade-in 0.3s ease both' }}>
             {landed.description?.split(/[.!]/).filter(Boolean)[0]}.
             {isWCWinner && <span style={{ color: '#FFD23F', fontWeight: 700 }}> {getWCChipLabel(mode, landed)}.</span>}
           </div>
@@ -325,7 +325,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
         {/* Buttons */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
           {isSpinning ? (
-            <div style={{ padding: '0.6rem', background: 'transparent', border: '1px solid var(--border2)', borderRadius: '0.5rem', textAlign: 'center', color: '#9AA5D9', fontSize: '0.92rem', fontWeight: 700 }}>
+            <div style={{ padding: '0.6rem', background: 'transparent', border: '1px solid var(--border2)', borderRadius: '0.5rem', textAlign: 'center', color: '#b3c0ba', fontSize: '0.92rem', fontWeight: 700 }}>
               Spinning…
             </div>
           ) : phase === 'landed' ? (
@@ -340,7 +340,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
               onClick={spin}
           className="sx sx-btn"
             >
-              SPIN FOR COACH
+              Spin for a coach
             </button>
           )}
         </div>
@@ -359,7 +359,7 @@ export default function ManagerSelect({ mode, team, onSelect, onBack, inline = f
         </button>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <h1 className="ui-display" style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>Pick your coach</h1>
-          <div style={{ fontSize: '0.85rem', color: '#9AA5D9' }}>
+          <div style={{ fontSize: '0.85rem', color: '#b3c0ba' }}>
             {getSubtitle(mode)}
           </div>
         </div>

@@ -22,8 +22,8 @@ function roleCategory(role) {
 }
 
 const CAT_COLOR = {
-  'Opener': '#FFA04A', 'Top Order': '#FFA04A', 'Mid Order': '#FFA04A',
-  'Keeper': '#FFD23F', 'All-rounder': '#B8F23C', 'Pace': '#FF7A93', 'Spin': '#2EC5FF',
+  'Opener': '#ff6696', 'Top Order': '#ff6696', 'Mid Order': '#ff6696',
+  'Keeper': '#FFD23F', 'All-rounder': '#6ede9d', 'Pace': '#ff927a', 'Spin': '#2EC5FF',
 }
 
 // ─── Spin rarity ─────────────────────────────────────────────────────────
@@ -491,14 +491,14 @@ export default function WheelSpin({
 function BudgetBar({ budget }) {
   if (budget == null) return null
   const pct   = Math.max(0, Math.min(100, (budget / STARTING_BUDGET) * 100))
-  const color = budget < 20 ? '#FF4D6D' : budget < 40 ? '#FFD23F' : '#B8F23C'
+  const color = budget < 20 ? '#ff6e4d' : budget < 40 ? '#FFD23F' : '#6ede9d'
   return (
     <div style={{ width: '100%' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '0.35rem' }}>
         <span style={{ fontSize: '0.9rem', color: 'var(--mute)' }}>{budget < 20 ? 'Purse running low' : 'Purse left'}</span>
         <span><b className="ui-num" style={{ fontSize: '1.5rem', color }}>{fmtCr(budget)}</b> <span style={{ fontSize: '0.85rem', color: 'var(--mute)' }}>of ₹{STARTING_BUDGET}cr</span></span>
       </div>
-      <div style={{ height: 10, background: 'rgba(150,170,255,.16)', borderRadius: 2, overflow: 'hidden', transform: 'skewX(-8deg)' }}>
+      <div style={{ height: 10, background: 'rgba(191, 214, 203,.16)', borderRadius: 2, overflow: 'hidden', transform: 'skewX(-8deg)' }}>
         <div style={{ width: `${pct}%`, height: '100%', background: color, transition: 'width 0.45s cubic-bezier(.16,1,.3,1), background 0.3s' }} />
       </div>
     </div>
@@ -507,12 +507,12 @@ function BudgetBar({ budget }) {
 
 function OverseasTracker({ overseasInTeam, limitReached }) {
   return (
-    <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', color: limitReached ? '#FF8DA2' : 'var(--mute)' }}>
+    <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', color: limitReached ? '#ffa28d' : 'var(--mute)' }}>
       <Icon name="plane" size={16} />
       <span style={{ flex: 1 }}>{limitReached ? 'Overseas places full' : 'Overseas players'}</span>
       <span role="img" aria-label={`${overseasInTeam} of 4`} style={{ display: 'flex', gap: 5 }}>
         {[0, 1, 2, 3].map(i => (
-          <i key={i} style={{ width: 24, height: 12, borderRadius: 2, transform: 'skewX(-8deg)', transition: 'background 0.2s', background: i < overseasInTeam ? (limitReached ? '#FF4D6D' : 'var(--sky)') : 'rgba(150,170,255,.18)' }} />
+          <i key={i} style={{ width: 24, height: 12, borderRadius: 2, transform: 'skewX(-8deg)', transition: 'background 0.2s', background: i < overseasInTeam ? (limitReached ? '#ff6e4d' : 'var(--sky)') : 'rgba(191, 214, 203,.18)' }} />
         ))}
       </span>
     </div>
@@ -529,7 +529,7 @@ const BULBS = (() => {
 })()
 
 function ReelRow({ entry, off }) {
-  if (!entry) return <div className="reel-row off" style={{ '--tc': '#26368F' }} />
+  if (!entry) return <div className="reel-row off" style={{ '--tc': '#326a58' }} />
   return (
     <div className={`reel-row ${off ? 'off' : ''}`} style={{ '--tc': entry.color }}>
       <b>{entry.teamName}</b><span>{extractYear(entry.season)}</span>
@@ -586,7 +586,7 @@ function SpinPhase({ phase, cycleEntry, slotIndex, totalSlots, needs, mustPick, 
       </div>
 
       <button className="spin-btn sx sx-btn" onClick={onSpin} disabled={isSpinning} style={{ maxWidth: 406, minHeight: 72, fontSize: '2.1rem' }}>
-        {isSpinning ? 'Spinning…' : <><Icon name="spin" />SPIN</>}
+        {isSpinning ? 'Spinning…' : <><Icon name="spin" />Spin</>}
       </button>
 
       {(budget != null || (isIPLMode && overseasLimitEnabled)) && (
@@ -622,7 +622,7 @@ function SelectPhase({ entry, players, allDrafted, compositionUnlocked, budgetEx
         }}>
           <Icon name="rupee" size={52} style={{ color: 'var(--crimson)' }} />
           <h2 className="ui-display" style={{ fontSize: '2.2rem' }}>Your purse is empty</h2>
-          <p style={{ color: '#C9D1F5', lineHeight: 1.45, maxWidth: 300, marginBottom: '0.6rem' }}>
+          <p style={{ color: '#dae4df', lineHeight: 1.45, maxWidth: 300, marginBottom: '0.6rem' }}>
             You can’t afford any player left on the wheel. Start the picks again with a full purse, or go back.
           </p>
           <button className="sx sx-btn" onClick={onRetryBidding}><Icon name="spin" />Restart my picks</button>
@@ -635,7 +635,7 @@ function SelectPhase({ entry, players, allDrafted, compositionUnlocked, budgetEx
         <div className="land-rays" aria-hidden="true" />
         <div className="land-team">
           {rarity && <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.4rem', fontWeight: 700, fontSize: '1rem', color: rarity.tier >= 2 ? '#FFE98F' : '#fff' }}><Icon name={rarity.tier >= 3 ? 'crown' : 'bolt'} size={18} />{rarity.label}</div>}
-          <h1 className="ui-display" style={{ fontSize: '2.35rem', textShadow: '0 3px 12px rgba(10,15,44,.5)' }}>{entry.teamName} {year}</h1>
+          <h1 className="ui-display" style={{ fontSize: '2.35rem', textShadow: '0 3px 12px rgba(14, 32, 27,.5)' }}>{entry.teamName} {year}</h1>
         </div>
         {star && (
           <div className="land-star">
@@ -650,10 +650,10 @@ function SelectPhase({ entry, players, allDrafted, compositionUnlocked, budgetEx
 
       <div style={{ display: 'grid', gap: '0.7rem', padding: '0.8rem 1.1rem 0.4rem', background: 'var(--ink-2)' }}>
         {budget != null && <BudgetBar budget={budget} />}
-        {budgetExhausted && <div style={{ fontSize: '0.92rem', color: '#FF8DA2', fontWeight: 600 }}>Purse empty. Only free players are left to you.</div>}
+        {budgetExhausted && <div style={{ fontSize: '0.92rem', color: '#ffa28d', fontWeight: 600 }}>Purse empty. Only free players are left to you.</div>}
         {isIPLMode && overseasLimitEnabled && <OverseasTracker overseasInTeam={overseasInTeam} limitReached={overseasLimitReached} />}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', minHeight: 44 }}>
-          <span style={{ fontSize: '0.95rem', color: compositionUnlocked ? '#FF8DA2' : mustPick ? 'var(--gold)' : '#C9D1F5' }}>
+          <span style={{ fontSize: '0.95rem', color: compositionUnlocked ? '#ffa28d' : mustPick ? 'var(--gold)' : '#dae4df' }}>
             {compositionUnlocked ? 'Nobody fits your open slots, so pick anyone'
               : mustPick ? `You need a ${mustPick.label} this round`
               : `Pick ${slotIndex + 1} of ${totalSlots}: ${count} to choose from`}
@@ -668,7 +668,7 @@ function SelectPhase({ entry, players, allDrafted, compositionUnlocked, budgetEx
       <div style={{ background: 'var(--card)', overflowY: 'auto', overflowX: 'hidden', maxHeight: '58vh' }}>
         {allDrafted ? (
           <div style={{ padding: '2rem 1.25rem', textAlign: 'center' }}>
-            <p style={{ color: '#C9D1F5', marginBottom: '1rem' }}>Everyone from this squad is already in your XI.</p>
+            <p style={{ color: '#dae4df', marginBottom: '1rem' }}>Everyone from this squad is already in your XI.</p>
             {canReroll && <button className="sx sx-btn" onClick={onSpinAgain}><Icon name="spin" />Spin again</button>}
           </div>
         ) : (
@@ -750,11 +750,11 @@ function PlayerRow({ player, index, hardMode, ratingType, mode, isMustPick, isIn
 // ─── Bidding War ──────────────────────────────────────────────────────────────
 
 const RIVAL_FRANCHISES = [
-  { name: 'Mumbai Indians',        color: '#004C97', textColor: '#4d8fd4' },
+  { name: 'Mumbai Indians',        color: '#1d654e', textColor: '#829f90' },
   { name: 'Chennai Super Kings',   color: '#f5a623', textColor: '#f5a623' },
-  { name: 'Royal Challengers',     color: '#C8102E', textColor: '#e84060' },
+  { name: 'Royal Challengers',     color: '#c83210', textColor: '#e85f40' },
   { name: 'Kolkata Knight Riders', color: '#3a225d', textColor: '#9b6fd4' },
-  { name: 'Delhi Capitals',        color: '#004c97', textColor: '#4d8fd4' },
+  { name: 'Delhi Capitals',        color: '#1d654e', textColor: '#829f90' },
   { name: 'Punjab Kings',          color: '#ed1b24' },
   { name: 'Rajasthan Royals',      color: '#ea1a8c' },
   { name: 'Sunrisers Hyderabad',   color: '#f7a721' },
@@ -853,13 +853,13 @@ export function BiddingWarOverlay({ player, basePrice, ratingType, mode = 'ipl',
 
   const displayOvr = displayRating(player, ratingType, mode).overall
   const timerPct   = (timeLeft / TIMER_SECS) * 100
-  const timerColor = timeLeft <= 4 ? '#FF4D6D' : timeLeft <= 8 ? '#FFD23F' : '#B8F23C'
+  const timerColor = timeLeft <= 4 ? '#ff6e4d' : timeLeft <= 8 ? '#FFD23F' : '#6ede9d'
   const showMatchBid = phase === 'bidding' && round >= 2
 
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 9999,
-      background: 'rgba(6,9,30,.9)',
+      background: 'rgba(9, 22, 18,.9)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: '1.5rem',
       animation: 'fade-in 0.2s ease',
@@ -881,7 +881,7 @@ export function BiddingWarOverlay({ player, basePrice, ratingType, mode = 'ipl',
             Bidding war
           </div>
           {phase === 'bidding' && (
-            <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#9AA5D9' }}>
+            <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#b3c0ba' }}>
               Round {round}{round === 3 ? ' (Final)' : ''}
             </div>
           )}
@@ -891,7 +891,7 @@ export function BiddingWarOverlay({ player, basePrice, ratingType, mode = 'ipl',
         {phase === 'bidding' && (
           <div style={{ marginBottom: '0.875rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.2rem' }}>
-              <span style={{ fontSize: '0.86rem', color: '#9AA5D9', fontWeight: 700 }}>Decide in</span>
+              <span style={{ fontSize: '0.86rem', color: '#b3c0ba', fontWeight: 700 }}>Decide in</span>
               <span style={{ fontSize: '0.95rem', fontWeight: 900, color: timerColor }}>{timeLeft}s</span>
             </div>
             <div style={{ height: 4, background: 'rgba(255,255,255,0.12)', borderRadius: 2, overflow: 'hidden' }}>
@@ -909,7 +909,7 @@ export function BiddingWarOverlay({ player, basePrice, ratingType, mode = 'ipl',
         <div style={{ marginBottom: '0.875rem' }}>
           <div className="ui-num" style={{ fontSize: '4.2rem', color: 'var(--gold)' }}><CountUp to={displayOvr} from={40} /></div>
           <div className="ui-display" style={{ fontSize: '1.9rem' }}>{player.name}</div>
-          <div style={{ fontSize: '0.9rem', color: '#9AA5D9' }}>{player.nationality}, {roleName(player.role)}</div>
+          <div style={{ fontSize: '0.9rem', color: '#b3c0ba' }}>{player.nationality}, {roleName(player.role)}</div>
         </div>
 
         {/* Rival chip */}
@@ -927,22 +927,22 @@ export function BiddingWarOverlay({ player, basePrice, ratingType, mode = 'ipl',
 
         {/* Rival's current bid */}
         <div style={{ marginBottom: '1.1rem' }}>
-          <div style={{ fontSize: '0.86rem', color: '#9AA5D9', fontWeight: 700, marginBottom: '0.2rem' }}>
+          <div style={{ fontSize: '0.86rem', color: '#b3c0ba', fontWeight: 700, marginBottom: '0.2rem' }}>
             {phase === 'won' ? 'You signed at' : phase === 'lost' ? 'Final bid' : `${rival.name}'s bid`}
           </div>
           <div style={{
-            fontFamily: 'var(--display)', fontStyle: 'italic', fontSize: '3.2rem', fontWeight: 900, lineHeight: 1,
-            color: phase === 'won' ? '#B8F23C' : phase === 'lost' ? '#FF4D6D' : '#FFD23F',
+            fontFamily: 'var(--display)', fontStyle: 'normal', fontSize: '3.2rem', fontWeight: 900, lineHeight: 1,
+            color: phase === 'won' ? '#6ede9d' : phase === 'lost' ? '#ff6e4d' : '#FFD23F',
           }}>
             {phase === 'won' ? fmtCr(finalBid) : fmtCr(rivalBid)}
           </div>
           {phase === 'bidding' && (
-            <div style={{ fontSize: '0.86rem', color: '#9AA5D9', marginTop: '0.2rem' }}>
+            <div style={{ fontSize: '0.86rem', color: '#b3c0ba', marginTop: '0.2rem' }}>
               Base price: {fmtCr(basePrice)}
             </div>
           )}
           {(phase === 'won' || phase === 'lost') && resultMsg && (
-            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: phase === 'won' ? '#B8F23C' : '#FF4D6D', marginTop: '0.35rem' }}>
+            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: phase === 'won' ? '#6ede9d' : '#ff6e4d', marginTop: '0.35rem' }}>
               {resultMsg}
             </div>
           )}
@@ -989,7 +989,7 @@ export function BiddingWarOverlay({ player, basePrice, ratingType, mode = 'ipl',
           </div>
         )}
 
-        {phase === 'won' && <Burst color="#B8F23C" tier={2} y="45%" />}
+        {phase === 'won' && <Burst color="#6ede9d" tier={2} y="45%" />}
         {phase === 'won' && finalBid != null && (
           <button
             onClick={() => onWin(finalBid)}

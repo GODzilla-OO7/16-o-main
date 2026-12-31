@@ -8,7 +8,7 @@ import { audio } from '../match3d/audio.js'
 const Preview = lazy(() => import('./Preview.jsx'))
 const day = d => d.toLocaleDateString('en-GB', { day: 'numeric' }), mon = d => d.toLocaleDateString('en-GB', { month: 'short' }), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 const Badge = ({ team }) => { const k = kitFor(team), s = teamStyle(team); return <i className="hb-badge" style={{ '--a': k.c1, '--b': k.c2 }}><b style={{ color: k.ink && k.ink !== k.c1 ? k.ink : '#fff' }}>{s.code}</b></i> }
-export const Bars = ({ c }) => <div className="cr-bars">{[['heart', 'Family', '#ff5a7a'], ['fame', 'Fame', '#ffd23f'], ['honour', 'Honour', '#2ec5ff']].map(([k, n, col]) => <div key={k}><span>{n}</span><i><b style={{ width: `${c[k]}%`, background: col }} /></i></div>)}</div>
+export const Bars = ({ c }) => <div className="cr-bars">{[['heart', 'Family', '#ff785a'], ['fame', 'Fame', '#ffd23f'], ['honour', 'Honour', '#2ec5ff']].map(([k, n, col]) => <div key={k}><span>{n}</span><i><b style={{ width: `${c[k]}%`, background: col }} /></i></div>)}</div>
 /** Headlines written from what you actually did, newest first. */
 export function headlines(c) {
   const out = []; for (const n of (NEWS[c.season] || [])) if (ok(n[1], c)) out.push({ t: say(n[0], c), s: c.season })
@@ -45,7 +45,7 @@ export default function Hub({ c, onPlay, onEdit, onSave, onMenu, onHome, onDesk,
   const go = t => { audio.unlock(); audio.play('ui_swipe'); setTab(t) }, at = c.done ? -1 : S.beats.findIndex((b, i) => i >= c.beat && b.m && ok(b.m.when, c)), next = at >= 0, nm = next && S.beats[at].m, opp = next && foe(nm, c), first_ = 'Straight to the match'
   const title = c.done ? 'Season review' : L ? 'Match in progress' : next ? `${mine(nm, c)} v ${opp}` : 'The season is done', sub = c.done ? 'See how it went, then train for next year' : L ? `${beat.m.t}. Carry on from the last ball` : next ? `${nm.final ? `${nm.final} final` : nm.t}${at > c.beat ? `. ${first_}` : ''}` : `Season ${c.season + 1}`
   return <div className="hb" style={{ '--a': K.c1, '--b': K.c2 }}>
-    <header className="hb-top"><button className="ui-link" onClick={onHome}>Main menu</button><span>{c.label || 'My career'}</span><button className="ui-link" onClick={onDesk}>Money</button><button className="ui-link" onClick={onSave}>{saved ? 'Saved' : 'Save'}</button><button className="ui-link" onClick={onMenu}>Menu</button></header>
+    <header className="hb-top"><button className="ui-link" onClick={onHome}>Exit</button><span>{c.label || 'My career'}</span><button className="ui-link" onClick={onDesk}>Money</button><button className="ui-link" onClick={onMenu}>Menu</button></header>
     <nav className="hb-nav">{[['home', 'Home'], ['cal', 'Calendar'], ['table', 'Table'], ['you', 'Player'], ['news', 'News']].map(([k, n]) => <button key={k} className={tab === k ? 'on' : ''} aria-current={tab === k} onClick={() => go(k)}>{n}</button>)}</nav>
     {tab === 'home' && <main className="hb-grid">
       <button className="hb-next" onClick={onPlay}><small>{next ? `Next match, ${day(dateOf(c, at))} ${mon(dateOf(c, at))} ${dateOf(c, at).getFullYear()}` : `Season ${c.season + 1} of 10`}</small><h1>{title}</h1><p>{sub}</p><strong>{c.done ? 'Review' : L ? 'Carry on' : next ? 'Play' : 'Continue'}</strong>{next && <Badge team={opp} />}</button>

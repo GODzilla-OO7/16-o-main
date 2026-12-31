@@ -11,12 +11,12 @@ const MODE_LABEL  = { ipl: 'IPL', 'odi-wc': 'ODI WC', 't20-wc': 'T20 WC' }
 
 function outcomeLabel(r) {
   if (r.ipl_outcome === 'champion')      return { text: 'IPL Champion',   color: '#FFD23F', icon: '🏆' }
-  if (r.ipl_outcome === 'runner-up')     return { text: 'Runner-up',       color: '#C3CBF2', icon: '🥈' }
-  if (r.ipl_outcome === 'eliminated')    return { text: 'Playoff Exit',    color: '#FF8A1F', icon: '⚡' }
+  if (r.ipl_outcome === 'runner-up')     return { text: 'Runner-up',       color: '#d5e0da', icon: '🥈' }
+  if (r.ipl_outcome === 'eliminated')    return { text: 'Playoff Exit',    color: '#ff3b79', icon: '⚡' }
   if (r.ipl_outcome === 'not_qualified') return { text: 'No Playoffs',     color: 'var(--muted)', icon: '📊' }
   if (r.stage_reached === 'Champion')    return { text: 'WC Champion',     color: '#FFD23F', icon: '🏆' }
-  if (r.stage_reached === 'Runner-up')   return { text: 'WC Runner-up',    color: '#C3CBF2', icon: '🥈' }
-  if (r.stage_reached === 'Semi-Final')  return { text: 'Semi-Final',      color: '#a78bfa', icon: '🎯' }
+  if (r.stage_reached === 'Runner-up')   return { text: 'WC Runner-up',    color: '#d5e0da', icon: '🥈' }
+  if (r.stage_reached === 'Semi-Final')  return { text: 'Semi-Final',      color: '#b6cfc2', icon: '🎯' }
   if (r.stage_reached === 'Quarter-Final') return { text: 'Quarter-Final', color: 'var(--text-dim)', icon: '🎯' }
   return null
 }
@@ -152,9 +152,9 @@ function ResultRow({ result }) {
       <div style={{ fontSize: '0.9rem', flexShrink: 0 }}>{MODE_EMOJI[result.mode] ?? '🏏'}</div>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <span style={{ color: '#FF8A1F' }}>{result.wins}W</span>
+          <span style={{ color: '#ff3b79' }}>{result.wins}W</span>
           <span style={{ color: 'var(--text-dim)' }}>–</span>
-          <span style={{ color: '#FF5C7A' }}>{result.losses}L</span>
+          <span style={{ color: '#ff7a5c' }}>{result.losses}L</span>
           {result.perfect && <span style={{ fontSize: '0.78rem', color: '#FFD23F' }}>✨</span>}
         </div>
         <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.1rem' }}>
@@ -221,24 +221,24 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
   ctx.scale(DPR, DPR)
 
   // Background
-  ctx.fillStyle = '#121A45'
+  ctx.fillStyle = '#18332a'
   ctx.fillRect(0, 0, W, H)
   const glow = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, Math.max(H * 0.6, 320))
-  glow.addColorStop(0, 'rgba(255,138,31,0.08)'); glow.addColorStop(1, 'transparent')
+  glow.addColorStop(0, 'rgba(255, 59, 121,0.08)'); glow.addColorStop(1, 'transparent')
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H)
 
   // Header
-  ctx.fillStyle = '#FF8A1F'
+  ctx.fillStyle = '#ff3b79'
   ctx.beginPath(); ctx.arc(PAD + 5, HEADER_H / 2, 5, 0, Math.PI * 2); ctx.fill()
-  ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'; ctx.textAlign = 'left'
+  ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#c0ccc6'; ctx.textAlign = 'left'
   ctx.fillText('16ZERO.IN', PAD + 18, HEADER_H / 2 + 5)
-  ctx.textAlign = 'right'; ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#8793CC'
+  ctx.textAlign = 'right'; ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#a2b1aa'
   ctx.fillText('Cricket Manager', W - PAD, HEADER_H / 2 + 5); ctx.textAlign = 'left'
 
   // Name + IPL titles box
-  ctx.font = '600 11px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'
+  ctx.font = '600 11px system-ui,sans-serif'; ctx.fillStyle = '#c0ccc6'
   ctx.fillText('HEAD COACH', PAD, NAME_Y + 8)
-  ctx.font = '800 22px system-ui,sans-serif'; ctx.fillStyle = '#f1f5f9'
+  ctx.font = '800 22px system-ui,sans-serif'; ctx.fillStyle = '#f4f6f5'
   const BX_LIMIT = W - PAD - 82 - 12
   let nameText = displayName || 'Coach'
   while (ctx.measureText(nameText).width > BX_LIMIT && nameText.length > 2) nameText = nameText.slice(0, -1)
@@ -246,19 +246,19 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
   ctx.fillText(nameText, PAD, NAME_Y + 34)
 
   const BW = 82, BH = 46, BX = W - PAD - BW, BY = NAME_Y
-  ctx.fillStyle = '#26337F'; canvasRoundRect(ctx, BX, BY, BW, BH, 8); ctx.fill()
+  ctx.fillStyle = '#2f5f50'; canvasRoundRect(ctx, BX, BY, BW, BH, 8); ctx.fill()
   ctx.font = '800 20px system-ui,sans-serif'; ctx.fillStyle = '#FFD23F'; ctx.textAlign = 'center'
   ctx.fillText(String(titlesTotal), BX + BW / 2, BY + 26)
-  ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'
+  ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#c0ccc6'
   ctx.fillText('Titles', BX + BW / 2, BY + 40); ctx.textAlign = 'left'
 
   // Divider 1
-  ctx.fillStyle = '#26337F'; ctx.fillRect(PAD, DIV1_Y, INNER_W, 1)
+  ctx.fillStyle = '#2f5f50'; ctx.fillRect(PAD, DIV1_Y, INNER_W, 1)
 
   // Medals Won label
-  ctx.font = '700 11px system-ui,sans-serif'; ctx.fillStyle = '#A3AEE0'; ctx.letterSpacing = '1px'
+  ctx.font = '700 11px system-ui,sans-serif'; ctx.fillStyle = '#bbc8c2'; ctx.letterSpacing = '1px'
   ctx.fillText('MEDALS WON', PAD, MLABEL_Y + 14); ctx.letterSpacing = '0px'
-  ctx.textAlign = 'right'; ctx.fillStyle = '#A9B3E3'
+  ctx.textAlign = 'right'; ctx.fillStyle = '#c0ccc6'
   ctx.fillText(`${shown.length} earned`, W - PAD, MLABEL_Y + 14); ctx.textAlign = 'left'
 
   // Medal tiles
@@ -266,17 +266,17 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
     const col = i % 2, row = Math.floor(i / 2)
     const tx = PAD + col * (COL_W + TILE_GAP)
     const ty = MEDALS_Y + row * (TILE_H + TILE_GAP)
-    ctx.fillStyle = '#26337F'; canvasRoundRect(ctx, tx, ty, COL_W, TILE_H, 8); ctx.fill()
+    ctx.fillStyle = '#2f5f50'; canvasRoundRect(ctx, tx, ty, COL_W, TILE_H, 8); ctx.fill()
     ctx.font = '18px system-ui,sans-serif'; ctx.textAlign = 'left'
     ctx.fillText(award.icon, tx + 12, ty + TILE_H / 2 + 7)
-    ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#f1f5f9'
+    ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#f4f6f5'
     const maxW = COL_W - 52
     let name = award.name
     while (ctx.measureText(name).width > maxW && name.length > 3) name = name.slice(0, -1)
     if (name !== award.name) name = name.slice(0, -1) + '…'
     ctx.fillText(name, tx + 42, ty + TILE_H / 2 + 1)
     if (award.desc) {
-      ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'
+      ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#c0ccc6'
       let desc = award.desc
       while (ctx.measureText(desc).width > maxW && desc.length > 3) desc = desc.slice(0, -1)
       if (desc !== award.desc) desc = desc.slice(0, -1) + '…'
@@ -285,38 +285,38 @@ function generateCabinetCard({ displayName, iplTitles, earnedAwards = [], totalS
   })
 
   // Divider 2
-  ctx.fillStyle = '#26337F'; ctx.fillRect(PAD, DIV2_Y, INNER_W, 1)
+  ctx.fillStyle = '#2f5f50'; ctx.fillRect(PAD, DIV2_Y, INNER_W, 1)
 
   // Career Overview
-  ctx.font = '700 11px system-ui,sans-serif'; ctx.fillStyle = '#A3AEE0'; ctx.letterSpacing = '1px'
+  ctx.font = '700 11px system-ui,sans-serif'; ctx.fillStyle = '#bbc8c2'; ctx.letterSpacing = '1px'
   ctx.fillText('CAREER OVERVIEW', PAD, CLABEL_Y + 14); ctx.letterSpacing = '0px'
 
   const stats = [
-    { value: String(totalSeasons), label: 'seasons', color: '#f1f5f9' },
-    { value: String(totalWins),    label: 'wins',    color: '#f1f5f9' },
-    { value: `${bestSeasonWins}W`, label: 'best run', color: '#FF8A1F' },
+    { value: String(totalSeasons), label: 'seasons', color: '#f4f6f5' },
+    { value: String(totalWins),    label: 'wins',    color: '#f4f6f5' },
+    { value: `${bestSeasonWins}W`, label: 'best run', color: '#ff3b79' },
     { value: String(titlesTotal),  label: 'titles',  color: '#FFD23F' },
   ]
   const SW = (INNER_W - 3 * TILE_GAP) / 4
   stats.forEach((s, i) => {
     const sx = PAD + i * (SW + TILE_GAP)
-    ctx.fillStyle = '#26337F'; canvasRoundRect(ctx, sx, CTILES_Y, SW, CAREER_TILE_H, 8); ctx.fill()
+    ctx.fillStyle = '#2f5f50'; canvasRoundRect(ctx, sx, CTILES_Y, SW, CAREER_TILE_H, 8); ctx.fill()
     ctx.font = '800 18px system-ui,sans-serif'; ctx.fillStyle = s.color; ctx.textAlign = 'center'
     let val = s.value
     while (ctx.measureText(val).width > SW - 12 && val.length > 1) val = val.slice(0, -1)
     ctx.fillText(val, sx + SW / 2, CTILES_Y + 34)
-    ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#A9B3E3'
+    ctx.font = '500 11px system-ui,sans-serif'; ctx.fillStyle = '#c0ccc6'
     ctx.fillText(s.label, sx + SW / 2, CTILES_Y + 50)
     ctx.textAlign = 'left'
   })
 
   // Footer
-  ctx.fillStyle = 'rgba(255,138,31,0.08)'; ctx.fillRect(0, FOOT_Y, W, H - FOOT_Y)
-  ctx.strokeStyle = 'rgba(255,138,31,0.2)'; ctx.lineWidth = 1
+  ctx.fillStyle = 'rgba(255, 59, 121,0.08)'; ctx.fillRect(0, FOOT_Y, W, H - FOOT_Y)
+  ctx.strokeStyle = 'rgba(255, 59, 121,0.2)'; ctx.lineWidth = 1
   ctx.beginPath(); ctx.moveTo(0, FOOT_Y); ctx.lineTo(W, FOOT_Y); ctx.stroke()
-  ctx.font = '600 12px system-ui,sans-serif'; ctx.fillStyle = 'rgba(148,163,184,0.7)'; ctx.textAlign = 'left'
+  ctx.font = '600 12px system-ui,sans-serif'; ctx.fillStyle = 'rgba(162, 170, 166,0.7)'; ctx.textAlign = 'left'
   ctx.fillText('Can you beat my tally?', PAD, FOOT_Y + 28)
-  ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#FF8A1F'; ctx.textAlign = 'right'
+  ctx.font = '700 12px system-ui,sans-serif'; ctx.fillStyle = '#ff3b79'; ctx.textAlign = 'right'
   ctx.fillText('16zero.in', W - PAD, FOOT_Y + 28); ctx.textAlign = 'left'
 
   return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/png'))
@@ -545,7 +545,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
               fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer',
               padding: '0.3rem 0.65rem', transition: 'border-color 0.15s, color 0.15s',
             }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = '#FF5C7A'; e.currentTarget.style.color = '#FF5C7A' }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = '#ff7a5c'; e.currentTarget.style.color = '#ff7a5c' }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--muted)' }}
           >
             Sign out
@@ -560,11 +560,11 @@ export default function UserProfile({ user, onClose, onSignOut }) {
             <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
               <div style={{
                 width: 72, height: 72, borderRadius: '50%',
-                background: '#FF8A1F',
+                background: '#ff3b79',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '1.75rem', fontWeight: 900, color: '#0A0F2C',
+                fontSize: '1.75rem', fontWeight: 900, color: '#0e201b',
                 margin: '0 auto 0.875rem',
-                boxShadow: '0 0 24px #FF8A1F44',
+                boxShadow: '0 0 24px #ff3b7944',
               }}>
                 {initial}
               </div>
@@ -575,9 +575,9 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                     value={nameInput}
                     onChange={e => setNameInput(e.target.value)}
                     autoFocus
-                    style={{ padding: '0.4rem 0.75rem', background: 'var(--bg)', border: '1px solid #FF8A1F', borderRadius: '0.4rem', color: 'var(--text)', fontSize: '1rem', fontWeight: 700, textAlign: 'center' }}
+                    style={{ padding: '0.4rem 0.75rem', background: 'var(--bg)', border: '1px solid #ff3b79', borderRadius: '0.4rem', color: 'var(--text)', fontSize: '1rem', fontWeight: 700, textAlign: 'center' }}
                   />
-                  <button onClick={saveName} style={{ background: '#FF8A1F', border: 'none', borderRadius: '0.4rem', color: '#0A0F2C', fontWeight: 800, padding: '0.4rem 0.75rem', cursor: 'pointer' }}>✓</button>
+                  <button onClick={saveName} style={{ background: '#ff3b79', border: 'none', borderRadius: '0.4rem', color: '#0e201b', fontWeight: 800, padding: '0.4rem 0.75rem', cursor: 'pointer' }}>✓</button>
                   <button onClick={() => setEditingName(false)} style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.4rem', color: 'var(--muted)', padding: '0.4rem 0.75rem', cursor: 'pointer' }}>✕</button>
                 </div>
               ) : (
@@ -601,8 +601,8 @@ export default function UserProfile({ user, onClose, onSignOut }) {
             {/* ── Mode filter pills ────────────────────────────────────────── */}
             <div style={{ display: 'flex', gap: '0.4rem', justifyContent: 'center', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
               {[
-                { key: 'ipl',    label: 'IPL',    color: '#FF8A1F' },
-                { key: 'odi-wc', label: 'ODI WC', color: '#3b82f6' },
+                { key: 'ipl',    label: 'IPL',    color: '#ff3b79' },
+                { key: 'odi-wc', label: 'ODI WC', color: '#84ad98' },
                 { key: 't20-wc', label: 'T20 WC', color: '#FFD23F' },
               ].map(({ key, label, color }) => {
                 const active = modeFilter === key
@@ -631,7 +631,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
               <SectionHeader title="Career Overview" icon="📊" />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
                 <StatCard label="Seasons" value={totalSeasons} />
-                <StatCard label="All-Time Wins" value={totalWins} color="#FF8A1F" />
+                <StatCard label="All-Time Wins" value={totalWins} color="#ff3b79" />
                 <StatCard label="Win Rate" value={`${overallWinPct}%`} color={overallWinPct >= 60 ? '#FFD23F' : 'var(--text)'} />
                 <StatCard
                   label="Best Season"
@@ -668,7 +668,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                   value={loginStreak}
                   label="day streak"
                   desc="Consecutive days opening the app"
-                  color={loginStreak >= 7 ? '#FFD23F' : loginStreak >= 3 ? '#fb923c' : 'var(--text)'}
+                  color={loginStreak >= 7 ? '#FFD23F' : loginStreak >= 3 ? '#fc578b' : 'var(--text)'}
                 />
                 {modeFilter && modeFilter !== 'ipl' ? (
                   <HighlightCard
@@ -684,7 +684,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                     value={playoffApps}
                     label="playoff runs"
                     desc="IPL playoff appearances (last 20)"
-                    color={playoffApps >= 5 ? '#FFD23F' : '#FF8A1F'}
+                    color={playoffApps >= 5 ? '#FFD23F' : '#ff3b79'}
                   />
                 )}
                 <HighlightCard
@@ -835,7 +835,7 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                         display: 'flex', alignItems: 'center', gap: '0.75rem',
                         padding: '0.625rem 0.875rem',
                         background: 'var(--card)', borderRadius: '0.625rem',
-                        border: `1px solid ${leading ? '#FF8A1F44' : behind ? '#FF5C7A33' : 'var(--border)'}`,
+                        border: `1px solid ${leading ? '#ff3b7944' : behind ? '#ff7a5c33' : 'var(--border)'}`,
                       }}>
                         <div style={{ fontSize: '0.9rem', flexShrink: 0 }}>⚔️</div>
                         <div style={{ flex: 1 }}>
@@ -846,11 +846,11 @@ export default function UserProfile({ user, onClose, onSignOut }) {
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
                           <div style={{ fontSize: '0.9rem', fontWeight: 900, lineHeight: 1 }}>
-                            <span style={{ color: '#FF8A1F' }}>{r.wins}W</span>
+                            <span style={{ color: '#ff3b79' }}>{r.wins}W</span>
                             <span style={{ color: 'var(--text-dim)', margin: '0 0.2rem' }}>–</span>
-                            <span style={{ color: '#FF5C7A' }}>{r.losses}L</span>
+                            <span style={{ color: '#ff7a5c' }}>{r.losses}L</span>
                           </div>
-                          <div style={{ fontSize: '0.78rem', fontWeight: 700, marginTop: '0.2rem', color: leading ? '#B8F23C' : behind ? '#FF5C7A' : 'var(--muted)' }}>
+                          <div style={{ fontSize: '0.78rem', fontWeight: 700, marginTop: '0.2rem', color: leading ? '#6ede9d' : behind ? '#ff7a5c' : 'var(--muted)' }}>
                             {leading ? 'You lead' : behind ? 'They lead' : 'Even'}
                           </div>
                         </div>

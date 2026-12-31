@@ -35,8 +35,8 @@ const isOAuthPopup = window.opener != null &&
 
 if (isOAuthPopup) {
   // Show minimal UI — full app rendering is unnecessary here
-  document.body.style.cssText = 'margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0f172a;color:#f1f5f9;font-family:sans-serif;font-size:1rem'
-  document.body.innerHTML = '<div style="text-align:center"><div style="font-size:1.5rem;margin-bottom:0.5rem">🏏</div><div>Signing in…</div><div style="font-size:0.75rem;color:#64748b;margin-top:0.25rem">This window will close automatically</div></div>'
+  document.body.style.cssText = 'margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#11201b;color:#f4f6f5;font-family:sans-serif;font-size:1rem'
+  document.body.innerHTML = '<div style="text-align:center"><div style="font-size:1.5rem;margin-bottom:0.5rem">🏏</div><div>Signing in…</div><div style="font-size:0.75rem;color:#5c716b;margin-top:0.25rem">This window will close automatically</div></div>'
 
   // Supabase detects the code/token in the URL and exchanges it for a session.
   // Once the session is stored in localStorage the main window's onAuthStateChange fires.

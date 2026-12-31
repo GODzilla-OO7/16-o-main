@@ -563,13 +563,13 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
             <div style={{ fontSize: '0.88rem', color: 'var(--text)', fontWeight: 700, marginBottom: '0.3rem' }}>
               Your XI vs {h2hShowdown.opponentName}
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
+            <div style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>
               The moment of truth — two drafted squads collide!
             </div>
-            <div style={{ marginTop: '1rem', fontSize: '1.8rem', fontWeight: 900, color: h2hShowdown.match.won ? '#B8F23C' : '#FF5C7A' }}>
+            <div style={{ marginTop: '1rem', fontSize: '1.8rem', fontWeight: 900, color: h2hShowdown.match.won ? '#6ede9d' : '#ff7a5c' }}>
               {h2hShowdown.match.won ? '✅ YOU WON!' : '❌ YOU LOST'}
             </div>
-            <div style={{ fontSize: '0.9rem', color: '#C3CBF2', marginTop: '0.3rem' }}>
+            <div style={{ fontSize: '0.9rem', color: '#d5e0da', marginTop: '0.3rem' }}>
               {h2hShowdown.match.myScore} vs {h2hShowdown.match.oppScore}
             </div>
           </div>
@@ -590,12 +590,12 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
             <div style={{ fontSize: '2.5rem', fontWeight: 900, color: '#FFD23F', textTransform: 'none', letterSpacing: 0, marginTop: '0.75rem', animation: 'champion-glow 2s ease infinite, fade-in-up 0.6s 0.4s ease both', animationFillMode: 'both' }}>
               {isIPL ? 'IPL Champions!' : (mode === 'odi-wc' ? 'World Champions!' : 'World Champions!')}
             </div>
-            <div style={{ fontSize: '1rem', color: '#C3CBF2', marginTop: '0.5rem', animation: 'fade-in 0.5s 0.8s ease both', animationFillMode: 'both' }}>
+            <div style={{ fontSize: '1rem', color: '#d5e0da', marginTop: '0.5rem', animation: 'fade-in 0.5s 0.8s ease both', animationFillMode: 'both' }}>
               You lifted the trophy. An all-time great team.
             </div>
             <button
               onClick={dismissCelebration}
-              style={{ marginTop: '2.5rem', padding: '0.875rem 2.5rem', background: 'linear-gradient(135deg,#FFD23F,#d97706)', color: '#fff', border: 'none', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: 'pointer', animation: 'fade-in 0.5s 1.2s ease both', animationFillMode: 'both' }}
+              style={{ marginTop: '2.5rem', padding: '0.875rem 2.5rem', background: 'linear-gradient(135deg,#FFD23F,#f40752)', color: '#fff', border: 'none', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: 'pointer', animation: 'fade-in 0.5s 1.2s ease both', animationFillMode: 'both' }}
             >
               View Season Summary
             </button>
@@ -657,34 +657,34 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
             // ── FINAL LOSS — special treatment ──────────────────────────────
             <div style={{ textAlign: 'center', maxWidth: 440, position: 'relative', zIndex: 2 }}>
               <div style={{ fontSize: '5rem', lineHeight: 1, animation: 'trophy-bounce 0.7s cubic-bezier(0.34,1.56,0.64,1) both', marginBottom: '0.5rem' }}>🥈</div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#C3CBF2', textTransform: 'none', letterSpacing: 0, marginBottom: '0.5rem', animation: 'fade-in 0.4s 0.2s ease both', animationFillMode: 'both' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#d5e0da', textTransform: 'none', letterSpacing: 0, marginBottom: '0.5rem', animation: 'fade-in 0.4s 0.2s ease both', animationFillMode: 'both' }}>
                 IPL Final
               </div>
-              <div style={{ fontSize: '2rem', fontWeight: 900, color: '#FF5C7A', textTransform: 'none', letterSpacing: 0, lineHeight: 1.2, animation: 'fade-in-up 0.6s 0.4s ease both', animationFillMode: 'both' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 900, color: '#ff7a5c', textTransform: 'none', letterSpacing: 0, lineHeight: 1.2, animation: 'fade-in-up 0.6s 0.4s ease both', animationFillMode: 'both' }}>
                 So close.
               </div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#C3CBF2', marginTop: '0.4rem', animation: 'fade-in 0.5s 0.6s ease both', animationFillMode: 'both' }}>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#d5e0da', marginTop: '0.4rem', animation: 'fade-in 0.5s 0.6s ease both', animationFillMode: 'both' }}>
                 A full season, every match, every decision —<br />
                 it all came down to this. And you fell just short.
               </div>
               {pendingFinal && (
                 <div style={{ marginTop: '1rem', padding: '0.75rem 1.25rem', background: 'rgba(255,255,255,0.05)', borderRadius: '0.625rem', display: 'inline-block', animation: 'fade-in 0.5s 0.8s ease both', animationFillMode: 'both' }}>
-                  <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginBottom: '0.2rem' }}>Your XI {pendingFinal.myScore} · {pendingFinal.opponent} {pendingFinal.oppScore}</div>
-                  <div style={{ fontSize: '0.8rem', color: '#C3CBF2', fontWeight: 700 }}>{pendingFinal.summary}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#c0ccc6', marginBottom: '0.2rem' }}>Your XI {pendingFinal.myScore} · {pendingFinal.opponent} {pendingFinal.oppScore}</div>
+                  <div style={{ fontSize: '0.8rem', color: '#d5e0da', fontWeight: 700 }}>{pendingFinal.summary}</div>
                 </div>
               )}
               {leagueSeason?.actualWinner && (
                 <div style={{ marginTop: '0.75rem', padding: '0.5rem 1.25rem', background: 'rgba(255,255,255,0.04)', borderRadius: '0.5rem', display: 'inline-block', animation: 'fade-in 0.5s 1s ease both', animationFillMode: 'both' }}>
-                  <span style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>🏆 Champions: </span>
+                  <span style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>🏆 Champions: </span>
                   <span style={{ fontSize: '0.88rem', color: 'var(--text)', fontWeight: 800 }}>{leagueSeason.actualWinner}</span>
                 </div>
               )}
-              <div style={{ marginTop: '0.75rem', fontSize: '0.78rem', color: '#A3AEE0', fontStyle: 'italic', animation: 'fade-in 0.5s 1.2s ease both', animationFillMode: 'both' }}>
+              <div style={{ marginTop: '0.75rem', fontSize: '0.78rem', color: '#bbc8c2', fontStyle: 'normal', animation: 'fade-in 0.5s 1.2s ease both', animationFillMode: 'both' }}>
                 Your squad will remember this. Come back stronger.
               </div>
               <button
                 onClick={dismissHeartbreak}
-                style={{ marginTop: '2rem', padding: '0.875rem 2.5rem', background: 'linear-gradient(135deg,#37448F,#1f2937)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: 'pointer', animation: 'fade-in 0.5s 1.4s ease both', animationFillMode: 'both' }}
+                style={{ marginTop: '2rem', padding: '0.875rem 2.5rem', background: 'linear-gradient(135deg,#3e6d5e,#1f2b27)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: 'pointer', animation: 'fade-in 0.5s 1.4s ease both', animationFillMode: 'both' }}
               >
                 View Season Summary
               </button>
@@ -693,23 +693,23 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
             // ── SEMI / other loss ────────────────────────────────────────────
             <div style={{ textAlign: 'center', position: 'relative', zIndex: 2 }}>
               <div style={{ fontSize: '7rem', lineHeight: 1, animation: 'trophy-bounce 0.7s cubic-bezier(0.34,1.56,0.64,1) both' }}>💔</div>
-              <div style={{ fontSize: '2rem', fontWeight: 900, color: '#FF5C7A', textTransform: 'none', letterSpacing: 0, marginTop: '0.75rem', animation: 'fade-in-up 0.6s 0.4s ease both', animationFillMode: 'both' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 900, color: '#ff7a5c', textTransform: 'none', letterSpacing: 0, marginTop: '0.75rem', animation: 'fade-in-up 0.6s 0.4s ease both', animationFillMode: 'both' }}>
                 {leagueSeason?.stageReached === 'Semi-Final' ? 'Out in the Semis' : 'Heartbreak at the Final'}
               </div>
-              <div style={{ fontSize: '1rem', color: '#C3CBF2', marginTop: '0.5rem', animation: 'fade-in 0.5s 0.8s ease both', animationFillMode: 'both' }}>
+              <div style={{ fontSize: '1rem', color: '#d5e0da', marginTop: '0.5rem', animation: 'fade-in 0.5s 0.8s ease both', animationFillMode: 'both' }}>
                 {leagueSeason?.stageReached === 'Semi-Final'
                   ? 'So close to the final — but it wasn\'t to be.'
                   : 'You made it to the last match, but fell just short.'}
               </div>
               {leagueSeason?.actualWinner && (
                 <div style={{ marginTop: '0.75rem', padding: '0.5rem 1.25rem', background: 'rgba(255,255,255,0.07)', borderRadius: '0.5rem', display: 'inline-block', animation: 'fade-in 0.5s 1s ease both', animationFillMode: 'both' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#A9B3E3', fontWeight: 600 }}>🏆 Tournament Winner: </span>
+                  <span style={{ fontSize: '0.8rem', color: '#c0ccc6', fontWeight: 600 }}>🏆 Tournament Winner: </span>
                   <span style={{ fontSize: '0.9rem', color: 'var(--text)', fontWeight: 800 }}>{leagueSeason.actualWinner}</span>
                 </div>
               )}
               <button
                 onClick={dismissHeartbreak}
-                style={{ marginTop: '2.5rem', padding: '0.875rem 2.5rem', background: 'linear-gradient(135deg,#FF5C7A,#b91c1c)', color: '#fff', border: 'none', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: 'pointer', animation: 'fade-in 0.5s 1.2s ease both', animationFillMode: 'both' }}
+                style={{ marginTop: '2.5rem', padding: '0.875rem 2.5rem', background: 'linear-gradient(135deg,#ff7a5c,#b91c1c)', color: '#fff', border: 'none', borderRadius: '0.75rem', fontSize: '1rem', fontWeight: 800, cursor: 'pointer', animation: 'fade-in 0.5s 1.2s ease both', animationFillMode: 'both' }}
               >
                 View Season Summary
               </button>
@@ -727,8 +727,8 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
             onClick={() => setShowSimConfirm(true)}
             style={{
               position: 'absolute', top: '1.5rem', left: '1rem', zIndex: 10,
-              background: 'rgba(255,138,31,0.12)', border: '1px solid rgba(255,138,31,0.35)',
-              color: '#FF8A1F', fontSize: '0.8rem', borderRadius: '0.4rem',
+              background: 'rgba(255, 59, 121,0.12)', border: '1px solid rgba(255, 59, 121,0.35)',
+              color: '#ff3b79', fontSize: '0.8rem', borderRadius: '0.4rem',
               cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em',
             }}
           >
@@ -746,12 +746,12 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-          <div style={{ fontSize: '0.78rem', color: '#FF8A1F', fontWeight: 700, textTransform: 'none', letterSpacing: 0, marginBottom: '0.3rem' }}>{cfg.icon} {cfg.label}</div>
+          <div style={{ fontSize: '0.78rem', color: '#ff3b79', fontWeight: 700, textTransform: 'none', letterSpacing: 0, marginBottom: '0.3rem' }}>{cfg.icon} {cfg.label}</div>
           <div style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.2rem' }}>
             {!tournamentStarted ? '🎲 Group Stage Draw' : phaseLabel}
           </div>
           {tournamentStarted && (
-            <div style={{ fontSize: '0.875rem', color: '#A9B3E3' }}>
+            <div style={{ fontSize: '0.875rem', color: '#c0ccc6' }}>
               {totalWins}W – {totalLosses}L · {revealed.length + playoffRevealed.length}/{cfg.totalMatches + playoffRevealed.length} matches
             </div>
           )}
@@ -816,28 +816,28 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.625rem', marginBottom: '1.5rem' }}>
             <div className="scoreboard-row" style={{ display: 'flex', gap: '0.875rem', justifyContent: 'center' }}>
               {[
-                { label: 'Wins',   value: totalWins,                              color: '#B8F23C' },
-                { label: 'Losses', value: totalLosses,                            color: '#FF5C7A' },
-                { label: 'Played', value: revealed.length + playoffRevealed.length, color: '#C3CBF2' },
+                { label: 'Wins',   value: totalWins,                              color: '#6ede9d' },
+                { label: 'Losses', value: totalLosses,                            color: '#ff7a5c' },
+                { label: 'Played', value: revealed.length + playoffRevealed.length, color: '#d5e0da' },
               ].map(s => (
                 <div key={s.label} className="score-box" style={{ width: 86, textAlign: 'center', padding: '0.75rem 0.5rem', background: 'var(--card)', border: '1px solid var(--card-border)', borderRadius: '0.75rem' }}>
                   <div style={{ fontSize: '1.75rem', fontWeight: 900, color: s.color, lineHeight: 1 }}>{s.value}</div>
-                  <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginTop: '0.2rem' }}>{s.label}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', letterSpacing: 0, marginTop: '0.2rem' }}>{s.label}</div>
                 </div>
               ))}
               {/* Orange Cap & Purple Cap quick boxes */}
               {topRunScorers.length > 0 && (
-                <div className="score-box cap-box" style={{ minWidth: 100, textAlign: 'center', padding: '0.75rem 0.75rem', background: 'linear-gradient(135deg,#7c2d12,#1c1002)', border: '1px solid #f9731644', borderRadius: '0.75rem' }}>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#f97316', textTransform: 'none', letterSpacing: 0, marginBottom: '0.15rem' }}>{mode === 'ipl' ? '🧡 Orange Cap' : '⭐ Top Scorer'}</div>
+                <div className="score-box cap-box" style={{ minWidth: 100, textAlign: 'center', padding: '0.75rem 0.75rem', background: 'linear-gradient(135deg,#7c1234,#1c1002)', border: '1px solid #fa317144', borderRadius: '0.75rem' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#fa3171', textTransform: 'none', letterSpacing: 0, marginBottom: '0.15rem' }}>{mode === 'ipl' ? '🧡 Orange Cap' : '⭐ Top Scorer'}</div>
                   <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#fff', lineHeight: 1.2 }}>{topRunScorers[0].name.split(' ').slice(-1)[0]}</div>
-                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#f97316', marginTop: '0.1rem' }}>{topRunScorers[0].runs} <span style={{ fontSize: '0.78rem', color: '#C3CBF2' }}>runs</span></div>
+                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#fa3171', marginTop: '0.1rem' }}>{topRunScorers[0].runs} <span style={{ fontSize: '0.78rem', color: '#d5e0da' }}>runs</span></div>
                 </div>
               )}
               {topWicketTakers.length > 0 && (
                 <div className="score-box cap-box" style={{ minWidth: 100, textAlign: 'center', padding: '0.75rem 0.75rem', background: 'linear-gradient(135deg,#2e1065,#0f0520)', border: '1px solid #a855f744', borderRadius: '0.75rem' }}>
                   <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#a855f7', textTransform: 'none', letterSpacing: 0, marginBottom: '0.15rem' }}>{mode === 'ipl' ? '💜 Purple Cap' : '🎯 Top Wicket Taker'}</div>
                   <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#fff', lineHeight: 1.2 }}>{topWicketTakers[0].name.split(' ').slice(-1)[0]}</div>
-                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#a855f7', marginTop: '0.1rem' }}>{topWicketTakers[0].wickets} <span style={{ fontSize: '0.78rem', color: '#C3CBF2' }}>wkts</span></div>
+                  <div style={{ fontSize: '1rem', fontWeight: 900, color: '#a855f7', marginTop: '0.1rem' }}>{topWicketTakers[0].wickets} <span style={{ fontSize: '0.78rem', color: '#d5e0da' }}>wkts</span></div>
                 </div>
               )}
             </div>
@@ -846,11 +846,11 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
               <div style={{
                 display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
                 padding: '0.3rem 0.875rem',
-                background: currentStreak.type === 'W' ? '#FF8A1F18' : '#FF5C7A18',
-                border: `1px solid ${currentStreak.type === 'W' ? '#FF8A1F44' : '#FF5C7A44'}`,
+                background: currentStreak.type === 'W' ? '#ff3b7918' : '#ff7a5c18',
+                border: `1px solid ${currentStreak.type === 'W' ? '#ff3b7944' : '#ff7a5c44'}`,
                 borderRadius: '999px',
                 fontSize: '0.78rem', fontWeight: 800,
-                color: currentStreak.type === 'W' ? '#FF8A1F' : '#FF5C7A',
+                color: currentStreak.type === 'W' ? '#ff3b79' : '#ff7a5c',
                 animation: 'fade-in 0.3s ease both',
               }}>
                 {currentStreak.type === 'W' ? `🔥 ${currentStreak.count} in a row!` : `💀 ${currentStreak.count} losses in a row`}
@@ -858,7 +858,7 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
             )}
             {/* Streak broken — flash of previous streak */}
             {currentStreak.type === 'L' && currentStreak.count === 1 && bestWinStreak >= 3 && (
-              <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
+              <div style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>
                 Win streak ended at {bestWinStreak} 🏆
               </div>
             )}
@@ -873,7 +873,7 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
             <div style={{ position: 'sticky', top: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '80vh', overflow: 'hidden' }}>
               <div style={{ padding: '0.5rem 0.75rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.625rem' }}>
                 <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#FFD23F', textTransform: 'none', letterSpacing: 0, marginBottom: '0.2rem' }}>{h2hContext.opponentName}</div>
-                <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
+                <div style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>
                   {h2hOppResults.length === 0 ? 'Waiting for results…' : `${h2hOppResults.filter(r => r.won).length}W – ${h2hOppResults.filter(r => !r.won).length}L`}
                 </div>
               </div>
@@ -882,26 +882,26 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
                   <div key={i} style={{
                     padding: '0.4rem 0.6rem', borderRadius: '0.4rem',
                     background: r.is_h2h_showdown ? (r.won ? '#0d1a0d' : '#1a0d0d') : 'var(--card)',
-                    border: `1px solid ${r.is_h2h_showdown ? (r.won ? '#B8F23C44' : '#FF5C7A44') : 'var(--border2)'}`,
+                    border: `1px solid ${r.is_h2h_showdown ? (r.won ? '#6ede9d44' : '#ff7a5c44') : 'var(--border2)'}`,
                     animation: 'fade-in 0.25s ease both',
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: r.won ? '#B8F23C' : '#FF5C7A' }}>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: r.won ? '#6ede9d' : '#ff7a5c' }}>
                         {r.won ? '✅' : '❌'}
                       </span>
-                      <span style={{ fontSize: '0.78rem', color: '#A9B3E3', maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: '0.78rem', color: '#c0ccc6', maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {r.is_h2h_showdown ? 'vs YOU' : `vs ${r.opponent_name}`}
                       </span>
                     </div>
                     {(r.my_score || r.opp_score) && (
-                      <div style={{ fontSize: '0.78rem', color: '#A3AEE0', marginTop: '0.1rem', textAlign: 'right' }}>
+                      <div style={{ fontSize: '0.78rem', color: '#bbc8c2', marginTop: '0.1rem', textAlign: 'right' }}>
                         {r.my_score} • {r.opp_score}
                       </div>
                     )}
                   </div>
                 ))}
                 {h2hOppResults.length === 0 && (
-                  <div style={{ padding: '0.75rem', textAlign: 'center', color: 'var(--muted)', fontSize: '0.78rem', fontStyle: 'italic' }}>
+                  <div style={{ padding: '0.75rem', textAlign: 'center', color: 'var(--muted)', fontSize: '0.78rem', fontStyle: 'normal' }}>
                     Their results will<br/>appear here…
                   </div>
                 )}
@@ -939,10 +939,10 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
             {/* WC non-Final elimination: show results button once all matches are done */}
             {iplPhase === 'done' && !isIPL && finalPhase === 'idle' && (
               <div style={{ textAlign: 'center', padding: '1.25rem', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '0.875rem', marginBottom: '0.5rem' }}>
-                <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginBottom: '0.75rem' }}>Tournament over for your team</div>
+                <div style={{ fontSize: '0.78rem', color: '#c0ccc6', marginBottom: '0.75rem' }}>Tournament over for your team</div>
                 <button
                   onClick={callOnDone}
-                  style={{ padding: '0.875rem 2rem', background: '#FF8A1F', color: '#0A0F2C', border: 'none', borderRadius: '0.75rem', fontSize: '0.95rem', fontWeight: 800, cursor: 'pointer' }}
+                  style={{ padding: '0.875rem 2rem', background: '#ff3b79', color: '#0e201b', border: 'none', borderRadius: '0.75rem', fontSize: '0.95rem', fontWeight: 800, cursor: 'pointer' }}
                 >
                   View Season Summary
                 </button>
@@ -951,7 +951,7 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
 
             {/* Playoff header */}
             {(iplPhase === 'playoffs' || (iplPhase === 'done' && playoffRevealed.length > 0)) && (
-              <SectionBadge color="#a78bfa" bg="var(--card2)" border="#6d28d944">Playoffs</SectionBadge>
+              <SectionBadge color="#b6cfc2" bg="var(--card2)" border="#6d28d944">Playoffs</SectionBadge>
             )}
 
             {/* Playoff match cards — newest first */}
@@ -964,7 +964,7 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
 
             {/* League section divider */}
             {playoffRevealed.length > 0 && revealed.length > 0 && (
-              <SectionBadge color="#FF8A1F" bg="var(--card2)" border="#FF8A1F44">📋 League Stage</SectionBadge>
+              <SectionBadge color="#ff3b79" bg="var(--card2)" border="#ff3b7944">📋 League Stage</SectionBadge>
             )}
 
             {/* League match cards — newest first */}
@@ -982,28 +982,28 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
           {/* Right — leaderboard */}
           {revealed.length > 0 && (
             <div className="sim-right" style={{ position: 'sticky', top: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <LeaderboardPanel title={mode === 'ipl' ? "🟠 Orange Cap Race" : "⭐ Top Scorer Race"} entries={topRunScorers}   valueKey="runs"    unit="runs" color="#f97316" />
+              <LeaderboardPanel title={mode === 'ipl' ? "🟠 Orange Cap Race" : "⭐ Top Scorer Race"} entries={topRunScorers}   valueKey="runs"    unit="runs" color="#fa3171" />
               <LeaderboardPanel title={mode === 'ipl' ? "🟣 Purple Cap Race" : "🎯 Top Wicket Taker Race"} entries={topWicketTakers} valueKey="wickets" unit="wkts" color="#a855f7" />
               {/* Cap winner crowns — shown once season is complete */}
               {iplPhase !== 'league' && topRunScorers.length > 0 && (
-                <div style={{ background: 'linear-gradient(135deg,#7c2d12,#1c1002)', border: '1px solid #f9731644', borderRadius: '0.875rem', padding: '0.875rem 1rem', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#f97316', textTransform: 'none', letterSpacing: 0, marginBottom: '0.35rem' }}>{mode === 'ipl' ? '🧡 Orange Cap Winner' : '⭐ Top Scorer'}</div>
+                <div style={{ background: 'linear-gradient(135deg,#7c1234,#1c1002)', border: '1px solid #fa317144', borderRadius: '0.875rem', padding: '0.875rem 1rem', textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#fa3171', textTransform: 'none', letterSpacing: 0, marginBottom: '0.35rem' }}>{mode === 'ipl' ? '🧡 Orange Cap Winner' : '⭐ Top Scorer'}</div>
                   <div style={{ fontSize: '0.9rem', fontWeight: 900, color: '#fff' }}>{topRunScorers[0].name}</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#f97316' }}>{topRunScorers[0].runs} <span style={{ fontSize: '0.78rem', color: '#C3CBF2' }}>runs</span></div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fa3171' }}>{topRunScorers[0].runs} <span style={{ fontSize: '0.78rem', color: '#d5e0da' }}>runs</span></div>
                 </div>
               )}
               {iplPhase !== 'league' && topWicketTakers.length > 0 && (
                 <div style={{ background: 'linear-gradient(135deg,#2e1065,#0f0520)', border: '1px solid #a855f744', borderRadius: '0.875rem', padding: '0.875rem 1rem', textAlign: 'center' }}>
                   <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#a855f7', textTransform: 'none', letterSpacing: 0, marginBottom: '0.35rem' }}>{mode === 'ipl' ? '💜 Purple Cap Winner' : '🎯 Top Wicket Taker'}</div>
                   <div style={{ fontSize: '0.9rem', fontWeight: 900, color: '#fff' }}>{topWicketTakers[0].name}</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#a855f7' }}>{topWicketTakers[0].wickets} <span style={{ fontSize: '0.78rem', color: '#C3CBF2' }}>wkts</span></div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#a855f7' }}>{topWicketTakers[0].wickets} <span style={{ fontSize: '0.78rem', color: '#d5e0da' }}>wkts</span></div>
                 </div>
               )}
 
               {/* Recent Form — last 5 results */}
               {revealed.length > 0 && (
                 <div style={{ background: 'var(--card)', border: '1px solid var(--card-border)', borderRadius: '0.875rem', padding: '0.875rem 1rem', backdropFilter: 'blur(8px)' }}>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginBottom: '0.6rem' }}>Recent Form</div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#c0ccc6', textTransform: 'none', letterSpacing: 0, marginBottom: '0.6rem' }}>Recent Form</div>
                   <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                     {[...revealed].slice(-5).map((r, i) => (
                       <div key={i} style={{
@@ -1012,13 +1012,13 @@ export default function MatchSimulator({ team, mode, manager, ratingType, freePo
                         border: `1px solid ${r.won ? '#16a34a55' : '#dc262655'}`,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontSize: '0.78rem', fontWeight: 900,
-                        color: r.won ? '#B8F23C' : '#FF5C7A',
+                        color: r.won ? '#6ede9d' : '#ff7a5c',
                       }}>
                         {r.won ? 'W' : 'L'}
                       </div>
                     ))}
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: '#A3AEE0', marginTop: '0.5rem' }}>
+                  <div style={{ fontSize: '0.78rem', color: '#bbc8c2', marginTop: '0.5rem' }}>
                     Last {Math.min(revealed.length, 5)} match{Math.min(revealed.length, 5) !== 1 ? 'es' : ''}
                   </div>
                 </div>
@@ -1074,7 +1074,7 @@ function SectionBadge({ color, bg, border, children }) {
 // ─── Confetti ────────────────────────────────────────────────────────────────
 
 function Confetti() {
-  const COLORS = ['#FFD23F','#FF8A1F','#FF8A1F','#FF5C7A','#a855f7','#ec4899','#fff']
+  const COLORS = ['#FFD23F','#ff3b79','#ff3b79','#ff7a5c','#a855f7','#ec4899','#fff']
   const particles = useMemo(() =>
     Array.from({ length: 55 }, (_, i) => ({
       id: i,
@@ -1119,14 +1119,14 @@ function FinalGate({ result, onPlay }) {
         <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.25rem' }}>
           Your XI vs {opponent}
         </div>
-        <div style={{ fontSize: '0.875rem', color: '#A9B3E3', marginBottom: '1.5rem' }}>
+        <div style={{ fontSize: '0.875rem', color: '#c0ccc6', marginBottom: '1.5rem' }}>
           Everything comes down to this one match. You'll be chasing live.
         </div>
         <button
           onClick={onPlay}
           style={{
             padding: '1rem 2.5rem',
-            background: 'linear-gradient(135deg,#FFD23F,#d97706)',
+            background: 'linear-gradient(135deg,#FFD23F,#f40752)',
             color: 'var(--bg)', border: 'none', borderRadius: '0.875rem',
             fontSize: '1.1rem', fontWeight: 900, cursor: 'pointer',
             letterSpacing: '0.04em', textTransform: 'none',
@@ -1287,7 +1287,7 @@ function FinalBat({ result, format, myBatting, team, onComplete }) {
   const barPct = pt ? Math.round((pt.over / totalOvers) * 100) : 0
   const crrNum = pt ? parseFloat(pt.crr) : 0
   const ref    = format === 'odi' ? 6.5 : 9.5
-  const barColor = crrNum > ref + 1.5 ? '#FF5C7A' : crrNum > ref - 0.5 ? '#FFD23F' : '#FF8A1F'
+  const barColor = crrNum > ref + 1.5 ? '#ff7a5c' : crrNum > ref - 0.5 ? '#FFD23F' : '#ff3b79'
   const commentary = pt ? genInningsCommentary(pt.over, pt.runs, pt.wkts, battingName, format) : null
 
   return (
@@ -1296,27 +1296,27 @@ function FinalBat({ result, format, myBatting, team, onComplete }) {
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-          <div style={{ fontSize: '0.78rem', color: '#FF5C7A', fontWeight: 800, textTransform: 'none', letterSpacing: 0, marginBottom: '0.4rem' }}>
+          <div style={{ fontSize: '0.78rem', color: '#ff7a5c', fontWeight: 800, textTransform: 'none', letterSpacing: 0, marginBottom: '0.4rem' }}>
             🏆 THE FINAL · 1ST INNINGS
           </div>
           <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.2rem' }}>
             {battingName}
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>Setting the target…</div>
+          <div style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>Setting the target…</div>
         </div>
 
         {/* Wicket flash */}
         {wicketFlash && (
           <div style={{
             textAlign: 'center', padding: '0.6rem 1rem', marginBottom: '0.875rem',
-            background: '#FF5C7A18', border: '1px solid #FF5C7A55',
+            background: '#ff7a5c18', border: '1px solid #ff7a5c55',
             borderRadius: '0.625rem', animation: 'fade-in-up 0.25s ease both',
           }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#FF5C7A', textTransform: 'none', letterSpacing: 0 }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#ff7a5c', textTransform: 'none', letterSpacing: 0 }}>
               WICKET! {wicketFlash.wkts} down
             </span>
             {wicketFlash.name && (
-              <span style={{ fontSize: '0.78rem', color: '#C3CBF2', marginLeft: '0.4rem' }}>
+              <span style={{ fontSize: '0.78rem', color: '#d5e0da', marginLeft: '0.4rem' }}>
                 — {wicketFlash.name} departs
               </span>
             )}
@@ -1326,28 +1326,28 @@ function FinalBat({ result, format, myBatting, team, onComplete }) {
         {/* Live score */}
         {pt && (
           <div style={{ textAlign: 'center', marginBottom: '1rem', animation: 'fade-in 0.3s ease both' }}>
-            <div style={{ fontSize: '2.75rem', fontWeight: 900, color: finished ? '#FF5C7A' : 'var(--text)', lineHeight: 1, transition: 'color 0.5s' }}>
-              {pt.runs}<span style={{ fontSize: '1.3rem', color: '#A9B3E3', fontWeight: 600 }}>/{pt.wkts}</span>
+            <div style={{ fontSize: '2.75rem', fontWeight: 900, color: finished ? '#ff7a5c' : 'var(--text)', lineHeight: 1, transition: 'color 0.5s' }}>
+              {pt.runs}<span style={{ fontSize: '1.3rem', color: '#c0ccc6', fontWeight: 600 }}>/{pt.wkts}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '1.75rem', marginTop: '0.5rem' }}>
-              <span style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
+              <span style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>
                 <span style={{ color: 'var(--text)', fontWeight: 800 }}>{pt.over}</span> overs
               </span>
-              <span style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
+              <span style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>
                 CRR <span style={{ color: 'var(--text)', fontWeight: 800 }}>{pt.crr}</span>
               </span>
             </div>
           </div>
         )}
         {!pt && (
-          <div style={{ textAlign: 'center', marginBottom: '1rem', opacity: 0.4, fontSize: '0.85rem', color: '#A9B3E3' }}>Innings starting…</div>
+          <div style={{ textAlign: 'center', marginBottom: '1rem', opacity: 0.4, fontSize: '0.85rem', color: '#c0ccc6' }}>Innings starting…</div>
         )}
 
         {/* Commentary line */}
         {commentary && !finished && (
           <div style={{
-            textAlign: 'center', fontSize: '0.78rem', color: '#C3CBF2',
-            fontStyle: 'italic', marginBottom: '0.875rem',
+            textAlign: 'center', fontSize: '0.78rem', color: '#d5e0da',
+            fontStyle: 'normal', marginBottom: '0.875rem',
             padding: '0.4rem 0.75rem', background: 'var(--border2)',
             borderRadius: '0.4rem', lineHeight: 1.5,
             animation: 'fade-in 0.4s ease both',
@@ -1358,7 +1358,7 @@ function FinalBat({ result, format, myBatting, team, onComplete }) {
 
         {/* Single filling bar */}
         <div style={{ marginBottom: '0.875rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem', fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 600 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem', fontSize: '0.78rem', color: '#c0ccc6', fontWeight: 600 }}>
             <span>0 overs</span>
             <span>{totalOvers} overs</span>
           </div>
@@ -1366,7 +1366,7 @@ function FinalBat({ result, format, myBatting, team, onComplete }) {
             <div style={{
               height: '100%',
               width: `${finished ? 100 : barPct}%`,
-              background: finished ? '#FF5C7A' : barColor,
+              background: finished ? '#ff7a5c' : barColor,
               borderRadius: 7,
               transition: 'width 1.4s cubic-bezier(0.4,0,0.2,1), background 0.5s',
             }} />
@@ -1375,15 +1375,15 @@ function FinalBat({ result, format, myBatting, team, onComplete }) {
 
         {/* Status / Target card */}
         {finished ? (
-          <div style={{ textAlign: 'center', padding: '0.875rem 1rem', background: '#FF5C7A10', border: '1px solid #FF5C7A33', borderRadius: '0.75rem', animation: 'fade-in 0.4s ease both' }}>
-            <div style={{ fontSize: '0.78rem', color: '#FF5C7A', fontWeight: 800, textTransform: 'none', letterSpacing: 0, marginBottom: '0.25rem' }}>Target set</div>
-            <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#FF5C7A', lineHeight: 1 }}>{batParsed.runs + 1}</div>
-            <div style={{ fontSize: '0.78rem', color: '#C3CBF2', marginTop: '0.2rem' }}>
+          <div style={{ textAlign: 'center', padding: '0.875rem 1rem', background: '#ff7a5c10', border: '1px solid #ff7a5c33', borderRadius: '0.75rem', animation: 'fade-in 0.4s ease both' }}>
+            <div style={{ fontSize: '0.78rem', color: '#ff7a5c', fontWeight: 800, textTransform: 'none', letterSpacing: 0, marginBottom: '0.25rem' }}>Target set</div>
+            <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#ff7a5c', lineHeight: 1 }}>{batParsed.runs + 1}</div>
+            <div style={{ fontSize: '0.78rem', color: '#d5e0da', marginTop: '0.2rem' }}>
               {myBatting ? `${result.opponent}'s chase begins in a moment…` : 'Your chase begins in a moment…'}
             </div>
           </div>
         ) : (
-          <div style={{ textAlign: 'center', color: '#FF5C7A', fontSize: '0.8rem', fontWeight: 700 }}>
+          <div style={{ textAlign: 'center', color: '#ff7a5c', fontSize: '0.8rem', fontWeight: 700 }}>
             {myBatting ? 'Your XI batting…' : `${result.opponent} batting…`}
           </div>
         )}
@@ -1576,8 +1576,8 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
   const pt            = step >= 0 ? points[Math.min(step, points.length - 1)] : null
   const barPct        = pt ? Math.round((pt.over / (pt.totalOvers ?? 20)) * 100) : 0
   const rrr           = pt ? parseFloat(pt.rrr) : 0
-  const pressureColor = rrr > 15 ? '#FF5C7A' : rrr > 12 ? '#f97316' : rrr > 9 ? '#FFD23F' : '#B8F23C'
-  const pressureBg    = rrr > 15 ? '#FF5C7A18' : rrr > 12 ? '#f9731618' : rrr > 9 ? '#FFD23F15' : '#B8F23C18'
+  const pressureColor = rrr > 15 ? '#ff7a5c' : rrr > 12 ? '#fa3171' : rrr > 9 ? '#FFD23F' : '#6ede9d'
+  const pressureBg    = rrr > 15 ? '#ff7a5c18' : rrr > 12 ? '#fa317118' : rrr > 9 ? '#FFD23F15' : '#6ede9d18'
   const isDeathCrunch = pt && phase === 'animating' && pt.ballsLeft <= 18 && pt.needed > 0
   const totalOvers    = format === 'odi' ? 50 : 20
   const won           = result.won
@@ -1599,12 +1599,12 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem' }}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>{myChasing ? 'They set' : 'You set'}</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#FF5C7A', lineHeight: 1.1 }}>{firstInningsParsed.runs}<span style={{ fontSize: '0.85rem', color: '#A9B3E3' }}>/{firstInningsParsed.wickets}</span></div>
+              <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', letterSpacing: 0 }}>{myChasing ? 'They set' : 'You set'}</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#ff7a5c', lineHeight: 1.1 }}>{firstInningsParsed.runs}<span style={{ fontSize: '0.85rem', color: '#c0ccc6' }}>/{firstInningsParsed.wickets}</span></div>
             </div>
             <div style={{ width: 1, background: 'var(--border)', margin: '0 0.25rem' }} />
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>Target</div>
+              <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', letterSpacing: 0 }}>Target</div>
               <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#FFD23F', lineHeight: 1.1 }}>{target}</div>
             </div>
           </div>
@@ -1614,14 +1614,14 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
         {wicketFlash && (
           <div style={{
             textAlign: 'center', padding: '0.35rem 1rem', marginBottom: '0.5rem',
-            background: '#FF5C7A18', border: '1px solid #FF5C7A55',
+            background: '#ff7a5c18', border: '1px solid #ff7a5c55',
             borderRadius: '0.5rem', animation: 'fade-in-up 0.25s ease both',
           }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#FF5C7A', textTransform: 'none', letterSpacing: 0 }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#ff7a5c', textTransform: 'none', letterSpacing: 0 }}>
               WICKET! {wicketFlash.wkts} down
             </span>
             {wicketFlash.name && (
-              <span style={{ fontSize: '0.78rem', color: '#C3CBF2', marginLeft: '0.4rem' }}>
+              <span style={{ fontSize: '0.78rem', color: '#d5e0da', marginLeft: '0.4rem' }}>
                 — {wicketFlash.name} departs
               </span>
             )}
@@ -1631,28 +1631,28 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
         {/* Live score */}
         {pt && phase !== 'result' && (
           <div style={{ textAlign: 'center', marginBottom: '0.875rem', animation: 'fade-in 0.3s ease both' }}>
-            <div style={{ fontSize: '2.75rem', fontWeight: 900, color: pt.needed === 0 ? '#B8F23C' : 'var(--text)', lineHeight: 1, transition: 'color 0.5s' }}>
-              {pt.runs}<span style={{ fontSize: '1.3rem', color: '#A9B3E3', fontWeight: 600 }}>/{pt.wkts}</span>
+            <div style={{ fontSize: '2.75rem', fontWeight: 900, color: pt.needed === 0 ? '#6ede9d' : 'var(--text)', lineHeight: 1, transition: 'color 0.5s' }}>
+              {pt.runs}<span style={{ fontSize: '1.3rem', color: '#c0ccc6', fontWeight: 600 }}>/{pt.wkts}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '1.75rem', marginTop: '0.4rem' }}>
-              <span style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
+              <span style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>
                 <span style={{ color: 'var(--text)', fontWeight: 800 }}>{pt.over}</span> overs
               </span>
-              <span style={{ fontSize: '0.78rem', color: '#A9B3E3' }}>
+              <span style={{ fontSize: '0.78rem', color: '#c0ccc6' }}>
                 CRR <span style={{ color: 'var(--text)', fontWeight: 800 }}>{pt.crr}</span>
               </span>
             </div>
           </div>
         )}
         {!pt && phase !== 'result' && (
-          <div style={{ textAlign: 'center', marginBottom: '0.875rem', opacity: 0.4, fontSize: '0.85rem', color: '#A9B3E3' }}>Chase starting…</div>
+          <div style={{ textAlign: 'center', marginBottom: '0.875rem', opacity: 0.4, fontSize: '0.85rem', color: '#c0ccc6' }}>Chase starting…</div>
         )}
 
         {/* Commentary */}
         {commentary && phase === 'animating' && pt && pt.needed > 0 && (
           <div style={{
-            textAlign: 'center', fontSize: '0.78rem', color: '#C3CBF2',
-            fontStyle: 'italic', marginBottom: '0.75rem',
+            textAlign: 'center', fontSize: '0.78rem', color: '#d5e0da',
+            fontStyle: 'normal', marginBottom: '0.75rem',
             padding: '0.4rem 0.75rem', background: 'var(--border2)',
             borderRadius: '0.4rem', lineHeight: 1.5,
             animation: 'fade-in 0.4s ease both',
@@ -1664,7 +1664,7 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
         {/* Single filling bar */}
         {phase !== 'result' && (
           <div style={{ marginBottom: '0.875rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem', fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 600 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem', fontSize: '0.78rem', color: '#c0ccc6', fontWeight: 600 }}>
               <span>0 overs</span>
               <span>{totalOvers} overs</span>
             </div>
@@ -1672,7 +1672,7 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
               <div style={{
                 height: '100%',
                 width: `${pt?.needed === 0 ? 100 : barPct}%`,
-                background: pt?.needed === 0 ? '#B8F23C' : pressureColor,
+                background: pt?.needed === 0 ? '#6ede9d' : pressureColor,
                 borderRadius: 7,
                 transition: 'width 1.4s cubic-bezier(0.4,0,0.2,1), background 0.5s',
               }} />
@@ -1687,17 +1687,17 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
               <div style={{ fontSize: '1.5rem', fontWeight: 900, color: pressureColor, lineHeight: 1 }}>{pt.needed}</div>
               <div style={{ fontSize: '0.78rem', color: pressureColor, opacity: 0.8, textTransform: 'none', letterSpacing: 0, marginTop: '0.1rem' }}>needed</div>
             </div>
-            <div style={{ flex: 1, padding: '0.5rem 0.25rem', textAlign: 'center', background: isDeathCrunch ? '#FF5C7A12' : 'var(--border2)', border: `1px solid ${isDeathCrunch ? '#FF5C7A33' : 'var(--border)'}`, borderRadius: '0.5rem' }}>
-              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: isDeathCrunch ? '#FF5C7A' : 'var(--text)', lineHeight: 1 }}>{pt.ballsLeft}</div>
-              <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginTop: '0.1rem' }}>balls</div>
+            <div style={{ flex: 1, padding: '0.5rem 0.25rem', textAlign: 'center', background: isDeathCrunch ? '#ff7a5c12' : 'var(--border2)', border: `1px solid ${isDeathCrunch ? '#ff7a5c33' : 'var(--border)'}`, borderRadius: '0.5rem' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: isDeathCrunch ? '#ff7a5c' : 'var(--text)', lineHeight: 1 }}>{pt.ballsLeft}</div>
+              <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', letterSpacing: 0, marginTop: '0.1rem' }}>balls</div>
             </div>
             <div style={{ flex: 1, padding: '0.5rem 0.25rem', textAlign: 'center', background: 'var(--border2)', border: '1px solid var(--border)', borderRadius: '0.5rem' }}>
               <div style={{ fontSize: '1.2rem', fontWeight: 900, color: pressureColor, lineHeight: 1 }}>{pt.rrr}</div>
-              <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginTop: '0.1rem' }}>req rr</div>
+              <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', letterSpacing: 0, marginTop: '0.1rem' }}>req rr</div>
             </div>
-            <div style={{ flex: 1, padding: '0.5rem 0.25rem', textAlign: 'center', background: pt.wkts >= 7 ? '#FF5C7A12' : 'var(--border2)', border: `1px solid ${pt.wkts >= 7 ? '#FF5C7A33' : 'var(--border)'}`, borderRadius: '0.5rem' }}>
-              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: pt.wkts >= 7 ? '#FF5C7A' : 'var(--text)', lineHeight: 1 }}>{pt.wkts}</div>
-              <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', letterSpacing: 0, marginTop: '0.1rem' }}>wkts</div>
+            <div style={{ flex: 1, padding: '0.5rem 0.25rem', textAlign: 'center', background: pt.wkts >= 7 ? '#ff7a5c12' : 'var(--border2)', border: `1px solid ${pt.wkts >= 7 ? '#ff7a5c33' : 'var(--border)'}`, borderRadius: '0.5rem' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: pt.wkts >= 7 ? '#ff7a5c' : 'var(--text)', lineHeight: 1 }}>{pt.wkts}</div>
+              <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', letterSpacing: 0, marginTop: '0.1rem' }}>wkts</div>
             </div>
           </div>
         )}
@@ -1706,10 +1706,10 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
         {phase === 'animating' && pt && pt.needed === 0 && (
           <div style={{ textAlign: 'center', padding: '1rem', background: myChasing ? 'var(--win-bg)' : 'var(--loss-bg)', border: `2px solid ${myChasing ? 'var(--win-border)' : 'var(--loss-border)'}`, borderRadius: '0.875rem', marginBottom: '0.875rem', animation: 'result-reveal 0.6s cubic-bezier(0.34,1.56,0.64,1) both' }}>
             <div style={{ fontSize: '1.75rem', marginBottom: '0.2rem' }}>{myChasing ? '🏆' : '💔'}</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 900, color: myChasing ? '#FF8A1F' : '#FF5C7A' }}>
+            <div style={{ fontSize: '1.1rem', fontWeight: 900, color: myChasing ? '#ff3b79' : '#ff7a5c' }}>
               {myChasing ? 'Target reached!' : `${result.opponent} wins the chase!`}
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginTop: '0.2rem' }}>
+            <div style={{ fontSize: '0.78rem', color: '#c0ccc6', marginTop: '0.2rem' }}>
               {chaserParsed.runs}/{chaserParsed.wickets} · over {pt.over}
             </div>
           </div>
@@ -1725,11 +1725,11 @@ function FinalChase({ result, format, team, myStr, myChasing, enableQTEs = true,
         {phase === 'result' && !soData && (
           <div style={{ padding: '1.25rem', textAlign: 'center', background: won ? 'var(--win-bg)' : 'var(--loss-bg)', border: `2px solid ${won ? 'var(--win-border)' : 'var(--loss-border)'}`, borderRadius: '1rem', animation: 'result-reveal 0.7s cubic-bezier(0.34,1.56,0.64,1) both' }}>
             <div style={{ fontSize: '2.5rem', marginBottom: '0.3rem' }}>{won ? '🏆' : '💔'}</div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: won ? '#FF8A1F' : '#FF5C7A' }}>
+            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: won ? '#ff3b79' : '#ff7a5c' }}>
               {won ? 'YOU WIN THE FINAL!' : 'Heartbreak at the Final'}
             </div>
-            <div style={{ fontSize: '0.82rem', color: '#C3CBF2', marginTop: '0.3rem' }}>{result.summary}</div>
-            <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginTop: '0.2rem' }}>Your XI: {result.myScore} · {result.opponent}: {result.oppScore}</div>
+            <div style={{ fontSize: '0.82rem', color: '#d5e0da', marginTop: '0.3rem' }}>{result.summary}</div>
+            <div style={{ fontSize: '0.78rem', color: '#c0ccc6', marginTop: '0.2rem' }}>Your XI: {result.myScore} · {result.opponent}: {result.oppScore}</div>
           </div>
         )}
         {phase === 'result' && soData && (
@@ -1776,7 +1776,7 @@ function MiniSuperOver({ soData, opponent, onDone }) {
   return (
     <div style={{
       marginTop: '1rem', padding: '1.75rem 1.5rem', textAlign: 'center',
-      background: 'linear-gradient(135deg,#0d0521,#1a0a2e)',
+      background: 'linear-gradient(135deg,#091813,#1a0a2e)',
       border: '2px solid #a855f766', borderRadius: '1rem',
       boxShadow: '0 0 60px #a855f720',
       animation: 'result-reveal 0.5s ease both',
@@ -1785,7 +1785,7 @@ function MiniSuperOver({ soData, opponent, onDone }) {
       <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#a855f7', textTransform: 'none', letterSpacing: 0, marginBottom: '0.3rem' }}>
         SUPER OVER
       </div>
-      <div style={{ fontSize: '0.78rem', color: '#A9B3E3', marginBottom: '1.5rem' }}>
+      <div style={{ fontSize: '0.78rem', color: '#c0ccc6', marginBottom: '1.5rem' }}>
         Scores level — 6 balls, 2 wickets. Everything decided right now.
       </div>
 
@@ -1798,19 +1798,19 @@ function MiniSuperOver({ soData, opponent, onDone }) {
       {phase !== 'intro' && (
         <div className="super-over-scores" style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1.25rem' }}>
           <div style={{ opacity: phase === 'my-score' || phase === 'opp-score' || phase === 'result' ? 1 : 0, transition: 'opacity 0.4s' }}>
-            <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', marginBottom: '0.25rem', letterSpacing: 0 }}>Your XI</div>
+            <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', marginBottom: '0.25rem', letterSpacing: 0 }}>Your XI</div>
             <div style={{
               fontSize: '3rem', fontWeight: 900, lineHeight: 1,
-              color: phase === 'result' ? (soData.won ? '#B8F23C' : '#FF5C7A') : '#f1f5f9',
+              color: phase === 'result' ? (soData.won ? '#6ede9d' : '#ff7a5c') : '#f4f6f5',
               transition: 'color 0.5s',
             }}>{myR}</div>
           </div>
-          <div style={{ fontSize: '1.5rem', color: '#A3AEE0', alignSelf: 'center' }}>vs</div>
+          <div style={{ fontSize: '1.5rem', color: '#bbc8c2', alignSelf: 'center' }}>vs</div>
           <div style={{ opacity: phase === 'opp-score' || phase === 'result' ? 1 : 0.2, transition: 'opacity 0.4s 0.2s' }}>
-            <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', marginBottom: '0.25rem', letterSpacing: 0 }}>{opponent}</div>
+            <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', marginBottom: '0.25rem', letterSpacing: 0 }}>{opponent}</div>
             <div style={{
               fontSize: '3rem', fontWeight: 900, lineHeight: 1,
-              color: phase === 'result' ? (soData.won ? '#FF5C7A' : '#B8F23C') : '#f1f5f9',
+              color: phase === 'result' ? (soData.won ? '#ff7a5c' : '#6ede9d') : '#f4f6f5',
               transition: 'color 0.5s',
             }}>{oppR}</div>
           </div>
@@ -1821,7 +1821,7 @@ function MiniSuperOver({ soData, opponent, onDone }) {
         <>
           <div style={{
             fontSize: '1.25rem', fontWeight: 900,
-            color: soData.won ? '#B8F23C' : '#FF5C7A',
+            color: soData.won ? '#6ede9d' : '#ff7a5c',
             marginBottom: '1.25rem',
             animation: 'fade-in-up 0.5s ease both',
           }}>
@@ -1831,7 +1831,7 @@ function MiniSuperOver({ soData, opponent, onDone }) {
             onClick={onDone}
             style={{
               padding: '0.75rem 2.5rem',
-              background: soData.won ? 'linear-gradient(135deg,#B8F23C,#16a34a)' : 'linear-gradient(135deg,#FF5C7A,#b91c1c)',
+              background: soData.won ? 'linear-gradient(135deg,#6ede9d,#16a34a)' : 'linear-gradient(135deg,#ff7a5c,#b91c1c)',
               color: '#fff', border: 'none', borderRadius: '0.75rem',
               fontSize: '0.95rem', fontWeight: 800, cursor: 'pointer',
               animation: 'fade-in 0.4s 0.3s ease both', animationFillMode: 'both',
@@ -1864,7 +1864,7 @@ function LeagueSuperOverModal({ match, onDone }) {
     }}>
       <div style={{
         width: '100%', maxWidth: 420,
-        background: '#1B2768', border: '2px solid #a855f755',
+        background: '#244d40', border: '2px solid #a855f755',
         borderRadius: '1.25rem', padding: '2rem 1.5rem', textAlign: 'center',
         boxShadow: '0 0 60px #a855f720',
         animation: 'fade-in-up 0.35s ease both',
@@ -1873,7 +1873,7 @@ function LeagueSuperOverModal({ match, onDone }) {
         <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#a855f7', textTransform: 'none', letterSpacing: 0, marginBottom: '0.3rem' }}>
           SUPER OVER!
         </div>
-        <div style={{ fontSize: '0.8rem', color: '#C3CBF2', marginBottom: '1.5rem' }}>
+        <div style={{ fontSize: '0.8rem', color: '#d5e0da', marginBottom: '1.5rem' }}>
           vs {match.opponent} — scores level! 6 balls, 2 wickets decides it.
         </div>
 
@@ -1883,23 +1883,23 @@ function LeagueSuperOverModal({ match, onDone }) {
             <>
               <div className="super-over-scores" style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1.25rem' }}>
                 <div>
-                  <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', marginBottom: '0.2rem' }}>Your XI</div>
-                  <div style={{ fontSize: '2.5rem', fontWeight: 900, color: so.won ? '#B8F23C' : '#FF5C7A' }}>{so.myRuns}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', marginBottom: '0.2rem' }}>Your XI</div>
+                  <div style={{ fontSize: '2.5rem', fontWeight: 900, color: so.won ? '#6ede9d' : '#ff7a5c' }}>{so.myRuns}</div>
                 </div>
-                <div style={{ fontSize: '1.5rem', color: '#A3AEE0', alignSelf: 'center' }}>vs</div>
+                <div style={{ fontSize: '1.5rem', color: '#bbc8c2', alignSelf: 'center' }}>vs</div>
                 <div>
-                  <div style={{ fontSize: '0.78rem', color: '#A9B3E3', textTransform: 'none', marginBottom: '0.2rem' }}>{match.opponent}</div>
-                  <div style={{ fontSize: '2.5rem', fontWeight: 900, color: so.won ? '#FF5C7A' : '#B8F23C' }}>{so.oppRuns}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#c0ccc6', textTransform: 'none', marginBottom: '0.2rem' }}>{match.opponent}</div>
+                  <div style={{ fontSize: '2.5rem', fontWeight: 900, color: so.won ? '#ff7a5c' : '#6ede9d' }}>{so.oppRuns}</div>
                 </div>
               </div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 900, color: so.won ? '#B8F23C' : '#FF5C7A', marginBottom: '1.25rem' }}>
+              <div style={{ fontSize: '1.15rem', fontWeight: 900, color: so.won ? '#6ede9d' : '#ff7a5c', marginBottom: '1.25rem' }}>
                 {so.won ? 'Super Over won!' : '💔 Super Over lost'}
               </div>
               <button
                 onClick={() => onDone(so.won)}
                 style={{
                   padding: '0.75rem 2.5rem',
-                  background: so.won ? 'linear-gradient(135deg,#B8F23C,#16a34a)' : 'linear-gradient(135deg,#FF5C7A,#b91c1c)',
+                  background: so.won ? 'linear-gradient(135deg,#6ede9d,#16a34a)' : 'linear-gradient(135deg,#ff7a5c,#b91c1c)',
                   color: '#fff', border: 'none', borderRadius: '0.75rem',
                   fontSize: '0.95rem', fontWeight: 800, cursor: 'pointer',
                 }}
@@ -1919,20 +1919,20 @@ function LeagueSuperOverModal({ match, onDone }) {
 function IPLResultBanner({ outcome, iplChampion, onDone }) {
   const cfg = {
     champion:     { bg:'var(--warn-bg)',  border:'var(--warn-border)', icon:'🏆', title:'IPL CHAMPIONS!',  color:'#FFD23F', sub:'You lifted the trophy. Legendary.' },
-    'runner-up':  { bg:'var(--card2)',    border:'var(--border)',       icon:'🥈', title:'Runners-Up',      color:'#C3CBF2', sub:`Well played — you made the Final. ${iplChampion} won the IPL.` },
-    eliminated:   { bg:'var(--elim-bg)', border:'var(--elim-border)',  icon:'❌', title:'Knocked Out',     color:'#FF5C7A', sub:`So close. ${iplChampion} went on to lift the trophy.` },
-    not_qualified:{ bg:'var(--loss-bg)', border:'var(--loss-border)',  icon:'📊', title:'Did Not Qualify', color:'#FF5C7A', sub:`${iplChampion} won the IPL this season.` },
-  }[outcome] ?? { bg:'var(--card)', border:'var(--border)', icon:'📊', title:'Season Complete', color:'#C3CBF2', sub:'' }
+    'runner-up':  { bg:'var(--card2)',    border:'var(--border)',       icon:'🥈', title:'Runners-Up',      color:'#d5e0da', sub:`Well played — you made the Final. ${iplChampion} won the IPL.` },
+    eliminated:   { bg:'var(--elim-bg)', border:'var(--elim-border)',  icon:'❌', title:'Knocked Out',     color:'#ff7a5c', sub:`So close. ${iplChampion} went on to lift the trophy.` },
+    not_qualified:{ bg:'var(--loss-bg)', border:'var(--loss-border)',  icon:'📊', title:'Did Not Qualify', color:'#ff7a5c', sub:`${iplChampion} won the IPL this season.` },
+  }[outcome] ?? { bg:'var(--card)', border:'var(--border)', icon:'📊', title:'Season Complete', color:'#d5e0da', sub:'' }
 
   return (
     <div style={{ textAlign:'center', padding:'1.5rem', background:cfg.bg, border:`2px solid ${cfg.border}`, borderRadius:'1rem', animation:'fade-in-up 0.4s ease both' }}>
       <div style={{ fontSize:'2.5rem', marginBottom:'0.5rem' }}>{cfg.icon}</div>
       <div style={{ fontSize:'1.25rem', fontWeight:900, color:cfg.color, marginBottom:'0.3rem' }}>{cfg.title}</div>
-      <div style={{ fontSize:'0.875rem', color:'#C3CBF2', marginBottom:'1.25rem' }}>{cfg.sub}</div>
+      <div style={{ fontSize:'0.875rem', color:'#d5e0da', marginBottom:'1.25rem' }}>{cfg.sub}</div>
       {onDone && (
         <button
           onClick={onDone}
-          style={{ padding:'0.875rem 2rem', background:'#FF8A1F', color:'var(--bg)', border:'none', borderRadius:'0.875rem', fontSize:'1rem', fontWeight:800, cursor:'pointer' }}
+          style={{ padding:'0.875rem 2rem', background:'#ff3b79', color:'var(--bg)', border:'none', borderRadius:'0.875rem', fontSize:'1rem', fontWeight:800, cursor:'pointer' }}
         >
           See Full Results
         </button>
@@ -1949,26 +1949,26 @@ function IPLTableView({ table, position, qualified, leagueWins, onProceed, onSum
     <div style={{ animation:'fade-in-up 0.4s ease both' }}>
       <div style={{ textAlign:'center', marginBottom:'1.25rem', padding:'1.25rem', background: qualified ? 'var(--win-bg)' : 'var(--loss-bg)', border:`1px solid ${qualified ? 'var(--win-border)' : 'var(--loss-border)'}`, borderRadius:'1rem' }}>
         <div style={{ fontSize:'2.5rem', marginBottom:'0.5rem' }}>{qualified ? '🎉' : '😔'}</div>
-        <div style={{ fontSize:'1.2rem', fontWeight:900, color: qualified ? '#FF8A1F' : '#FF5C7A', marginBottom:'0.3rem' }}>
+        <div style={{ fontSize:'1.2rem', fontWeight:900, color: qualified ? '#ff3b79' : '#ff7a5c', marginBottom:'0.3rem' }}>
           {qualified ? `Qualified! (Finished ${ordinal(position)})` : `Missed Playoffs (Finished ${ordinal(position)})`}
         </div>
-        <div style={{ fontSize:'0.875rem', color:'#A9B3E3' }}>
+        <div style={{ fontSize:'0.875rem', color:'#c0ccc6' }}>
           {qualified ? `${leagueWins}W puts you in the top 4.` : `${leagueWins}W — just outside the top 4.`}
         </div>
       </div>
 
       <div className="ipl-table-container" style={{ background:'var(--card)', border:'1px solid var(--border)', borderRadius:'1rem', overflow:'hidden', marginBottom:'1.25rem' }}>
-        <div className="ipl-table-row" style={{ display:'grid', gridTemplateColumns:'1.5rem 1fr 3rem 3rem 4rem 4.5rem', gap:'0.5rem', padding:'0.6rem 1rem', background:'var(--border2)', borderBottom:'1px solid var(--border)', fontSize:'0.78rem', fontWeight:800, color:'#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>
+        <div className="ipl-table-row" style={{ display:'grid', gridTemplateColumns:'1.5rem 1fr 3rem 3rem 4rem 4.5rem', gap:'0.5rem', padding:'0.6rem 1rem', background:'var(--border2)', borderBottom:'1px solid var(--border)', fontSize:'0.78rem', fontWeight:800, color:'#c0ccc6', textTransform: 'none', letterSpacing: 0 }}>
           <div>#</div><div>Team</div><div style={{ textAlign:'center' }}>W</div><div style={{ textAlign:'center' }}>L</div><div style={{ textAlign:'center' }}>Pts</div><div style={{ textAlign:'right' }}>NRR</div>
         </div>
         {table.map((row, i) => (
-          <div key={row.team} className="ipl-table-row" style={{ display:'grid', gridTemplateColumns:'1.5rem 1fr 3rem 3rem 4rem 4.5rem', gap:'0.5rem', padding:'0.6rem 1rem', borderBottom: i < table.length-1 ? '1px solid var(--border2)' : 'none', background: row.isUser ? '#FF8A1F0d' : 'transparent', borderLeft: row.isUser ? '3px solid #FF8A1F' : i < 4 ? '3px solid #FF8A1F22' : '3px solid transparent' }}>
-            <div style={{ fontSize:'0.78rem', fontWeight:800, color: i < 4 ? '#FF8A1F' : '#A9B3E3', alignSelf:'center' }}>{i+1}</div>
-            <div style={{ fontSize:'0.82rem', fontWeight: row.isUser ? 900 : 600, color: row.isUser ? 'var(--text)' : '#C3CBF2', alignSelf:'center' }}>{row.team}{row.isUser && ' ⭐'}</div>
-            <div style={{ fontSize:'0.82rem', fontWeight:700, color:'#FF8A1F', textAlign:'center', alignSelf:'center' }}>{row.wins}</div>
-            <div style={{ fontSize:'0.82rem', fontWeight:700, color:'#FF5C7A', textAlign:'center', alignSelf:'center' }}>{row.losses}</div>
+          <div key={row.team} className="ipl-table-row" style={{ display:'grid', gridTemplateColumns:'1.5rem 1fr 3rem 3rem 4rem 4.5rem', gap:'0.5rem', padding:'0.6rem 1rem', borderBottom: i < table.length-1 ? '1px solid var(--border2)' : 'none', background: row.isUser ? '#ff3b790d' : 'transparent', borderLeft: row.isUser ? '3px solid #ff3b79' : i < 4 ? '3px solid #ff3b7922' : '3px solid transparent' }}>
+            <div style={{ fontSize:'0.78rem', fontWeight:800, color: i < 4 ? '#ff3b79' : '#c0ccc6', alignSelf:'center' }}>{i+1}</div>
+            <div style={{ fontSize:'0.82rem', fontWeight: row.isUser ? 900 : 600, color: row.isUser ? 'var(--text)' : '#d5e0da', alignSelf:'center' }}>{row.team}{row.isUser && ' ⭐'}</div>
+            <div style={{ fontSize:'0.82rem', fontWeight:700, color:'#ff3b79', textAlign:'center', alignSelf:'center' }}>{row.wins}</div>
+            <div style={{ fontSize:'0.82rem', fontWeight:700, color:'#ff7a5c', textAlign:'center', alignSelf:'center' }}>{row.losses}</div>
             <div style={{ fontSize:'0.9rem', fontWeight:900, color:'#FFD23F', textAlign:'center', alignSelf:'center' }}>{row.points}</div>
-            <div style={{ fontSize:'0.78rem', color: row.nrr?.startsWith('+') ? '#FF8A1F' : '#FF5C7A', textAlign:'right', alignSelf:'center', fontWeight:600 }}>{row.nrr}</div>
+            <div style={{ fontSize:'0.78rem', color: row.nrr?.startsWith('+') ? '#ff3b79' : '#ff7a5c', textAlign:'right', alignSelf:'center', fontWeight:600 }}>{row.nrr}</div>
           </div>
         ))}
       </div>
@@ -1980,7 +1980,7 @@ function IPLTableView({ table, position, qualified, leagueWins, onProceed, onSum
         </div>
       )}
 
-      <button onClick={qualified ? onProceed : onSummary} style={{ width:'100%', padding:'1rem', background: qualified ? '#FF8A1F' : 'linear-gradient(135deg,#FF8A1F,#1d4ed8)', color: qualified ? 'var(--bg)' : 'var(--text)', border:'none', borderRadius:'0.875rem', fontSize:'1rem', fontWeight:800, cursor:'pointer' }}>
+      <button onClick={qualified ? onProceed : onSummary} style={{ width:'100%', padding:'1rem', background: qualified ? '#ff3b79' : 'linear-gradient(135deg,#ff3b79,#379b7c)', color: qualified ? 'var(--bg)' : 'var(--text)', border:'none', borderRadius:'0.875rem', fontSize:'1rem', fontWeight:800, cursor:'pointer' }}>
         {qualified ? 'Proceed to Playoffs' : 'View Season Summary'}
       </button>
     </div>
@@ -1991,7 +1991,7 @@ function IPLTableView({ table, position, qualified, leagueWins, onProceed, onSum
 
 function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enableQTEs = true }) {
   const { won, matchNum, stage, opponent, summary, myScore, oppScore, stats, oppStats, event, eventResult, superOver } = result
-  const stageClr = stage === 'Final' ? '#FFD23F' : (stage?.includes('Qualifier') || stage === 'Eliminator' || stage?.includes('Semi')) ? '#a78bfa' : '#A9B3E3'
+  const stageClr = stage === 'Final' ? '#FFD23F' : (stage?.includes('Qualifier') || stage === 'Eliminator' || stage?.includes('Semi')) ? '#b6cfc2' : '#c0ccc6'
 
   // Primary: always shown
   const myScorer  = stats?.topScorer   || null
@@ -2011,7 +2011,7 @@ function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enable
     if (!eventResult || !event || !enableQTEs) return null
     const icon = event.type === 'hat-trick' ? '🎳' : event.type === 'catch' || event.type === 'run-out' ? '🧤' : '🏏'
     const label = eventResult.success ? 'QTE' : '✗ QTE'
-    const color = eventResult.success ? '#FFD23F' : '#FF5C7A'
+    const color = eventResult.success ? '#FFD23F' : '#ff7a5c'
     return (
       <span style={{ display:'inline-flex', alignItems:'center', gap:'0.2rem', padding:'0.1rem 0.4rem', borderRadius:'999px', background: color + '18', border:`1px solid ${color}44`, fontSize:'0.78rem', fontWeight:800, color, marginLeft:'0.4rem' }}>
         {icon} {label}
@@ -2024,7 +2024,7 @@ function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enable
 
       {/* Header row */}
       <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.65rem 1rem' }}>
-        <div style={{ width:26, height:26, borderRadius:'50%', background:'rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.78rem', fontWeight:800, color:'#C3CBF2', flexShrink:0 }}>{matchNum}</div>
+        <div style={{ width:26, height:26, borderRadius:'50%', background:'rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.78rem', fontWeight:800, color:'#d5e0da', flexShrink:0 }}>{matchNum}</div>
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ fontSize:'0.78rem', color:stageClr, textTransform: 'none', letterSpacing: 0, fontWeight:700 }}>{stage}</div>
           <div style={{ fontSize:'0.82rem', fontWeight:700, color:'var(--text)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
@@ -2033,18 +2033,18 @@ function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enable
           </div>
         </div>
         <div style={{ textAlign:'right', flexShrink:0 }}>
-          <div style={{ fontSize:'0.78rem', color: won ? '#B8F23C' : '#dc2626', fontWeight:700 }}>
+          <div style={{ fontSize:'0.78rem', color: won ? '#6ede9d' : '#dc2626', fontWeight:700 }}>
             {summary}
             {superOver && (
               <span style={{ display:'inline-block', marginLeft:'0.35rem', padding:'0.05rem 0.35rem', background:'#a855f720', border:'1px solid #a855f744', borderRadius:'999px', fontSize:'0.78rem', color:'#a855f7', fontWeight:800, verticalAlign:'middle', letterSpacing:'0.05em' }}>SO</span>
             )}
           </div>
-          <div style={{ fontSize:'0.78rem', color:'#A9B3E3' }}>
+          <div style={{ fontSize:'0.78rem', color:'#c0ccc6' }}>
             {myScore} · {oppScore}
             {superOver && <span style={{ color:'#a855f7', marginLeft:'0.3rem' }}>SO: {superOver.myRuns}–{superOver.oppRuns}</span>}
           </div>
         </div>
-        <div style={{ width:24, height:24, borderRadius:'50%', flexShrink:0, background: won ? '#B8F23C22' : '#FF5C7A22', border:`1px solid ${won ? '#B8F23C66' : '#FF5C7A66'}`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.78rem', fontWeight:900, color: won ? '#B8F23C' : '#FF5C7A' }}>
+        <div style={{ width:24, height:24, borderRadius:'50%', flexShrink:0, background: won ? '#6ede9d22' : '#ff7a5c22', border:`1px solid ${won ? '#6ede9d66' : '#ff7a5c66'}`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.78rem', fontWeight:900, color: won ? '#6ede9d' : '#ff7a5c' }}>
           {won ? 'W' : 'L'}
         </div>
       </div>
@@ -2054,13 +2054,13 @@ function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enable
         <div style={{ borderTop: divBorder, display:'grid', gridTemplateColumns:'1fr 1fr', gap:0 }}>
           {/* My team column */}
           <div style={{ padding:'0.45rem 0.75rem', borderRight: divBorder }}>
-            <div style={{ fontSize:'0.78rem', color:'#FF8A1F', fontWeight:800, textTransform: 'none', letterSpacing: 0, marginBottom:'0.3rem' }}>Your XI</div>
+            <div style={{ fontSize:'0.78rem', color:'#ff3b79', fontWeight:800, textTransform: 'none', letterSpacing: 0, marginBottom:'0.3rem' }}>Your XI</div>
             {myScorer && (
               <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', marginBottom:'0.2rem' }}>
                 <span style={{ fontSize:'0.78rem' }}>🏏</span>
                 <div>
                   <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--text)', lineHeight:1.2 }}>{myScorer.name}</div>
-                  <div style={{ fontSize:'0.78rem', color:'#FF8A1F', fontWeight:700 }}>{myScorer.runs} runs</div>
+                  <div style={{ fontSize:'0.78rem', color:'#ff3b79', fontWeight:700 }}>{myScorer.runs} runs</div>
                 </div>
               </div>
             )}
@@ -2076,13 +2076,13 @@ function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enable
           </div>
           {/* Opponent column */}
           <div style={{ padding:'0.45rem 0.75rem' }}>
-            <div style={{ fontSize:'0.78rem', color:'#FF5C7A', fontWeight:800, textTransform: 'none', letterSpacing: 0, marginBottom:'0.3rem' }}>{opponent}</div>
+            <div style={{ fontSize:'0.78rem', color:'#ff7a5c', fontWeight:800, textTransform: 'none', letterSpacing: 0, marginBottom:'0.3rem' }}>{opponent}</div>
             {oppScorer && (
               <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', marginBottom:'0.2rem' }}>
                 <span style={{ fontSize:'0.78rem' }}>🏏</span>
                 <div>
                   <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--text)', lineHeight:1.2 }}>{oppScorer.name}</div>
-                  <div style={{ fontSize:'0.78rem', color:'#FF5C7A', fontWeight:700 }}>{oppScorer.runs} runs</div>
+                  <div style={{ fontSize:'0.78rem', color:'#ff7a5c', fontWeight:700 }}>{oppScorer.runs} runs</div>
                 </div>
               </div>
             )}
@@ -2105,7 +2105,7 @@ function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enable
           onClick={onToggle}
           style={{ borderTop: divBorder, padding:'0.3rem 0.75rem', display:'flex', justifyContent:'center', alignItems:'center', gap:'0.3rem', cursor:'pointer', background: expanded ? 'transparent' : 'transparent' }}
         >
-          <span style={{ fontSize:'0.78rem', color:'#A9B3E3', fontWeight:700 }}>
+          <span style={{ fontSize:'0.78rem', color:'#c0ccc6', fontWeight:700 }}>
             {expanded ? '▲ Hide 2nd scorer / bowler' : '▼ Tap for 2nd scorer & more'}
           </span>
         </div>
@@ -2118,22 +2118,22 @@ function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enable
           {(myScorer2 || oppScorer2) && (
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.5rem' }}>
               {myScorer2 && (
-                <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', padding:'0.35rem 0.5rem', background:'#FF8A1F12', borderRadius:'0.4rem' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', padding:'0.35rem 0.5rem', background:'#ff3b7912', borderRadius:'0.4rem' }}>
                   <span style={{ fontSize:'0.78rem' }}>🏏</span>
                   <div>
-                    <div style={{ fontSize:'0.78rem', color:'#A9B3E3', textTransform: 'none', letterSpacing:'0.05em', fontWeight:700 }}>2nd scorer</div>
+                    <div style={{ fontSize:'0.78rem', color:'#c0ccc6', textTransform: 'none', letterSpacing:'0.05em', fontWeight:700 }}>2nd scorer</div>
                     <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--text)' }}>{myScorer2.name}</div>
-                    <div style={{ fontSize:'0.78rem', color:'#FF8A1F', fontWeight:700 }}>{myScorer2.runs} runs</div>
+                    <div style={{ fontSize:'0.78rem', color:'#ff3b79', fontWeight:700 }}>{myScorer2.runs} runs</div>
                   </div>
                 </div>
               )}
               {oppScorer2 && (
-                <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', padding:'0.35rem 0.5rem', background:'#FF5C7A10', borderRadius:'0.4rem' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', padding:'0.35rem 0.5rem', background:'#ff7a5c10', borderRadius:'0.4rem' }}>
                   <span style={{ fontSize:'0.78rem' }}>🏏</span>
                   <div>
-                    <div style={{ fontSize:'0.78rem', color:'#A9B3E3', textTransform: 'none', letterSpacing:'0.05em', fontWeight:700 }}>2nd scorer</div>
+                    <div style={{ fontSize:'0.78rem', color:'#c0ccc6', textTransform: 'none', letterSpacing:'0.05em', fontWeight:700 }}>2nd scorer</div>
                     <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--text)' }}>{oppScorer2.name}</div>
-                    <div style={{ fontSize:'0.78rem', color:'#FF5C7A', fontWeight:700 }}>{oppScorer2.runs} runs</div>
+                    <div style={{ fontSize:'0.78rem', color:'#ff7a5c', fontWeight:700 }}>{oppScorer2.runs} runs</div>
                   </div>
                 </div>
               )}
@@ -2141,12 +2141,12 @@ function MatchCard({ result, isLatest, expanded, onToggle, animDelay = 0, enable
           )}
           {/* QTE event result */}
           {eventResult && event && (
-            <div style={{ display:'flex', gap:'0.6rem', alignItems:'flex-start', padding:'0.4rem 0.5rem', background: eventResult.success ? '#FFD23F10' : '#FF5C7A10', borderRadius:'0.4rem' }}>
+            <div style={{ display:'flex', gap:'0.6rem', alignItems:'flex-start', padding:'0.4rem 0.5rem', background: eventResult.success ? '#FFD23F10' : '#ff7a5c10', borderRadius:'0.4rem' }}>
               <div style={{ fontSize:'1rem' }}>{event.type === 'hat-trick' ? '🎳' : event.type === 'catch' ? '🧤' : event.type === 'run-out' ? '💨' : event.type === 'drs' ? '📺' : '🏏'}</div>
               <div>
-                <div style={{ fontSize:'0.78rem', color:'#A9B3E3', textTransform: 'none', letterSpacing: 0 }}>QTE — {event.type.replace(/-/g,' ')}</div>
+                <div style={{ fontSize:'0.78rem', color:'#c0ccc6', textTransform: 'none', letterSpacing: 0 }}>QTE — {event.type.replace(/-/g,' ')}</div>
                 <div style={{ fontSize:'0.82rem', fontWeight:800, color:'var(--text)' }}>{event.playerName}</div>
-                <div style={{ fontSize:'0.78rem', fontWeight:700, color: eventResult.success ? '#FFD23F' : '#FF5C7A' }}>
+                <div style={{ fontSize:'0.78rem', fontWeight:700, color: eventResult.success ? '#FFD23F' : '#ff7a5c' }}>
                   {eventResult.success ? '✓ Success!' : `✗ Failed · ${eventResult.choiceLabel}`}
                 </div>
               </div>
@@ -2170,7 +2170,7 @@ function GroupDraw({ mode, drawnOpponents, onStart }) {
   const groupBNames = isODI ? null : drawnOpponents.slice(4, 9)
 
   const GroupCard = ({ title, teams, highlight, accentColor }) => (
-    <div style={{ background: '#0e0e18', border: `1px solid ${accentColor}33`, borderRadius: '1rem', overflow: 'hidden', flex: 1 }}>
+    <div style={{ background: '#0e1311', border: `1px solid ${accentColor}33`, borderRadius: '1rem', overflow: 'hidden', flex: 1 }}>
       <div style={{ padding: '0.65rem 1rem', background: accentColor + '18', borderBottom: `1px solid ${accentColor}22` }}>
         <span style={{ fontSize: '0.78rem', fontWeight: 800, color: accentColor, textTransform: 'none', letterSpacing: 0 }}>
           {title}
@@ -2178,15 +2178,15 @@ function GroupDraw({ mode, drawnOpponents, onStart }) {
       </div>
       {/* Your XI first */}
       {highlight && (
-        <div style={{ padding: '0.55rem 1rem', borderBottom: '1px solid var(--border2)', display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#FF8A1F0d' }}>
+        <div style={{ padding: '0.55rem 1rem', borderBottom: '1px solid var(--border2)', display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#ff3b790d' }}>
           <span style={{ fontSize: '0.85rem' }}>⭐</span>
           <span style={{ fontSize: '0.875rem', fontWeight: 900, color: 'var(--text)' }}>Your XI</span>
-          <span style={{ marginLeft: 'auto', fontSize: '0.78rem', color: '#FF8A1F', fontWeight: 700, textTransform: 'none', letterSpacing: 0 }}>You</span>
+          <span style={{ marginLeft: 'auto', fontSize: '0.78rem', color: '#ff3b79', fontWeight: 700, textTransform: 'none', letterSpacing: 0 }}>You</span>
         </div>
       )}
       {teams.map((name, i) => (
         <div key={name} style={{ padding: '0.5rem 1rem', borderBottom: i < teams.length - 1 ? '1px solid var(--border2)' : 'none', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#C3CBF2' }}>{name}</span>
+          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#d5e0da' }}>{name}</span>
         </div>
       ))}
     </div>
@@ -2194,7 +2194,7 @@ function GroupDraw({ mode, drawnOpponents, onStart }) {
 
   return (
     <div style={{ maxWidth: 560, margin: '0 auto', animation: 'fade-in-up 0.4s ease both' }}>
-      <div style={{ fontSize: '0.8rem', color: '#A9B3E3', textAlign: 'center', marginBottom: '1.25rem' }}>
+      <div style={{ fontSize: '0.8rem', color: '#c0ccc6', textAlign: 'center', marginBottom: '1.25rem' }}>
         {isODI ? 'All 10 teams compete in a round-robin pool.' : 'Top 2 from each group advance to the Super 8.'}
       </div>
 
@@ -2203,14 +2203,14 @@ function GroupDraw({ mode, drawnOpponents, onStart }) {
           title={isODI ? 'Pool A' : 'Group A — Your Group'}
           teams={groupANames}
           highlight={true}
-          accentColor="#FF8A1F"
+          accentColor="#ff3b79"
         />
         {groupBNames && (
           <GroupCard
             title="Group B"
             teams={groupBNames}
             highlight={false}
-            accentColor="#A9B3E3"
+            accentColor="#c0ccc6"
           />
         )}
       </div>
@@ -2219,7 +2219,7 @@ function GroupDraw({ mode, drawnOpponents, onStart }) {
         onClick={onStart}
         style={{
           width: '100%', padding: '1rem',
-          background: '#FF8A1F',
+          background: '#ff3b79',
           color: 'var(--bg)', border: 'none', borderRadius: '0.875rem',
           fontSize: '1.05rem', fontWeight: 800, cursor: 'pointer',
           letterSpacing: '0.03em',
@@ -2237,13 +2237,13 @@ function LeaderboardPanel({ title, entries, valueKey, unit, color }) {
   if (!entries.length) return null
   return (
     <div style={{ background:'var(--card)', border:'1px solid var(--border)', borderRadius:'0.875rem', overflow:'hidden' }}>
-      <div style={{ padding:'0.6rem 1rem', borderBottom:'1px solid var(--border2)', fontSize:'0.78rem', fontWeight:800, color:'#C3CBF2', textTransform: 'none', letterSpacing: 0 }}>{title}</div>
+      <div style={{ padding:'0.6rem 1rem', borderBottom:'1px solid var(--border2)', fontSize:'0.78rem', fontWeight:800, color:'#d5e0da', textTransform: 'none', letterSpacing: 0 }}>{title}</div>
       {entries.map((e, i) => (
         <div key={e.name} style={{ display:'flex', alignItems:'center', gap:'0.5rem', padding:'0.5rem 1rem', borderBottom: i < entries.length-1 ? '1px solid var(--border2)' : 'none' }}>
           <div style={{ fontSize:'0.78rem', color: i===0 ? color : 'var(--border)', fontWeight:900, width:16 }}>{i===0 ? '▶' : `${i+1}`}</div>
           <div style={{ flex:1, fontSize:'0.78rem', fontWeight:600, color:'var(--text)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{e.name}</div>
-          <div style={{ fontSize:'0.875rem', fontWeight:900, color: i===0 ? color : '#C3CBF2', flexShrink:0 }}>
-            {e[valueKey]}<span style={{ fontSize:'0.78rem', color:'#A9B3E3', marginLeft:'0.2rem' }}>{unit}</span>
+          <div style={{ fontSize:'0.875rem', fontWeight:900, color: i===0 ? color : '#d5e0da', flexShrink:0 }}>
+            {e[valueKey]}<span style={{ fontSize:'0.78rem', color:'#c0ccc6', marginLeft:'0.2rem' }}>{unit}</span>
           </div>
         </div>
       ))}

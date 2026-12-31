@@ -75,11 +75,10 @@ export default function AuthModal({ onClose, onSuccess }) {
       }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🏏</div>
           <div style={{ fontSize: '1.3rem', fontWeight: 900, color: 'var(--text)' }}>
             {mode === 'signin' ? 'Welcome back' : 'Create account'}
           </div>
-          <div style={{ fontSize: '0.8rem', color: '#A9B3E3', marginTop: '0.25rem' }}>
+          <div style={{ fontSize: '0.8rem', color: '#c0ccc6', marginTop: '0.25rem' }}>
             {mode === 'signin' ? 'Sign in to save your stats online' : 'Save your stats and compete on leaderboards'}
           </div>
         </div>
@@ -98,12 +97,12 @@ export default function AuthModal({ onClose, onSuccess }) {
                 fontSize: '0.95rem', fontWeight: 700, color: 'var(--text)',
                 marginBottom: '1.25rem', transition: 'border-color 0.15s, background 0.15s',
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = '#FF8A1F'; e.currentTarget.style.background = 'var(--card)' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = '#ff3b79'; e.currentTarget.style.background = 'var(--card)' }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--card2)' }}
             >
               {/* Google icon */}
               <svg width="18" height="18" viewBox="0 0 18 18" style={{ flexShrink: 0 }}>
-                <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+                <path fill="#87af9b" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
                 <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
                 <path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/>
                 <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 6.293C4.672 4.166 6.656 3.58 9 3.58z"/>
@@ -121,9 +120,8 @@ export default function AuthModal({ onClose, onSuccess }) {
 
         {sent ? (
           <div style={{ textAlign: 'center', padding: '1rem' }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>📧</div>
-            <div style={{ fontWeight: 800, color: '#FF8A1F', marginBottom: '0.5rem' }}>Check your email</div>
-            <div style={{ fontSize: '0.85rem', color: '#A9B3E3', lineHeight: 1.6 }}>
+            <div style={{ fontWeight: 800, color: '#ff3b79', marginBottom: '0.5rem' }}>Check your email</div>
+            <div style={{ fontSize: '0.85rem', color: '#c0ccc6', lineHeight: 1.6 }}>
               We sent a confirmation link to <strong style={{ color: 'var(--text)' }}>{email}</strong>. Click it to activate your account, then come back and sign in.
             </div>
             <button
@@ -136,7 +134,7 @@ export default function AuthModal({ onClose, onSuccess }) {
         ) : (
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700, marginBottom: '0.4rem', textTransform: 'none', letterSpacing: 0 }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', color: '#c0ccc6', fontWeight: 700, marginBottom: '0.4rem', textTransform: 'none', letterSpacing: 0 }}>
                 Email
               </label>
               <input
@@ -146,13 +144,13 @@ export default function AuthModal({ onClose, onSuccess }) {
                 placeholder="you@example.com"
                 required
                 style={inputStyle}
-                onFocus={e => e.target.style.borderColor = '#FF8A1F'}
+                onFocus={e => e.target.style.borderColor = '#ff3b79'}
                 onBlur={e => e.target.style.borderColor = 'var(--border)'}
               />
             </div>
 
             <div style={{ marginBottom: '1.25rem' }}>
-              <label style={{ display: 'block', fontSize: '0.78rem', color: '#A9B3E3', fontWeight: 700, marginBottom: '0.4rem', textTransform: 'none', letterSpacing: 0 }}>
+              <label style={{ display: 'block', fontSize: '0.78rem', color: '#c0ccc6', fontWeight: 700, marginBottom: '0.4rem', textTransform: 'none', letterSpacing: 0 }}>
                 Password
               </label>
               <input
@@ -163,13 +161,13 @@ export default function AuthModal({ onClose, onSuccess }) {
                 required
                 minLength={6}
                 style={inputStyle}
-                onFocus={e => e.target.style.borderColor = '#FF8A1F'}
+                onFocus={e => e.target.style.borderColor = '#ff3b79'}
                 onBlur={e => e.target.style.borderColor = 'var(--border)'}
               />
             </div>
 
             {error && (
-              <div style={{ marginBottom: '1rem', padding: '0.6rem 0.875rem', background: '#1a0505', border: '1px solid #FF5C7A33', borderRadius: '0.5rem', fontSize: '0.82rem', color: '#f87171' }}>
+              <div style={{ marginBottom: '1rem', padding: '0.6rem 0.875rem', background: '#1a0505', border: '1px solid #ff7a5c33', borderRadius: '0.5rem', fontSize: '0.82rem', color: '#f87171' }}>
                 {error}
               </div>
             )}
@@ -179,8 +177,8 @@ export default function AuthModal({ onClose, onSuccess }) {
               disabled={loading}
               style={{
                 width: '100%', padding: '0.875rem',
-                background: loading ? '#1a2e1a' : '#FF8A1F',
-                color: loading ? '#A9B3E3' : 'var(--bg)',
+                background: loading ? '#1a2e1a' : '#ff3b79',
+                color: loading ? '#c0ccc6' : 'var(--bg)',
                 border: 'none', borderRadius: '0.625rem',
                 fontSize: '1rem', fontWeight: 800, cursor: loading ? 'not-allowed' : 'pointer',
                 transition: 'opacity 0.2s',
@@ -193,11 +191,11 @@ export default function AuthModal({ onClose, onSuccess }) {
 
         {/* Toggle */}
         {!sent && (
-          <div style={{ textAlign: 'center', marginTop: '1.25rem', fontSize: '0.83rem', color: '#A9B3E3' }}>
+          <div style={{ textAlign: 'center', marginTop: '1.25rem', fontSize: '0.83rem', color: '#c0ccc6' }}>
             {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
             <button
               onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null) }}
-              style={{ background: 'none', border: 'none', color: '#FF8A1F', fontWeight: 700, cursor: 'pointer', fontSize: '0.83rem' }}
+              style={{ background: 'none', border: 'none', color: '#ff3b79', fontWeight: 700, cursor: 'pointer', fontSize: '0.83rem' }}
             >
               {mode === 'signin' ? 'Create one' : 'Sign in'}
             </button>
@@ -209,7 +207,7 @@ export default function AuthModal({ onClose, onSuccess }) {
           onClick={onClose}
           style={{
             position: 'absolute', top: '1rem', right: '1rem',
-            background: 'none', border: 'none', color: '#A3AEE0',
+            background: 'none', border: 'none', color: '#bbc8c2',
             fontSize: '1.2rem', cursor: 'pointer', lineHeight: 1,
           }}
         >

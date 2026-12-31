@@ -11,9 +11,9 @@ const roleLabel = {
   'pace-bowler': 'PACE', 'spin-bowler': 'SPIN',
 }
 const roleColor = {
-  'opener': '#FF8A1F', 'top-order': '#FF8A1F', 'middle-order': '#FF8A1F',
-  'wicket-keeper': '#FFD23F', 'all-rounder': '#B8F23C',
-  'pace-bowler': '#FF4D6D', 'spin-bowler': '#2EC5FF',
+  'opener': '#ff3b79', 'top-order': '#ff3b79', 'middle-order': '#ff3b79',
+  'wicket-keeper': '#FFD23F', 'all-rounder': '#6ede9d',
+  'pace-bowler': '#ff6e4d', 'spin-bowler': '#2EC5FF',
 }
 const COMP_FULL_LABEL = {
   'opener': 'Opener', 'top-order': 'Top Order', 'wicket-keeper': 'Wicket-keeper',
@@ -145,7 +145,7 @@ export default function TeamSheet({
 
   return (
     <div style={{
-      background: 'var(--panel)', borderTop: '2px solid rgba(150,170,255,.38)',
+      background: 'var(--panel)', borderTop: '2px solid rgba(191, 214, 203,.38)',
       borderRadius: 4, overflow: 'hidden',
     }}>
       {/* Header */}
@@ -157,7 +157,7 @@ export default function TeamSheet({
         <span className="ui-title" style={{ fontSize: compact ? '1.1rem' : '1.5rem' }}>
           Your XI
         </span>
-        <span className="ui-num" style={{ fontSize: compact ? '1.1rem' : '1.5rem', color: isDone ? 'var(--lime)' : '#C9D1F5' }}>
+        <span className="ui-num" style={{ fontSize: compact ? '1.1rem' : '1.5rem', color: isDone ? 'var(--lime)' : '#dae4df' }}>
           {filled}/{total}
         </span>
       </div>
@@ -168,7 +168,7 @@ export default function TeamSheet({
           const { role, player } = slot
           const isActive  = !player && i === activeSlotIdx
           const isHighlit = highlight === i
-          const slotColor = roleColor[role] ?? '#9AA5D9'
+          const slotColor = roleColor[role] ?? '#b3c0ba'
 
           const canUp    = isDone && canSwap(slots, i, i - 1)
           const canDown  = isDone && canSwap(slots, i, i + 1)
@@ -184,10 +184,10 @@ export default function TeamSheet({
                 borderRadius: '0.375rem', marginBottom: '2px',
                 background: isHighlit
                   ? (roleColor[player?.role] ?? slotColor) + '18'
-                  : isActive ? 'rgba(255,138,31,.16)'
+                  : isActive ? 'rgba(255, 59, 121,.16)'
                   : player ? 'var(--border2)' : 'transparent',
                 border: `1px solid ${
-                  isActive ? '#FF8A1F44'
+                  isActive ? '#ff3b7944'
                   : isHighlit ? (roleColor[player?.role] ?? slotColor) + '44'
                   : 'transparent'
                 }`,
@@ -198,14 +198,14 @@ export default function TeamSheet({
               <div style={{
                 width: 42, height: 26, borderRadius: 3, transform: 'skewX(-8deg)', flexShrink: 0,
                 background: player
-                  ? (roleColor[player.role] ?? '#9AA5D9') + '22'
+                  ? (roleColor[player.role] ?? '#b3c0ba') + '22'
                   : slotColor + '18',
                 border: `1px solid ${player
-                  ? (roleColor[player.role] ?? '#9AA5D9') + '44'
+                  ? (roleColor[player.role] ?? '#b3c0ba') + '44'
                   : slotColor + '33'}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: '0.75rem', fontWeight: 900,
-                color: player ? (roleColor[player.role] ?? '#9AA5D9') : slotColor,
+                color: player ? (roleColor[player.role] ?? '#b3c0ba') : slotColor,
               }}>
                 {player ? (roleLabel[player.role] ?? i + 1) : (roleLabel[role] ?? i + 1)}
               </div>
@@ -225,7 +225,7 @@ export default function TeamSheet({
                         <span title="Overseas" style={{ color: 'var(--sky)' }}><Icon name="plane" size={14} /></span>
                       )}
                     </div>
-                    <div style={{ fontSize: '0.86rem', color: '#9AA5D9', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ fontSize: '0.86rem', color: '#b3c0ba', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {player.iplTeam
                         ? `${player.iplTeam}${player.iplYear ? ` ${player.iplYear}` : ''}`
                         : player.nationality}
@@ -234,7 +234,7 @@ export default function TeamSheet({
                 ) : (
                   <div style={{
                     fontSize: compact ? '0.68rem' : '0.82rem',
-                    color: isActive ? '#FF8A1F' : slotColor,
+                    color: isActive ? '#ff3b79' : slotColor,
                     fontWeight: isActive ? 700 : 500,
                   }}>
                     {role ? COMP_FULL_LABEL[role] : 'Player'}
@@ -256,7 +256,7 @@ export default function TeamSheet({
                     { dir: -1, enabled: canUp,   symbol: 'up' },
                     { dir:  1, enabled: canDown,  symbol: 'down' },
                   ].map(({ dir, enabled, symbol }) => {
-                    const c = roleColor[player.role] ?? '#9AA5D9'
+                    const c = roleColor[player.role] ?? '#b3c0ba'
                     return (
                       <button
                         key={dir}

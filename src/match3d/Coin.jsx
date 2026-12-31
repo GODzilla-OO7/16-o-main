@@ -11,7 +11,7 @@ const SEAM = (() => {
 
 /** Struck lettering: a light edge up and left, a dark edge down and right, the metal between. */
 const Mint = ({ children, y, size = 20, spacing = 0, fill = '#d99b12', x = 50 }) => (
-  <g textAnchor="middle" fontFamily="'Barlow Condensed', system-ui, sans-serif" fontWeight="900" fontStyle="italic" fontSize={size} letterSpacing={spacing}>
+  <g textAnchor="middle" fontFamily="'Night', system-ui, sans-serif" fontWeight="900" fontSize={size} letterSpacing={spacing}>
     <text x={x - .6 - spacing / 2} y={y - .65} fill="#fffbe0">{children}</text>
     <text x={x + .65 - spacing / 2} y={y + .8} fill="#6f3d00">{children}</text>
     <text x={x - spacing / 2} y={y} fill={fill}>{children}</text>

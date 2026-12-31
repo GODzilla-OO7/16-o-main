@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, Component, lazy, Suspense } from 'react'
 import { MODE_CONFIG, POSITIONS } from './data/players.js'
-import ModeSelect from './components/ModeSelect.jsx'
-import FullSwingMenu from './ui/FullSwingMenu.jsx'
+import Home from './ui/Home.jsx'
 
 import DraftSettings from './components/DraftSettings.jsx'
 import ManagerSelect from './components/ManagerSelect.jsx'
@@ -24,8 +23,6 @@ import { useAuth, saveGameResult, saveAwards, fetchProfile, incrementTotalPlays,
 import { generateTournament } from './utils/sharedTournament.js'
 import { getSupabase } from './lib/supabase.js'
 import { resolveShortUrl } from './lib/shortUrl.js'
-// The Full swing board is the menu on this branch. ?menu=classic keeps the old menu one tap away for comparison.
-const CLASSIC_MENU = /[?&]menu=classic/.test(typeof location === 'undefined' ? '' : location.search)
 
 // Screens most players never open load on demand, so the home screen starts faster.
 function lazyScreen(load) {
@@ -73,16 +70,15 @@ class H2HErrorBoundary extends Component {
     if (this.state.error) {
       return (
         <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '1rem', padding: '2rem', textAlign: 'center' }}>
-          <div style={{ fontSize: '2rem' }}>⚠️</div>
           <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text)' }}>Multiplayer Draft crashed</div>
-          <div style={{ fontSize: '0.8rem', color: '#64748b', fontFamily: 'monospace', background: 'var(--card)', padding: '0.75rem', borderRadius: '0.5rem', maxWidth: 480, wordBreak: 'break-all' }}>
+          <div style={{ fontSize: '0.8rem', color: '#5c716b', fontFamily: 'monospace', background: 'var(--card)', padding: '0.75rem', borderRadius: '0.5rem', maxWidth: 480, wordBreak: 'break-all' }}>
             {this.state.error?.message ?? String(this.state.error)}
           </div>
           <button
             onClick={() => { this.setState({ error: null }); this.props.onBack?.() }}
-            style={{ padding: '0.75rem 1.5rem', background: '#C8102E', color: '#fff', border: 'none', borderRadius: '0.625rem', fontWeight: 800, cursor: 'pointer', fontSize: '0.9rem' }}
+            style={{ padding: '0.75rem 1.5rem', background: '#c83210', color: '#fff', border: 'none', borderRadius: '0.625rem', fontWeight: 800, cursor: 'pointer', fontSize: '0.9rem' }}
           >
-            ← Back to menu
+            Back to menu
           </button>
         </div>
       )
@@ -566,10 +562,6 @@ export default function App() {
     if (team.length > 0) setDraftConfirmAction('back')
     else handleBackToComposition()
   }
-  function handleDraftHome() {
-    if (team.length > 0) setDraftConfirmAction('home')
-    else handlePlayAgain()
-  }
   function handleDraftConfirmYes() {
     const action = draftConfirmAction
     setDraftConfirmAction(null)
@@ -659,14 +651,14 @@ export default function App() {
   const challengeBanner = activeChallenge ? (
     <div style={{
       position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1100,
-      background: 'linear-gradient(90deg, #7a0a14, #C8102E)',
+      background: 'linear-gradient(90deg, #7a1f0a, #c83210)',
       padding: '0 1.25rem',
       height: BANNER_H,
       display: 'flex', alignItems: 'center', gap: '0.625rem',
-      boxShadow: '0 2px 12px rgba(200,16,46,0.35)',
+      boxShadow: '0 2px 12px rgba(200, 50, 16,0.35)',
     }}>
       <span style={{ fontSize: '0.65rem', fontWeight: 800, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.1em', flexShrink: 0 }}>
-        🗓️ Daily Challenge
+        Daily Challenge
       </span>
       <span style={{ width: 1, height: 14, background: 'rgba(255,255,255,0.3)', flexShrink: 0 }} />
       <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#ffffff', flexShrink: 0 }}>
@@ -878,7 +870,7 @@ export default function App() {
       {comingSoonMsg && (
         <div style={{
           position: 'fixed', bottom: '2rem', left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(8,8,14,0.92)', border: '1.5px solid rgba(255,255,255,0.15)',
+          background: 'rgba(8, 11, 10,0.92)', border: '1.5px solid rgba(255,255,255,0.15)',
           borderRadius: '0.75rem', padding: '0.75rem 1.5rem',
           color: '#fff', fontWeight: 700, fontSize: '0.9rem',
           zIndex: 9999, whiteSpace: 'nowrap',
@@ -937,20 +929,19 @@ export default function App() {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1.25rem' }}>
         <div style={{ maxWidth: 400, width: '100%', textAlign: 'center' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>⚔️</div>
-          <div style={{ fontSize: '0.65rem', fontWeight: 900, color: '#6366f1', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '0.5rem' }}>Challenge</div>
+          <div style={{ fontSize: '0.65rem', fontWeight: 900, color: '#9abaaa', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '0.5rem' }}>Challenge</div>
           <div style={{ fontSize: '1.6rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.25rem' }}>
             Beat {cd.w}W–{cd.l}L
           </div>
-          <div style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '1.5rem' }}>
+          <div style={{ fontSize: '0.85rem', color: '#5c716b', marginBottom: '1.5rem' }}>
             {modeLabel} · {cd.rl} · You'll play with their exact squad — squad is locked. Can you do better?
           </div>
           <div style={{ background: 'var(--card)', border: '1px solid var(--card-border)', borderRadius: '0.875rem', padding: '1rem', marginBottom: '1.5rem', textAlign: 'left' }}>
-            <div style={{ fontSize: '0.6rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>Their Squad</div>
+            <div style={{ fontSize: '0.6rem', fontWeight: 800, color: '#5c716b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>Their Squad</div>
             {(cd.sq || []).map((p, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.2rem 0', borderBottom: i < cd.sq.length - 1 ? '1px solid var(--border)' : 'none', fontSize: '0.78rem' }}>
                 <span style={{ color: 'var(--text)', fontWeight: 700 }}>{p.n}</span>
-                <span style={{ color: '#64748b' }}>{ROLE_FULL_LABEL[p.r] ?? p.r} · {p.o}</span>
+                <span style={{ color: '#5c716b' }}>{ROLE_FULL_LABEL[p.r] ?? p.r} · {p.o}</span>
               </div>
             ))}
           </div>
@@ -976,23 +967,23 @@ export default function App() {
             }}
             style={{
               width: '100%', padding: '1rem', marginBottom: '0.75rem',
-              background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
+              background: 'linear-gradient(135deg, #84a796, #9abaaa)',
               color: '#fff', border: 'none', borderRadius: '0.75rem',
               fontSize: '1rem', fontWeight: 900, cursor: 'pointer',
-              boxShadow: '0 4px 20px #6366f133',
+              boxShadow: '0 4px 20px #9abaaa33',
             }}
           >
-            ⚔️ Accept Challenge
+            Accept Challenge
           </button>
-          <button onClick={() => { setChallengeData(null); window.location.hash = '' }} style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '0.82rem', cursor: 'pointer' }}>
-            No thanks, play normally →
+          <button onClick={() => { setChallengeData(null); window.location.hash = '' }} style={{ background: 'none', border: 'none', color: '#5c716b', fontSize: '0.82rem', cursor: 'pointer' }}>
+            No thanks, play normally
           </button>
         </div>
       </div>
     )
   }
 
-  if (quick) return <Quick onHome={() => setQuick(false)} />
+  if (quick) return <Quick now={quick} onHome={() => setQuick(false)} />
   if (career) return <Career onHome={() => setCareer(false)} />
   if (story) return (
     <Story xi={story.xi} onHome={() => { setStory(null); if (phase !== 'menu') handlePlayAgain() }}
@@ -1003,10 +994,10 @@ export default function App() {
   if (phase === 'menu')     return (
     <>
       {askNew && <ConfirmLeaveModal message={`You have a ${savedSeason?.label ?? 'season'} in progress (${savedSeason?.w}-${savedSeason?.l}). It is only replaced if you play your new XI's matches.`} onYes={() => { const m = askNew; setAskNew(null); seasonModeRef.current = false; handleModeSelect(m) }} onNo={() => setAskNew(null)} />}
-      {CLASSIC_MENU ? <ModeSelect
+      <Home
         onCareer={() => setCareer(true)}
         onStory={() => setStory({})}
-        onPlayNow={() => setQuick(true)}
+        onQuick={m => setQuick(typeof m === 'string' ? m : true)}
         onLocker={() => setShowLocker(true)}
         savedSeason={savedSeason}
         onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}
@@ -1016,46 +1007,15 @@ export default function App() {
         if (saved) { setSeasonDraft(null); setPhase('season') }
         else { seasonModeRef.current = true; handleModeSelect('ipl') }
         }}
-        onH2H={() => setShowH2H(true)}
         onDailyChallenge={() => setShowDailyChallenge(true)}
         onWeeklyCup={() => setShowWeeklyCup(true)}
-        onFriendsCup={() => setShowFriendsCup(true)}
-        onLiveCup={() => setShowLiveCup(true)}
         user={user}
-        onSignIn={() => setShowAuth(true)}
         onGoogleSignIn={signInWithGoogle}
         onAccount={() => setShowUserProfile(true)}
         onMedals={() => { setNewAwards([]); setShowProfile(true) }}
         newAwards={newAwards}
         streak={streak}
-        streakBonus={streakBonus}
-      /> : <FullSwingMenu
-        onCareer={() => setCareer(true)}
-        onStory={() => setStory({})}
-        onPlayNow={() => setQuick(true)}
-        onLocker={() => setShowLocker(true)}
-        savedSeason={savedSeason}
-        onSelect={(m) => { if (savedSeason) return setAskNew(m); seasonModeRef.current = false; handleModeSelect(m) }}
-        onSeason={async () => {
-        const { loadSeason } = await import('./season/store.js')
-        const saved = await loadSeason(user)
-        if (saved) { setSeasonDraft(null); setPhase('season') }
-        else { seasonModeRef.current = true; handleModeSelect('ipl') }
-        }}
-        onH2H={() => setShowH2H(true)}
-        onDailyChallenge={() => setShowDailyChallenge(true)}
-        onWeeklyCup={() => setShowWeeklyCup(true)}
-        onFriendsCup={() => setShowFriendsCup(true)}
-        onLiveCup={() => setShowLiveCup(true)}
-        user={user}
-        onSignIn={() => setShowAuth(true)}
-        onGoogleSignIn={signInWithGoogle}
-        onAccount={() => setShowUserProfile(true)}
-        onMedals={() => { setNewAwards([]); setShowProfile(true) }}
-        newAwards={newAwards}
-        streak={streak}
-        streakBonus={streakBonus}
-      />}
+      />
       {profileBtn}
       {globalOverlays}
     </>
@@ -1119,21 +1079,17 @@ export default function App() {
           backdropFilter: 'blur(8px)', zIndex: 10,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <button onClick={handleDraftBack} style={{ background: 'rgba(200,16,46,0.12)', color: '#C8102E', border: '1px solid rgba(200,16,46,0.35)', borderRadius: '0.4rem', fontSize: '0.85rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}>
-              ← Back
-            </button>
-            <button onClick={handleDraftHome} style={{ background: 'rgba(200,16,46,0.12)', color: '#C8102E', border: '1px solid rgba(200,16,46,0.35)', borderRadius: '0.4rem', fontSize: '0.85rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}>
-              🏠 Home
+            <button onClick={handleDraftBack} className="ui-link">
+              Back
             </button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 800, fontSize: '0.95rem', color: 'var(--text)' }}>
-            <img src="/logo.png" alt="16-0" style={{ height: 28, width: 28, objectFit: 'contain' }} />
-            {cfg.icon} {cfg.label}
-            {settings?.hardMode && <span style={{ fontSize: '0.7rem', color: '#f59e0b', marginLeft: '0.5rem' }}>🔒 HARD</span>}
-            {settings?.ratingType === 'prime' && <span style={{ fontSize: '0.7rem', color: '#a855f7', marginLeft: '0.5rem' }}>⚡ PRIME</span>}
+            {cfg.label}
+            {settings?.hardMode && <span style={{ fontSize: '0.7rem', color: '#f59e0b', marginLeft: '0.5rem' }}>HARD</span>}
+            {settings?.ratingType === 'prime' && <span style={{ fontSize: '0.7rem', color: '#a855f7', marginLeft: '0.5rem' }}>PRIME</span>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ fontSize: '0.85rem', color: isDone ? '#C8102E' : 'var(--text-muted)', fontWeight: 700 }}>
+            <div style={{ fontSize: '0.85rem', color: isDone ? '#c83210' : 'var(--text-muted)', fontWeight: 700 }}>
               {slotsFilled}/{totalSlots}
             </div>
           </div>
@@ -1167,7 +1123,7 @@ export default function App() {
                 />
               ) : (
                 <div style={{ padding: '1.75rem 1.5rem', textAlign: 'center', animation: 'fade-in-up 0.4s ease both' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#C8102E', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#c83210', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.5rem' }}>
                     XI Complete
                   </div>
                   <div style={{ fontSize: '1.5rem', fontWeight: 900, color: 'var(--text)', marginBottom: '0.5rem' }}>
@@ -1196,7 +1152,7 @@ export default function App() {
             {/* Cup minimum warning */}
             {isDone && missingRoles.length > 0 && (
               <div style={{ padding: '0.75rem 1rem', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: '0.625rem', fontSize: '0.8rem', color: '#ef4444', fontWeight: 700 }}>
-                ⚠️ Cup requires at least 1 {missingRoles.join(', 1 ')}. Use a reroll to swap a player.
+                Cup requires at least 1 {missingRoles.join(', 1 ')}. Use a reroll to swap a player.
               </div>
             )}
 
@@ -1215,14 +1171,14 @@ export default function App() {
                     onClick={() => handleManagerSelect(confirmedManager)}
                     style={{
                       width: '100%', padding: '0.875rem',
-                      background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                      background: 'linear-gradient(135deg, #f59e0b, #f40752)',
                       color: 'var(--bg)', border: 'none', borderRadius: '0.625rem',
                       fontSize: '1rem', fontWeight: 800,
                       cursor: 'pointer', letterSpacing: '0.03em',
                       animation: 'pulse-glow 2s ease infinite',
                     }}
                   >
-                    🏏 Start Season →
+                    Start Season
                   </button>
                 )}
               </>
@@ -1362,9 +1318,9 @@ export default function App() {
       }}>
         <button
           onClick={handlePlayAgain}
-          style={{ background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.35)', color: '#C8102E', borderRadius: '0.4rem', fontSize: '0.8rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}
+          style={{ background: 'rgba(200, 50, 16,0.12)', border: '1px solid rgba(200, 50, 16,0.35)', color: '#c83210', borderRadius: '0.4rem', fontSize: '0.8rem', cursor: 'pointer', fontWeight: 700, padding: '0.3rem 0.65rem', letterSpacing: '0.02em' }}
         >
-          🏠 Home
+          Home
         </button>
         <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#f59e0b' }}>
           Season {seasonNumber + 1} Retention
@@ -1431,7 +1387,7 @@ function SharedResultView({ data, onPlay }) {
   // Awards: encoded as ["icon|name", ...] strings
   const awards = (data.aw ?? []).map(s => {
     const idx = s.indexOf('|')
-    return idx === -1 ? { icon: '🏅', name: s } : { icon: s.slice(0, idx), name: s.slice(idx + 1) }
+    return idx === -1 ? { icon: '', name: s } : { icon: s.slice(0, idx), name: s.slice(idx + 1) }
   })
 
   return (
@@ -1440,10 +1396,9 @@ function SharedResultView({ data, onPlay }) {
 
         {/* Badge */}
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div style={{ display: 'inline-block', padding: '0.25rem 0.75rem', background: 'rgba(200,16,46,0.12)', border: '1px solid rgba(200,16,46,0.25)', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 700, color: '#C8102E', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.6rem' }}>
+          <div style={{ display: 'inline-block', padding: '0.25rem 0.75rem', background: 'rgba(200, 50, 16,0.12)', border: '1px solid rgba(200, 50, 16,0.25)', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 700, color: '#c83210', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.6rem' }}>
             Cricket 16-0 · {mode || 'Season'}
           </div>
-          <div style={{ fontSize: '3rem', lineHeight: 1 }}>🏆</div>
         </div>
 
         {/* Main card */}
@@ -1452,37 +1407,37 @@ function SharedResultView({ data, onPlay }) {
           {/* Record */}
           <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
             <div style={{ fontSize: '2.75rem', fontWeight: 900, color: 'var(--text)', lineHeight: 1 }}>
-              {wins}W <span style={{ color: '#64748b', fontSize: '1.8rem' }}>–</span> {losses}L
+              {wins}W <span style={{ color: '#5c716b', fontSize: '1.8rem' }}>–</span> {losses}L
             </div>
-            {stage && <div style={{ fontSize: '0.8rem', color: '#C8102E', fontWeight: 700, marginTop: '0.35rem' }}>{stage}</div>}
-            <div style={{ display: 'inline-block', marginTop: '0.5rem', padding: '0.2rem 0.75rem', background: '#C8102E18', border: '1px solid #C8102E33', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 800, color: '#C8102E' }}>{rating}</div>
+            {stage && <div style={{ fontSize: '0.8rem', color: '#c83210', fontWeight: 700, marginTop: '0.35rem' }}>{stage}</div>}
+            <div style={{ display: 'inline-block', marginTop: '0.5rem', padding: '0.2rem 0.75rem', background: '#c8321018', border: '1px solid #c8321033', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 800, color: '#c83210' }}>{rating}</div>
           </div>
 
           {/* Stats row */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem', marginBottom: '1.25rem' }}>
             {potm && (
               <div style={{ padding: '0.75rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '0.625rem' }}>
-                <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Player of Tournament</div>
+                <div style={{ fontSize: '0.58rem', color: '#5c716b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Player of Tournament</div>
                 <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text)' }}>{potm}</div>
               </div>
             )}
             {topScorer && (
               <div style={{ padding: '0.75rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '0.625rem' }}>
-                <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Top Run Scorer</div>
+                <div style={{ fontSize: '0.58rem', color: '#5c716b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Top Run Scorer</div>
                 <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text)' }}>{topScorer}</div>
-                {topScorerRuns && <div style={{ fontSize: '0.72rem', color: '#C8102E', fontWeight: 700 }}>{topScorerRuns} runs</div>}
+                {topScorerRuns && <div style={{ fontSize: '0.72rem', color: '#c83210', fontWeight: 700 }}>{topScorerRuns} runs</div>}
               </div>
             )}
             {topWicketTaker && (
               <div style={{ padding: '0.75rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '0.625rem' }}>
-                <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Top Wicket Taker</div>
+                <div style={{ fontSize: '0.58rem', color: '#5c716b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Top Wicket Taker</div>
                 <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text)' }}>{topWicketTaker}</div>
                 {topWicketTakerWkts && <div style={{ fontSize: '0.72rem', color: '#ef4444', fontWeight: 700 }}>{topWicketTakerWkts} wickets</div>}
               </div>
             )}
             {manager && (
               <div style={{ padding: '0.75rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '0.625rem' }}>
-                <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Manager</div>
+                <div style={{ fontSize: '0.58rem', color: '#5c716b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Manager</div>
                 <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text)' }}>{manager}</div>
               </div>
             )}
@@ -1491,7 +1446,7 @@ function SharedResultView({ data, onPlay }) {
           {/* Team names */}
           {team.length > 0 && (
             <div>
-              <div style={{ fontSize: '0.6rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.5rem' }}>Their XI</div>
+              <div style={{ fontSize: '0.6rem', color: '#5c716b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.5rem' }}>Their XI</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
                 {team.map((name, i) => (
                   <span key={i} style={{ padding: '0.2rem 0.6rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 600, color: 'var(--text)' }}>
@@ -1507,7 +1462,7 @@ function SharedResultView({ data, onPlay }) {
         {awards.length > 0 && (
           <div style={{ background: 'var(--card)', border: '1px solid var(--card-border)', borderRadius: '1.25rem', padding: '1rem 1.25rem', marginBottom: '1rem' }}>
             <div style={{ fontSize: '0.6rem', fontWeight: 800, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '0.6rem' }}>
-              🏅 Medals Earned
+              Medals Earned
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               {awards.map((award, i) => (
@@ -1529,11 +1484,11 @@ function SharedResultView({ data, onPlay }) {
         {/* CTA */}
         <button
           onClick={onPlay}
-          style={{ width: '100%', padding: '1rem', background: '#C8102E', color: '#fff', border: 'none', borderRadius: '0.875rem', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 20px rgba(200,16,46,0.35)', letterSpacing: '0.02em' }}
+          style={{ width: '100%', padding: '1rem', background: '#c83210', color: '#fff', border: 'none', borderRadius: '0.875rem', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 20px rgba(200, 50, 16,0.35)', letterSpacing: '0.02em' }}
         >
-          Can you go unbeaten? Play Cricket 16-0 →
+          Can you go unbeaten? Play Cricket 16-0
         </button>
-        <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.72rem', color: '#64748b' }}>16zero.in</div>
+        <div style={{ textAlign: 'center', marginTop: '0.75rem', fontSize: '0.72rem', color: '#5c716b' }}>16zero.in</div>
       </div>
     </div>
   )
