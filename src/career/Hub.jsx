@@ -8,7 +8,7 @@ import { audio } from '../match3d/audio.js'
 const Preview = lazy(() => import('./Preview.jsx'))
 const day = d => d.toLocaleDateString('en-GB', { day: 'numeric' }), mon = d => d.toLocaleDateString('en-GB', { month: 'short' }), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 const Badge = ({ team }) => { const k = kitFor(team), s = teamStyle(team); return <i className="hb-badge" style={{ '--a': k.c1, '--b': k.c2 }}><b style={{ color: k.ink && k.ink !== k.c1 ? k.ink : '#fff' }}>{s.code}</b></i> }
-export const Bars = ({ c }) => <div className="cr-bars">{[['heart', 'Family', '#ff785a'], ['fame', 'Fame', '#ffd23f'], ['honour', 'Honour', '#2ec5ff']].map(([k, n, col]) => <div key={k}><span>{n}</span><i><b style={{ width: `${c[k]}%`, background: col }} /></i></div>)}</div>
+export const Bars = ({ c }) => <div className="cr-bars">{[['heart', 'Family', '#ff785a'], ['fame', 'Fame', '#ffd23f'], ['honour', 'Honour', '#2ec5ff']].map(([k, n, col]) => <div key={k}><span>{say(c.stats?.[k] || n, c)}</span><i><b style={{ width: `${c[k]}%`, background: col }} /></i></div>)}</div>
 /** Headlines written from what you actually did, newest first. */
 export function headlines(c) {
   const out = []; for (const n of (NEWS[c.season] || [])) if (ok(n[1], c)) out.push({ t: say(n[0], c), s: c.season })

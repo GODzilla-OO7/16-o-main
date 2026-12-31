@@ -1,6 +1,6 @@
 // One match of a story, dressed for the game engine: the scene and the choice in the middle of
 // it, what people say to you out there, who bats with you and what you wear. Used by both
-// Blood and Leather and the player career, so a match means the same thing in each.
+// the stories and the player career, so a match means the same thing in each.
 import { useState } from 'react'
 import { BANTER, CAST } from '../career/script.js'
 import { Cine, Choice } from '../career/scene.jsx'
@@ -14,8 +14,8 @@ export function storyFor(m, c, { home, midC }) {
   const L = live.get(c), season = c.season; if (L?.mid) midC.current = L.mid
   const story = { ...m, need: m.need + harder(m, c.hard), no: Math.min(16, 1 + Math.round(season * 1.5)), lives: 3, home, resume: L?.data, save: data => live.set(c, data, midC.current), first: season === 0 && !c.taught, firstBowl: false, perks: c.perks, hero: c.p.name, partner: beside(m, c).find(q => q.id === 'dev')?.name,
     kit: m.village ? { c1: '#f2efe6', c2: '#8a6a3a', c3: '#fff', ink: '#2a2c34', pattern: 'plain', sponsor: 'DEPOT' } : m.nat ? kitFor(c.p.nation) : season >= 8 ? { c1: '#131716', c2: '#ffd23f', c3: '#fff', ink: '#ffd23f', pattern: 'slash', sponsor: 'N1GHT' } : kitFor(c.p.team) }
-  if (m.mid || m.midD) story.mid = (go, st = {}) => <Mid m={m} c={{ ...c, flags: st.out ? [...c.flags, 'wasout'] : c.flags }} x={{ made: st.runs ?? 0 }} onDone={q => { if (q) { midC.current = { ...apply(c, q.fx), picks: [...(c.picks || []), { s: season, l: q.l }] }; story.need += harder(m, q.fx?.hard) } go() }} />
+  if (m.mid || m.midD) story.mid = (go, st = {}) => <Mid m={m} c={{ ...c, flags: st.out ? [...c.flags, 'wasout'] : c.flags }} x={{ made: st.runs ?? 0 }} onDone={q => { if (q) { midC.current = { ...apply(c, q.fx), picks: [...(c.picks || []), { s: season, l: q.l, ...(c.tale && { q: say(m.midD.q, c), l: say(q.l, c) }) }] }; story.need += harder(m, q.fx?.hard) } go() }} />
   const here = beside(m, c).map(q => q.id), used = new Set(), fits = t => !t || (t === 'village' ? m.village : t[0] === 's' ? (t.endsWith('+') ? season + 1 >= parseInt(t.slice(1)) : season + 1 === +t.slice(1)) : here.includes(t))
-  story.banter = (ev, foe, ctx = {}) => { const B = (BANTER[ev] || []).filter(l => fits(l[2]) && (l[0] !== 'dev' || ctx.dev) && (!ctx.out || ['foe', 'zara', 'kane', 'dada'].includes(l[0])) && !used.has(l[1]) && !(m.village && l[0] === 'zara')); if (!B.length) return null; const l = B[Math.floor(Math.random() * B.length)]; used.add(l[1]); return { name: l[0] === 'foe' ? foe : say(CAST[l[0]][0], c), img: l[0] === 'foe' ? null : `/art/cast/${l[0]}.webp`, text: say(l[1], c, { BRO: c.p.sex === 'w' ? 'SISTER' : 'BROTHER' }) } }
+  story.banter = (ev, foe, ctx = {}) => { const B = ((c.talk || BANTER)[ev] || []).filter(l => fits(l[2]) && (l[0] !== 'dev' || ctx.dev) && (!ctx.out || c.tale || ['foe', 'zara', 'kane', 'dada'].includes(l[0])) && !used.has(l[1]) && !(m.village && l[0] === 'zara')); if (!B.length) return null; const l = B[Math.floor(Math.random() * B.length)]; used.add(l[1]); return { name: l[0] === 'foe' ? foe : say(CAST[l[0]][0], c), img: l[0] === 'foe' ? null : `/art/cast/${l[0]}.webp`, text: say(l[1], c, { BRO: c.p.sex === 'w' ? 'SISTER' : 'BROTHER' }) } }
   return story
 }

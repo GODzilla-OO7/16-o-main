@@ -133,7 +133,7 @@ export class World {
         ${k === 2 ? 'diffuseColor.rgb*=.62+.75*g1*(.7+.6*g2);' : `diffuseColor.rgb*=mix(1.,.80+.36*g1,f)*(.84+.30*g2)*(.90+.18*g3); ${k === 1 ? 'vec2 e=abs(fract(q/vec2(3.2,1.6))-.5); float ln=smoothstep(.492,.5,max(e.x,e.y*.985)); diffuseColor.rgb*=1.-ln*.34*f;' : ''}`}`) }
   }
   crowd(P, dens, cols) {
-    const N = Math.min(P.length / 3, Math.round((this.q === 'low' ? 6500 : 11000) * dens)), [c, g] = cv(1536, 384)
+    const N = Math.min(P.length / 3, Math.round((this.q === 'low' ? 6500 : 11000) * dens)); if (!N) return; const [c, g] = cv(1536, 384)   // an empty ground
     for (let i = 0; i < 8; i++) { g.save(); g.translate(i * 192 + 96, 0); g.scale(3, 3); this.fan(g, i); g.restore() }
     const t = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(.95, 1.45); t.anisotropy = 4; geo.translate(0, .52, 0); const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: .42, alphaToCoverage: this.q !== 'low' }); const K = this.crowdK = { a: { value: new THREE.Color(cols[0]) }, b: { value: new THREE.Color(cols[2]) } }
     m.onBeforeCompile = s => { Object.assign(s.uniforms, { uT: this.u.t, uH: this.u.hype, uW: this.u.wave }); s.vertexShader = 'attribute vec4 rnd; uniform float uT,uH,uW; varying vec3 vSkin; varying float vF;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>

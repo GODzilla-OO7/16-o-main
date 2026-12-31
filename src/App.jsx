@@ -219,8 +219,7 @@ export default function App() {
   const [showLocker, setShowLocker] = useState(false)
   const [quick, setQuick] = useState(false)
   const [career, setCareer] = useState(() => new URLSearchParams(location.search).has('career'))
-  const [story, setStory] = useState(null)            // { xi } while the story is open
-  const storyDraftRef = useRef(false)
+  const [story, setStory] = useState(false)
   const [savedSeason, setSavedSeason] = useState(null) // summary for the home screen's Continue plate
   const [askNew, setAskNew] = useState(null)           // confirm before replacing a season in progress
   const seasonModeRef = useRef(false)              // true while drafting a Season-mode squad
@@ -293,7 +292,7 @@ export default function App() {
   }, [phase, user])
 
   // Fetch the match and story code quietly, so a tap never waits for it.
-  useEffect(() => { const t = setTimeout(() => { import('./story/Story.jsx').catch(() => {}); import('./match3d/Match3D.jsx').catch(() => {}); import('./season/SeasonHub.jsx').catch(() => {}) }, 2500); return () => clearTimeout(t) }, [])
+  useEffect(() => { const t = setTimeout(() => { import('./story/StoryMode.jsx').catch(() => {}); import('./match3d/Match3D.jsx').catch(() => {}); import('./season/SeasonHub.jsx').catch(() => {}) }, 2500); return () => clearTimeout(t) }, [])
   // A drafted XI is kept until it is used, even if the page reloads.
   useEffect(() => {
     if (phase === 'choose' && team.length === 11) try { localStorage.setItem('drafted_xi', JSON.stringify({ team, manager, mode, settings: { ratingType: settings?.ratingType } })) } catch { /* fine */ }
@@ -985,10 +984,7 @@ export default function App() {
 
   if (quick) return <Quick now={quick} onHome={() => setQuick(false)} />
   if (career) return <Career onHome={() => setCareer(false)} />
-  if (story) return (
-    <Story xi={story.xi} onHome={() => { setStory(null); if (phase !== 'menu') handlePlayAgain() }}
-      onDraft={() => { setStory(null); storyDraftRef.current = true; seasonModeRef.current = false; handleModeSelect('ipl') }} />
-  )
+  if (story) return <Story onHome={() => setStory(false)} />
   if (showLocker) return <Locker onClose={() => setShowLocker(false)} />
 
   if (phase === 'menu')     return (
@@ -996,7 +992,7 @@ export default function App() {
       {askNew && <ConfirmLeaveModal message={`You have a ${savedSeason?.label ?? 'season'} in progress (${savedSeason?.w}-${savedSeason?.l}). It is only replaced if you play your new XI's matches.`} onYes={() => { const m = askNew; setAskNew(null); seasonModeRef.current = false; handleModeSelect(m) }} onNo={() => setAskNew(null)} />}
       <Home
         onCareer={() => setCareer(true)}
-        onStory={() => setStory({})}
+        onStory={() => setStory(true)}
         onQuick={m => setQuick(typeof m === 'string' ? m : true)}
         onLocker={() => setShowLocker(true)}
         savedSeason={savedSeason}
@@ -1266,10 +1262,7 @@ export default function App() {
       <div className="page-overlay" />
       <div className="pc-in">
         <h1 className="ui-display">Your XI is ready</h1>
-        <button className="pc-plate big" onClick={() => { localStorage.removeItem('drafted_xi'); setStory({ xi: team }) }}>
-          <b>Start the story</b><span>16 short matches, power cards and a rival. About 2 minutes each.</span>
-        </button>
-        <button className="pc-plate" onClick={() => { setSeasonDraft({ team, manager, settings, mode }); setPhase('season') }}>
+        <button className="pc-plate big" onClick={() => { setSeasonDraft({ team, manager, settings, mode }); setPhase('season') }}>
           <b>Full season</b><span>Fixtures, points table and playoffs. You play the key overs in 3D.</span>
         </button>
         <button className="pc-plate" onClick={() => setPhase('simulate')}>

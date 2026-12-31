@@ -19,18 +19,17 @@ export function Sheet({ title, onClose, children }) {
 export default function Home({ onCareer, onStory, onQuick, onLocker, onSelect, onSeason, onDailyChallenge, onWeeklyCup, user, onGoogleSignIn, onAccount, onMedals, newAwards = [], savedSeason, streak = 0 }) {
   const [view, setView] = useState(null), [off, setOff] = useState(offlineReady())
   useEffect(() => onOffline(setOff), [])
-  const [saves] = useState(() => ({ career: read('career_v1'), story: read('bl_v1'), run: read('story_v1'), last: localStorage.getItem(LAST) }))
+  const [saves] = useState(() => ({ career: read('career_v1'), tale: read(`tale_${localStorage.getItem('last_tale')}`), last: localStorage.getItem(LAST) }))
   const go = (id, f) => { try { localStorage.setItem(LAST, id) } catch { /* private window */ } f?.() }
-  const { career: c, story: b, run: r } = saves
+  const { career: c, tale: b } = saves
   // What the strip can offer, and the one you touched last comes first.
   const open = [
     c && (c.p || c.m) && { id: 'career', who: (c.p || c.m).name, what: `Career, season ${c.season + 1} of 10`, go: onCareer },
-    b?.p && !b.done && { id: 'story', who: 'Blood and Leather', what: `Story, season ${b.season + 1} of 10`, go: onStory },
-    r?.xi?.length && r.ch < 16 && { id: 'story', who: 'The last unbeaten', what: `${r.ch} won, none lost`, go: onStory },
+    b?.node && { id: 'story', who: ({ blood: 'Blood and Leather', twin: 'The Other Twin', ball: 'One Short Ball' })[b.id.slice(5)], what: b.picks.length ? `Your story, ${b.picks.length} choice${b.picks.length > 1 ? 's' : ''} in` : 'Your story has begun', go: onStory },
     savedSeason && { id: 'go', who: savedSeason.label, what: savedSeason.next ? `Next: ${savedSeason.next}` : `${savedSeason.w} won, ${savedSeason.l} lost`, go: onSeason },
   ].filter(Boolean).sort((x, y) => (y.id === saves.last) - (x.id === saves.last))[0]
   const FEEDS = [
-    ['career', 'Career', 'Ten seasons as a player or a manager', onCareer], ['story', 'Story', 'Scenes, choices and an ending you earn', onStory],
+    ['career', 'Career', 'Ten seasons as a player or a manager', onCareer], ['story', 'Story', 'Three dramas. Your choices write the ending', onStory],
     ['go', 'Go 16-0', 'Build a team and win every match', () => setView('go')], ['quick', 'Quick match', 'One over or a full game', onQuick],
   ]
   if (view === 'go') return <div className="st"><header className="pg-top"><button className="ui-link" onClick={() => setView(null)}>Home</button><h1>Go 16-0</h1></header>

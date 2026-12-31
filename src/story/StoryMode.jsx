@@ -1,32 +1,17 @@
-// Story mode: pick a story, make your player, then the story plays out. It is its own mode
-// with its own save, and it never touches a career.
+// The shelf of stories. Pick one, make your player, and it plays until it ends.
 import { useState } from 'react'
 import './story.css'
 import '../career/career.css'
-import Story from './Story.jsx'
-import BloodLeather, { blSaved, blForget, blStart } from './BloodLeather.jsx'
+import Tale, { taleSaved, taleFound, taleStart } from './Tale.jsx'
+import { TALES } from './tales/index.js'
 import { Create } from '../career/MakePlayer.jsx'
-import { loadRun } from './run.js'
 import { audio } from '../match3d/audio.js'
-
-const STORIES = [
-  { id: 'unbeaten', n: 'The last unbeaten', d: 'Sixteen matches, one season, no losses allowed. Chance deals your team; you bat the overs that matter.', tag: '16 matches', img: '/art/feed/go.webp' },
-  { id: 'blood', n: 'Blood and Leather', d: 'Ten seasons, one player, from a dirt lot behind the bus depot to the last over of a final.', tag: '10 seasons', img: '/art/feed/story.webp' },
-  { id: 'list', n: 'The List', d: 'Every player who ever left and what they said on the way out. Not written yet.', tag: 'Being written', img: '/art/feed/career.webp', off: true },
-]
-
-export default function StoryMode({ xi, onHome, onDraft }) {
-  const [pick, setPick] = useState(xi ? 'unbeaten' : null), [player, setPlayer] = useState(null), [resume, setResume] = useState(false)
-  if (!pick) return <div className="st"><header className="pg-top"><button className="ui-link" onClick={onHome}>Home</button><h1>Stories</h1></header>
-    <p className="pg-say">You make one player, and every story uses that name.</p>
-    <main className="pg-cards">{STORIES.map(s => {
-      const run = s.id === 'unbeaten' ? loadRun() : s.id === 'blood' ? blSaved() : null
-      return <button key={s.id} className={`pg-card ${s.off ? 'off' : ''}`} disabled={s.off} onClick={() => { audio.unlock(); audio.play('ui_confirm'); setPick(s.id); if (run) setResume(true) }}>
-        <img src={s.img} alt="" /><b>{s.n}</b><span>{s.d}</span>{run ? <em>Continue</em> : <i>{s.tag}</i>}
-      </button>
-    })}</main>
-  </div>
-  if (!player && !resume) return <Create title="Create your player" cta="Begin the story" onHome={() => { setPick(null); setResume(false) }} onDone={p => { if (pick === 'blood') blStart(p); setPlayer(p) }} />
-  if (pick === 'blood') return <BloodLeather player={player} onHome={onHome} onPick={() => { blForget(); setPlayer(null); setResume(false); setPick(null) }} />
-  return <Story xi={xi} player={player} onHome={onHome} onDraft={onDraft} />
+export default function StoryMode({ onHome }) {
+  const [id, setId] = useState(null), [on, setOn] = useState(false), T = TALES.find(t => t.id === id), leave = () => { setId(null); setOn(false) }
+  if (T && on) return <Tale tale={T} onHome={onHome} onBack={leave} />
+  if (T) return <Create title="Create your player" cta="Begin the story" onHome={leave} onDone={p => { taleStart(T, p); setOn(true) }} />
+  return <div className="st"><header className="pg-top"><button className="ui-link" onClick={onHome}>Home</button><h1>Stories</h1></header>
+    <p className="pg-say">What you decide changes what happens next. No two endings are the same.</p>
+    <main className="pg-cards">{TALES.map(t => { const all = Object.values(t.nodes).filter(n => n.end).length, f = taleFound(t.id).length, s = taleSaved(t.id); return <button key={t.id} className="pg-card" onClick={() => { audio.unlock(); audio.play('ui_confirm'); try { localStorage.setItem('last_tale', t.id) } catch { /* private window */ } setId(t.id); setOn(!!s) }}>
+      <img src={t.img} alt="" /><b>{t.n}</b><span>{t.d}</span>{s ? <em>Continue</em> : <i>{f ? `${f} of ${all} endings found` : `${all} endings`}</i>}</button> })}</main></div>
 }
