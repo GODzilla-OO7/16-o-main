@@ -160,3 +160,18 @@ button.m3-rep { border: 0; cursor: pointer; z-index: 20; } .m3-rep small { displ
 @media (max-height: 600px) { .m3-say { padding: 5px 12px 5px 6px; } .m3-say span { width: 42px; height: 42px; } .m3-say p { font-size: .96rem; line-height: 1.2; } .m3-pop.tim b { font-size: 2rem; } .m3-pop.perfect b { font-size: 2.5rem; } .m3-pop span { margin-top: 5px; font-size: 1.05rem; padding: 5px 14px; } .m3-card { padding: 8px 20px 8px 14px; } .m3-card h2 { font-size: 1.4rem; } }
 /* A phone held sideways: the choices before a ball go to the left edge, clear of the pitch. */
 @media (max-height: 480px) and (min-aspect-ratio: 1) { .m3-ctl.bowl .m3-weak:not(.spot) { position: fixed; top: var(--notes); left: 50%; translate: -50% 0; white-space: nowrap; } .m3-pair { position: fixed; left: calc(env(safe-area-inset-left, 0px) + 14px); top: 132px; flex-direction: column; } }
+
+/* Upright, a right-hander stands on the left of the screen, so the map and the hand picture go to the right, and the shot button to the left. */
+@media (max-aspect-ratio: 1) {
+  .m3.rh .m3-radar { left: auto; right: 14px; } .m3.rh .m3-ctl.bat { padding-left: 14px; padding-right: 142px; } .m3.rh .m3-loft { margin-left: 0; margin-right: auto; }
+  .m3.rh .m3-air:not(.try):not(.bowl) { left: auto; right: 14px; }
+}
+/* The first-match hints go up with the other messages. */
+.m3-ctl.bat .m3-once { position: fixed; top: var(--notes); left: 10px; right: 10px; display: flex; justify-content: center; }
+@media (min-aspect-ratio: 1) { .m3-ctl.bat .m3-once { left: 30%; right: 26%; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1) { .m3-run { width: 290px; } }
+/* The narrowest phones: the score and the pause button both fit. */
+@media (max-width: 350px) { .m3-hud { gap: 4px; padding-left: 10px; padding-right: 8px; } .m3-bug { min-width: 0; } .m3-score b { font-size: 1.7rem; padding-left: 8px; } .m3-score b small { font-size: 1.05rem; } .m3-score i { padding: 0 11px 0 12px; } .m3-score span { padding: 0 8px 0 4px; font-size: 1rem; } .m3-ppl { gap: 8px; font-size: .78rem; } .m3-top { gap: 5px; } .m3-coin { font-size: 1.1rem; gap: 4px; } .m3-btn { width: 40px; } .m3-heat { width: 88px; } }
+/* The "swipe any way" sign stands beside the batter, on the side he is not. */
+.m3-swipe { left: 14px; right: auto; bottom: 37%; translate: none; } .m3-swipe svg { width: 88px; } .m3.rh .m3-swipe { left: auto; right: 14px; }
+@media (min-aspect-ratio: 1) { .m3-swipe { left: 20%; bottom: 34%; } .m3.rh .m3-swipe { right: 20%; } }

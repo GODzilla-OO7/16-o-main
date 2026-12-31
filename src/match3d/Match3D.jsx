@@ -362,7 +362,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
 
   const g = G.current, inn = g?.inn, P = ui.phase, L = locker(), code = n => n === userName ? 'YOU' : teamStyle(n).code, needToss = !!story && !story.resume && !story.turn && !story.quick
   return (
-    <div className={`m3 ${g?.fever > 0 ? 'fever' : ''}`} onClickCapture={() => flickR.current?.ask()}>
+    <div className={`m3 ${g?.fever > 0 ? 'fever' : ''} ${g?.mine && g.d?.off > 0 ? 'rh' : ''}`} onClickCapture={() => flickR.current?.ask()}>
       <canvas ref={cv} className="m3-gl" />
       <div className="m3-vig" />
       <div ref={pipEl} className="m3-pip" aria-hidden="true" />
