@@ -14,7 +14,7 @@
 .hm-bug { display: flex; align-items: stretch; width: 100%; padding: 0 0 env(safe-area-inset-bottom, 0px); border: 0; background: #f4f8f5; color: #0a1b16; text-align: left; cursor: pointer; letter-spacing: 0; }
 .hm-bug span { flex: 1; min-width: 0; padding: 13px 16px; } .hm-bug b { display: block; font: 800 1.2rem/1.1 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-bug small { display: block; margin-top: 3px; font: 500 .95rem/1.25 'Archivo', sans-serif; color: #40564d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hm-bug em { display: grid; place-items: center; min-width: 124px; padding: 0 20px; background: var(--saffron); color: #1c0410; font: 800 1.3rem/1 var(--display); } .hm-bug:active em { filter: brightness(1.12); }
-@media (min-width: 760px), (max-height: 520px) and (orientation: landscape) { .hm main { grid-template-columns: repeat(4, 1fr); } .hm main b { font-size: clamp(1.2rem, 2.3vw, 2.3rem); } }
+@media (min-width: 760px), (max-height: 520px) and (orientation: landscape) { .hm main { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } .hm main b { font-size: clamp(1.2rem, 2.3vw, 2.3rem); } }
 @media (min-width: 760px) and (min-height: 521px) { .hm > header { padding: 18px 20px 18px 28px; } .hm h1 { font-size: 2.8rem; } .hm main span { padding: 90px 24px 24px; } .hm main small { font-size: 1.05rem; } .hm-bug span { padding: 18px 28px; } .hm-bug b { font-size: 1.5rem; } .hm-bug em { min-width: 220px; font-size: 1.6rem; } }
 @media (max-width: 350px), (max-height: 520px) { .hm main small { font-size: .85rem; } .hm main span { padding: 40px 10px 10px; } }
 /* The menu */
@@ -25,3 +25,5 @@
 .hm-row { display: block; width: 100%; padding: 14px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--flood); text-align: left; cursor: pointer; letter-spacing: 0; } .hm-row b { display: block; font: 750 1.2rem/1.2 var(--display); } .hm-row span { font: 500 .95rem/1.35 'Archivo', sans-serif; color: var(--mute); } .hm-row:active b { color: var(--saffron); } header + .hm-row { border-top: 0; }
 .hm-music { display: grid; grid-template-columns: auto 1fr 46px; align-items: center; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); font: 750 1.2rem/1 var(--display); } .hm-music input { width: 100%; height: 28px; accent-color: var(--saffron); } .hm-music b { font-weight: 600; font-size: 1rem; text-align: right; color: var(--mute); }
 .hm-how div { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); } .hm-how dt { font: 800 1.2rem/1.25 var(--display); } .hm-how dd { color: #d5e2dc; line-height: 1.45; }
+/* Three feeds on an upright phone: the first takes the full width */
+@media (max-width: 759px) and (min-height: 521px), (max-width: 759px) and (orientation: portrait) { .hm main button:first-child:nth-last-child(3) { grid-column: 1 / -1; } }

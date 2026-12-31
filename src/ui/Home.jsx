@@ -1,10 +1,12 @@
-// The front door, laid out like a broadcaster's quad split: four camera feeds, one for each way
+// The front door, laid out like a broadcaster's split screen: one camera feed for each way
 // to play, and a score strip along the bottom that picks up where you left off.
 import { useEffect, useRef, useState } from 'react'
 import './home.css'
 import { MusicLevel } from '../components/MusicPlayer.jsx'
 import { offlineReady, onOffline } from '../utils/offline.js'
 const read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, LAST = 'last_mode'
+/** Career is hidden, not removed: set this to true to bring its tile and its Continue strip back. The page itself still opens at /?career. */
+const SHOW_CAREER = false
 const STEPS = [
   ['Bat', 'Swipe or flick where you want to hit it. Do it as the white ring closes on the green one.'],
   ['Bowl', 'Pick a ball, choose where it lands, then stop the needle on green.'],
@@ -24,12 +26,12 @@ export default function Home({ onCareer, onStory, onQuick, onLocker, onSelect, o
   const { career: c, tale: b } = saves
   // What the strip can offer, and the one you touched last comes first.
   const open = [
-    c && (c.p || c.m) && { id: 'career', who: (c.p || c.m).name, what: `Career, season ${c.season + 1} of 10`, go: onCareer },
+    SHOW_CAREER && c && (c.p || c.m) && { id: 'career', who: (c.p || c.m).name, what: `Career, season ${c.season + 1} of 10`, go: onCareer },
     b?.node && { id: 'story', who: ({ blood: 'Blood and Leather', twin: 'The Other Twin', ball: 'One Short Ball' })[b.id.slice(5)], what: b.picks.length ? `Your story, ${b.picks.length} choice${b.picks.length > 1 ? 's' : ''} in` : 'Your story has begun', go: onStory },
     savedSeason && { id: 'go', who: savedSeason.label, what: savedSeason.next ? `Next: ${savedSeason.next}` : `${savedSeason.w} won, ${savedSeason.l} lost`, go: onSeason },
   ].filter(Boolean).sort((x, y) => (y.id === saves.last) - (x.id === saves.last))[0]
   const FEEDS = [
-    ['career', 'Career', 'Ten seasons as a player or a manager', onCareer], ['story', 'Story', 'Three dramas. Your choices write the ending', onStory],
+    ...(SHOW_CAREER ? [['career', 'Career', 'Ten seasons as a player or a manager', onCareer]] : []), ['story', 'Story', 'Three dramas. Your choices write the ending', onStory],
     ['go', 'Go 16-0', 'Build a team and win every match', () => setView('go')], ['quick', 'Quick match', 'One over or a full game', onQuick],
   ]
   if (view === 'go') return <div className="st"><header className="pg-top"><button className="ui-link" onClick={() => setView(null)}>Home</button><h1>Go 16-0</h1></header>
