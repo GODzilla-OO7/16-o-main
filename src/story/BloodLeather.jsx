@@ -10,6 +10,7 @@ import { SEASONS, TROPHY, HEARTBREAK, ENDINGS, EPILOGUE } from '../career/script
 import { Cine, Choice, Tools } from '../career/scene.jsx'
 import { squad, rivals, mine, foe, kitFor, clamp, ok, pick, say, live, IPL } from '../career/core.js'
 import { Bars } from '../career/Hub.jsx'
+import { FixFace, warmFaces } from '../career/Face.jsx'
 import { apply, storyFor } from './moment.jsx'
 import { mission, PERKS } from './data.js'
 import { audio } from '../match3d/audio.js'
@@ -28,7 +29,7 @@ const Picks = ({ r }) => r.picks.length > 0 && <><h3>What you chose</h3><ol clas
 export default function BloodLeather({ player, onHome, onPick }) {
   const [r, setR] = useState(() => ({ picks: [], hard: 0, ...(read() || blStart(player)), id: 'bl' })), [step, setStep] = useState('card'), [out, setOut] = useState(null), [key, setKey] = useState(0), [sure, setSure] = useState(false), midC = useRef(null)
   useEffect(() => { if (step === 'card') audio.scene('warm'); if (step === 'winter' || step === 'end') audio.scene('glory') }, [step])
-  useEffect(() => () => audio.scene(null), [])
+  useEffect(() => { warmFaces(); return () => audio.scene(null) }, [])
   const S = SEASONS[r.season], beat = S.beats[r.beat], save = v => { const n = { ...r, ...v }; setR(write(n)); return n }
   /** Moves on, over anything that does not happen in this telling. `to` is where the player lands. */
   const advance = (extra = {}, to = 'play') => {
@@ -55,7 +56,7 @@ export default function BloodLeather({ player, onHome, onPick }) {
       {last || !list.length ? <button className="sx sx-btn" onClick={() => nextSeason()}>{last ? 'See how it ends' : 'Next season'}</button> : <><h3>What do you work on this winter?</h3>{list.map(p => <button key={p.id} className="st-opt" style={{ '--c': p.c }} onClick={() => { audio.play('slot_win'); nextSeason({ perks: [...r.perks, p.id] }) }}><b>{p.n}</b><span>{p.d}</span></button>)}</>}</div>
   }
   const k = `${r.season}-${r.beat}-${step}-${key}`, kit = kitFor(r.p.team), rival = pick(IPL, r.p.team, 10 + r.salt), chose = q => advance({ ...apply(r, q.fx), picks: [...r.picks, { s: r.season, l: q.l }] })
-  const menu = v => <Tools.Provider value={() => setStep('card')}>{v}</Tools.Provider>
+  const fix = <FixFace c={r} onFace={f => save({ p: { ...r.p, face_: f } })} />, menu = v => <Tools.Provider value={() => setStep('card')}>{v}{fix}</Tools.Provider>
   if (step === 'match' && game) return <Suspense fallback={<div className="st" />}><Match3D key={key} userXI={game.userXI} oppXI={game.oppXI} userName={game.me} oppName={opp} stage={m.t} ratingType="season" story={game.story} onQuit={() => setStep('card')} onDone={o => { live.set(r, null); setOut(o); setStep('after'); save({ taught: true }) }} /></Suspense>
   if (step === 'after') {
     const won = !!out?.won, cup = m.final && won, v = { ...r, ...midC.current }, entry = { s: r.season, b: r.beat, team: mine(m, r), opp, won, t: m.t, nat: m.nat, cup: m.final, h: out?.hero }
@@ -68,7 +69,7 @@ export default function BloodLeather({ player, onHome, onPick }) {
   if (step === 'play' && beat.loss) return menu(<Cine key={k} lines={beat.lines} c={r} bg="rain" onDone={() => advance({ last: 'lost', fame: clamp(r.fame - 20), l: r.l + 1, log: [...r.log, { s: r.season, b: r.beat, team: r.p.team, opp: rival, won: false, t: 'IPL final', cup: 'IPL', h: r.half }] })} />)
   if (step === 'play' && m) return menu(<Cine key={k} lines={[...(m.pre || []), ['n', `${m.t}. ${mine(m, r)} against ${opp}. ${mission(m)}.`, 0, '', 'me']]} c={r} bg={m.village ? 'street' : 'dressing'} head={r.beat === 0 ? null : [m.final ? `${m.final} final` : m.nat ? r.p.nation : 'League', m.t]} onDone={() => { audio.scene(null); setStep('match') }} />)
   const going = m && live.get(r), left = S.beats.filter(b => b.m).length, at = S.beats.slice(0, r.beat).filter(b => b.m).length
-  return <div className="hb bl">
+  return <div className="hb bl">{fix}
     <header className="hb-top"><button className="ui-link" onClick={onHome}>Main menu</button><span>Blood and Leather</span></header>
     <main className="hb-page">
       <p className="cr-no">Season {r.season + 1} of {SEASONS.length}</p>

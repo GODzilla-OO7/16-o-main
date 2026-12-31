@@ -280,6 +280,8 @@ export default function WheelSpin({
     const shuffled = shuffle(pool)
     const chosen = shuffled[Math.floor(Math.random() * shuffled.length)]
     const TOTAL_TICKS = 18
+    // The squad you get must be the last one to roll in, so it never goes past on the way there.
+    const passing = shuffled.length > 1 ? shuffled.filter(e => e !== chosen) : shuffled
     let i = 0
 
     // Cubic ease-out: starts at 30ms, smoothly decelerates to 220ms over TOTAL_TICKS
@@ -293,13 +295,14 @@ export default function WheelSpin({
       const isLast = i >= TOTAL_TICKS
       import('../utils/audioEngine.js').then(m => m.playTickClick()).catch(() => {})
       // Use shuffled pool so years change throughout the animation
-      setCycleEntry(isLast ? chosen : shuffled[i % shuffled.length])
+      setCycleEntry(isLast ? chosen : passing[i % passing.length])
       if (isLast) {
-        // Linger on chosen team before opening the player list
+        // Hold the squad it stopped on long enough to read. It used to change after a tenth of a
+        // second, so the name people remembered was the one before it.
         cycleRef.current = setTimeout(() => {
           setLandedEntry(chosen)
           setPhase('selecting')
-        }, 350)
+        }, 1150)
       } else {
         cycleRef.current = setTimeout(tick, getInterval(i))
       }
