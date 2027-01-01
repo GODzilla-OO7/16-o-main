@@ -2,6 +2,7 @@
 import { opponentXI } from '../season/engine.js'
 import { oppKit } from '../match3d/locker.js'
 import { SEASONS } from './script.js'
+import { LOCAL, localXI } from '../story/local.js'
 export const KEY = 'career_v1'
 export const NATIONS = ['India', 'Australia', 'England', 'Pakistan', 'South Africa', 'New Zealand', 'West Indies', 'Sri Lanka', 'Bangladesh', 'Afghanistan', 'Ireland', 'Zimbabwe', 'Netherlands']
 export const IPL = ['Mumbai Indians', 'Chennai Super Kings', 'Kolkata Knight Riders', 'Royal Challengers Bangalore', 'Rajasthan Royals', 'Sunrisers Hyderabad', 'Gujarat Titans', 'Delhi Capitals', 'Punjab Kings', 'Lucknow Super Giants']
@@ -17,7 +18,7 @@ export const OPT = {
 export const HAIR_W = [['flow', 'Long and loose'], ['bob', 'Bob'], ['curls', 'Curls'], ['highpony', 'High ponytail'], ['plait', 'Side plait'], ['lowbun', 'Low bun'], ['scarf', 'Headscarf'], ['fade', 'Fade'], ['curly', 'Short curls'], ['afro', 'Afro'], ['braids', 'Braids'], ['dreads', 'Dreads'], ['mohawk', 'Mohawk'], ['buzz', 'Buzz cut']]
 export const DEF = { sex: 'm', name: '', nation: 'India', team: IPL[0], role: 'all-rounder', age: 19, skin: 5, hair: 'fade', hc: 'black', beard: 'stubble', build: 'lean', face: 'oval', nose: 'avg', extra: [], hand: 'R', height: 182, no: 16 }
 export const row = p => [p.height, p.build, p.skin, p.face, p.nose, p.hair, p.hc, p.beard, p.hand, p.hand, p.role === 'spin-bowler' ? 'off' : p.role === 'pace-bowler' ? 'fast' : 'medium', p.no, [...p.extra, ...(p.sex === 'w' ? ['w'] : [])].join(',')].join('|')
-export const kitFor = t => NKIT[t] ? { c1: NKIT[t][0], c2: NKIT[t][1], c3: '#ffffff', ink: NKIT[t][2] || '#ffffff', pattern: 'fade', sponsor: t === 'West Indies' ? 'WINDIES' : t.split(' ').pop().slice(0, 9).toUpperCase() } : oppKit(t, { c1: '#808080' })
+export const kitFor = t => LOCAL[t] ? { c1: LOCAL[t][0], c2: LOCAL[t][1], c3: '#ffffff', ink: LOCAL[t][2] || '#ffffff', pattern: 'plain', sponsor: t.split(' ')[0].toUpperCase().slice(0, 9) } : NKIT[t] ? { c1: NKIT[t][0], c2: NKIT[t][1], c3: '#ffffff', ink: NKIT[t][2] || '#ffffff', pattern: 'fade', sponsor: t === 'West Indies' ? 'WINDIES' : t.split(' ').pop().slice(0, 9).toUpperCase() } : oppKit(t, { c1: '#808080' })
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
 export const load = () => get(KEY, null)
 /** Every change saves itself: to the current career and to its named slot. */
@@ -32,8 +33,8 @@ export const clamp = v => Math.max(0, Math.min(100, v)), first = n => n.trim().s
 export const ok = (cond, c) => !cond || cond.split('&').every(k => k === 'won' ? c.last === 'won' : k === 'lost' ? c.last === 'lost' : k[0] === '!' ? !c.flags.includes(k.slice(1)) : c.flags.includes(k))
 export const pick = (list, own, i) => list.filter(x => x !== own)[i % (list.length - 1)]
 /** T1..T6 and N1..N4 become real sides that are never your own. */
-export const foe = (m, c) => m.village ? VIL[m.need ? 2 : 1][0] : m.opp === 'MYTEAM' ? c.p.team : m.opp[0] === 'T' ? pick(IPL, c.p.team, +m.opp[1] * 2 + c.salt) : pick(['Australia', 'England', 'India', 'Pakistan', 'South Africa', 'New Zealand', 'West Indies'], c.p.nation, +m.opp[1] + c.salt)
-export const mine = (m, c) => m.nat ? c.p.nation : m.village ? 'Depot Lane CC' : c.season >= 8 ? (c.flags.includes('nightbus') ? 'The Night Bus XI' : 'The Exiles') : c.p.team
+export const foe = (m, c) => m.vs ? m.vs : m.village ? VIL[m.need ? 2 : 1][0] : m.opp === 'MYTEAM' ? c.p.team : m.opp[0] === 'T' ? pick(IPL, c.p.team, +m.opp[1] * 2 + c.salt) : pick(['Australia', 'England', 'India', 'Pakistan', 'South Africa', 'New Zealand', 'West Indies'], c.p.nation, +m.opp[1] + c.salt)
+export const mine = (m, c) => m.side ? m.side : m.nat ? c.p.nation : m.village ? 'Depot Lane CC' : c.season >= 8 && !c.tale ? (c.flags.includes('nightbus') ? 'The Night Bus XI' : 'The Exiles') : c.p.team
 export const say = (t, c, x = {}) => t.replace(/\{me\} \{sur\}/g, c.p.name).replace(/Sami \{sur\}/g, `Sami ${family(c.p.name)}`.trim()).replace(/\{(\w+)\}/g, (_, k) => ({ twin: c.p.sex === 'w' ? 'Veera' : 'Veer', me: first(c.p.name), sur: family(c.p.name) || first(c.p.name), nation: c.p.nation, team: c.p.team, age: c.p.age + c.season, ...(c.p.sex === 'w' ? W_ : M_), ...x })[k] ?? '')
 export const VIL = [['Depot Lane CC', 'Bus Driver Bala|Tailor Yusuf|Postman Pat Nair|Uncle Kishore|Tony Two-Shoes|Schoolmaster Reddy|Goat Sharma|Plumber Dias|Young Farhan|Constable Bose|Baker Sunil'], ['Old Mill XI', 'Miller Raghu|Vet Kapoor|Joseph Tractor|Hari Hardware|Big Salim|Little Salim|Priest Mohan|Farmer Gill|Doc Fernandes|Tea Stall Vinod|Lefty Paul'], ['Umbrella Street', 'Umbrella Iqbal|Banker Rao|Chemist Das|Lucky Lobo|Ravi Radio|Slow Subbu|Captain Prem|Electric Eddy|Mango Manoj|Singer Shaan|Silent Biju']]
 export const village = i => VIL[i][1].split('|').map((name, k) => ({ id: `v${i}${k}`, name, role: ['opener', 'opener', 'top-order', 'middle-order', 'wicket-keeper', 'all-rounder', 'all-rounder', 'spin-bowler', 'pace-bowler', 'pace-bowler', 'spin-bowler'][k], nationality: 'Village', batting: 78 - k * 4, bowling: k > 4 ? 78 : 30, overall: 74 }))
@@ -43,11 +44,11 @@ export function join(xi, who) { if (xi.some(p => p.name === who.name)) return xi
 export const beside = (m, c) => c.tale ? (m.dev ? [DEV] : []) : [c.season >= 3 && m.nat || c.season === 4 || c.season >= 8 && !m.nat ? DEV : null, c.season < 5 && !m.village && !(m.nat && c.season > 3) ? REX : null].filter(Boolean)
 export const BATS = { opener: 8, 'middle-order': 8, 'wicket-keeper': 7, 'all-rounder': 4, 'spin-bowler': -9, 'pace-bowler': -11 }, BOWLS = { opener: -12, 'middle-order': -10, 'wicket-keeper': -12, 'all-rounder': 4, 'spin-bowler': 8, 'pace-bowler': 8 }
 export function squad(m, c) {
-  const side = m.village ? village(0) : m.nat ? opponentXI(c.p.nation, 't20-wc').xi : opponentXI(c.season >= 8 ? pick(IPL, c.p.team, c.salt + 4) : c.p.team).xi, g = 78 + c.season * 2, r = c.p.role, bat = { opener: 8, 'middle-order': 8, 'wicket-keeper': 7, 'all-rounder': 4, 'spin-bowler': -9, 'pace-bowler': -11 }[r], bowl = { opener: -12, 'middle-order': -10, 'wicket-keeper': -12, 'all-rounder': 4, 'spin-bowler': 8, 'pace-bowler': 8 }[r]
-  const hero = { id: 'hero', name: c.p.name, role: r, nationality: c.p.nation, batting: Math.min(99, g + bat), bowling: Math.min(99, g + bowl), overall: g }
+  const own = mine(m, c), side = c.xi?.t === own ? c.xi.p : LOCAL[own] ? localXI(own) : m.village ? village(0) : m.nat ? opponentXI(c.p.nation, 't20-wc').xi : opponentXI(c.season >= 8 && !c.tale ? pick(IPL, c.p.team, c.salt + 4) : c.p.team).xi, g = 78 + c.season * 2, r = c.p.role, bat = { opener: 8, 'middle-order': 8, 'wicket-keeper': 7, 'all-rounder': 4, 'spin-bowler': -9, 'pace-bowler': -11 }[r], bowl = { opener: -12, 'middle-order': -10, 'wicket-keeper': -12, 'all-rounder': 4, 'spin-bowler': 8, 'pace-bowler': 8 }[r]
+  const hero = { id: 'hero', name: c.p.name, role: r, nationality: c.p.nation, batting: Math.min(99, g + bat + (c.sk?.bat || 0)), bowling: Math.min(99, g + bowl + (c.sk?.bowl || 0)), overall: g }
   return beside(m, c).reduce(join, join(side.filter(p => p.name !== hero.name), hero))
 }
-export const rivals = (m, c, opp) => m.village ? village(m.need ? 2 : 1) : (xi => m.t === 'Dev across the net' ? join(xi, { ...DEV, batting: 86, overall: 86 }) : xi)(opponentXI(opp, m.nat ? 't20-wc' : 'ipl').xi)
+export const rivals = (m, c, opp) => LOCAL[opp] ? localXI(opp) : m.village ? village(m.need ? 2 : 1) : (xi => m.t === 'Dev across the net' ? join(xi, { ...DEV, batting: 86, overall: 86 }) : xi)(opponentXI(opp, m.nat ? 't20-wc' : 'ipl').xi)
 
 // ── Hub: fixtures, table, records ────────────────────────────────────────
 const rnd = seed => { let h = 2166136261; for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296 } }
