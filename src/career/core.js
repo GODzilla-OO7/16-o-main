@@ -72,4 +72,18 @@ export function calendar(c) {
 }
 /** Your record for each side, one season or all of them. */
 export function record(c, s = null) { const M = {}; for (const l of c.log || []) { if (s != null && l.s !== s) continue; const t = M[l.team] ||= { team: l.team, p: 0, w: 0, l: 0, runs: 0, wkts: 0, hs: 0, cups: [], games: [] }; t.p++; l.won ? t.w++ : t.l++; t.runs += l.h?.runs || 0; t.wkts += l.h?.wkts || 0; if (l.h?.bat && l.h.runs >= t.hs) { t.hs = l.h.runs; t.no = !l.h.out } if (l.cup && l.won) t.cups.push(l.cup); t.games.push(l) } return Object.values(M) }
-export const skills = c => { const g = 78 + c.season * 2 + (c.trainBonus || 0), r = c.p.role; return { all: g, bat: Math.min(99, g + BATS[r]), bowl: Math.max(20, Math.min(99, g + BOWLS[r])) } }
+/** The overall: the season lifts it two a year, and training has to be earned on top of that. */
+export const overallOf = c => Math.min(99, 78 + c.season * 2 + (c.trainBonus || 0))
+/** What one point on the overall costs in training weeks: dearer the higher he climbs. */
+export const trainPrice = all => all < 85 ? 2 : all < 92 ? 3 : 4
+export const skills = c => { const g = overallOf(c), r = c.p.role; return { all: g, bat: Math.min(99, g + BATS[r]), bowl: Math.max(20, Math.min(99, g + BOWLS[r])) } }
+/** This season's training: weeks used, and how far the next point on the overall is. */
+export const train = c => {
+  const all = overallOf(c), weeks = c.trainSeason === c.season ? (c.trainWeeks || 0) : 0, price = trainPrice(all), carry = c.trainCarry || 0
+  return { weeks, of: 3, price, carry, left: Math.max(0, price - carry), all }
+}
+/** Bank a week of training. The career fields to save come back from here. */
+export const trainWeek = c => {
+  const t = train(c), n = t.carry + 1, gain = n >= t.price ? 1 : 0
+  return { trainSeason: c.season, trainWeeks: t.weeks + 1, trainCarry: gain ? n - t.price : n, trainBonus: (c.trainBonus || 0) + gain }
+}

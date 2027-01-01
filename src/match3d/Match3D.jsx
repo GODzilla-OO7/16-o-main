@@ -39,7 +39,7 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
     let live = true, raf = 0; const L = locker(), set = L.set, diff = DIFF[set.difficulty] || DIFF.normal
     const mobile = matchMedia('(pointer: coarse)').matches, quality = set.quality === 'auto' ? (mobile && (navigator.hardwareConcurrency || 4) <= 4 ? 'low' : 'high') : set.quality
     const kit = story?.kit || userKit(), okit = oppKit(oppName, kit), total = story ? 20 : oversProp || set.overs
-    const g = G.current = { live: true, L, set, diff, kit, okit, total, meter: 0, fever: 0, streak: 0, pts: 0, coins: 0, played: 0, playedRuns: 0, tok: 0, speed: 1, story, perk: id => !!story?.perks?.includes(id), press: 0, dots: {}, spec: {}, seenBalls: {}, reviews: { mine: 1, theirs: 1 }, F: new B.Force(), field: { mine: set.plan ? set.plan.map(p => ({ ...p })) : null, opp: null, count: {}, moved: null } }
+    const g = G.current = { live: true, L, set, diff, kit, okit, total, meter: 0, fever: 0, streak: 0, pts: 0, coins: 0, played: 0, playedRuns: 0, tok: 0, speed: 1, story, perk: id => !!story?.perks?.includes(id), press: 0, dots: {}, spec: {}, seenBalls: {}, reviews: { mine: 1, theirs: 1 }, F: new B.Force(), field: { mine: set.plan ? set.plan.map(p => ({ ...p })) : null, opp: null, count: {}, runs: {}, moved: null, seed: null, band: null, base: null, cool: 0, reacted: false } }
     if (g.perk('crowd')) g.meter = 50
     try { g.hint = !localStorage.getItem('m3-swiped') } catch { g.hint = false } // swipe arrows: only the first time you ever bat
     let w, d, j
@@ -130,10 +130,34 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   const names = () => { const i = G.current.inn; return { striker: i.bat[i.striker].name, nonStriker: i.bat[i.nonStriker].name, bowler: (i.bowl[i.curBowler ?? 0] || i.bowl[0]).name } }
   function bowlers() { const i = G.current.inn, per = Math.max(1, Math.ceil(i.maxBalls / 30)); return i.bowl.map((b, k) => ({ ...b, k })).filter(b => b.name === story?.hero ? b.k !== i.lastBowler : b.overs < per && b.k !== i.lastBowler && b.r >= 25).sort((a, b) => (b.name === story?.hero) - (a.name === story?.hero) || b.r - a.r).slice(0, 5) }
   function pickBowler(k) { G.current.bk = k; audio.play('ui_confirm'); startOverIfNeeded(G.current.inn, k); overCard() }
-  async function overCard() { const g = G.current; if (g.over) return; startOverIfNeeded(g.inn); g.overRuns0 = g.inn.runs; g.overW0 = g.inn.wkts; stageBall(true); g.d.flyIn(); patch({ phase: 'over' }); audio.play(g.opened ? 'whistle' : 'sting_open', { vol: g.opened ? .5 : .8 }); g.opened = true; await wait(1500); if (g.live && !g.over && !g.out) ready() }
+  async function overCard() { const g = G.current; if (g.over) return; if (g.mine && g.field.opp) replanField(); startOverIfNeeded(g.inn); g.overRuns0 = g.inn.runs; g.overW0 = g.inn.wkts; stageBall(true); g.d.flyIn(); patch({ phase: 'over' }); audio.play(g.opened ? 'whistle' : 'sting_open', { vol: g.opened ? .5 : .8 }); g.opened = true; await wait(1500); if (g.live && !g.over && !g.out) ready() }
+  /** How far the innings has gone, and what the fielding side is playing for. */
+  function fieldSituation() {
+    const g = G.current, i = g.inn, stage = i.maxBalls ? i.balls / i.maxBalls : 0
+    const band = stage > .78 ? 'death' : stage < .18 ? 'new' : 'middle'
+    let pressure = stage > .78 ? .85 : stage < .18 ? .3 : .5
+    if (i.target) { const rr = (i.target - i.runs) / Math.max(1, i.maxBalls - i.balls) * 6; pressure = clamp((10 - rr) / 6, 0, 1) }
+    if (i.maxBalls - i.balls <= 6) pressure = Math.max(pressure, .8)   // the last over: men back on the rope
+    const hot = Object.entries(g.field.runs || {}).sort((a, b) => b[1] - a[1])[0]
+    return { stage, band, pressure, newBatter: (batterNow()?.balls || 0) < 3, hot: hot && hot[1] >= 6 ? +hot[0] : null }
+  }
+  /** The field for the innings, or for the stage it has reached. Only ever set between deliveries. */
+  function setOpeningField(why) {
+    const g = G.current, f = g.field, s = fieldSituation()
+    f.seed ??= Math.floor(Math.random() * 1e9)
+    const p = F.startPlan({ seed: F.seedOf(f.seed, g.d.kind, s.band, g.inn.maxBalls, g.inn.target ? 'chase' : 'set'), kind: g.d.kind, stage: s.stage, pressure: s.pressure, newBatter: s.newBatter, hot: s.hot, fixed: F.fixedFor(g.d.kind) })
+    f.opp = p.spots; f.base = p.base; f.band = s.band; f.moved = null; f.count = {}; f.cool = 0
+    if (why) { const id = Math.random(); setShift({ id, title: why, text: p.words }); setTimeout(() => setShift(x => x?.id === id ? null : x), 4600) }
+    return p
+  }
+  /** Between overs the field can change its mind. Never mid-ball. */
+  function replanField() {
+    const g = G.current, s = fieldSituation(); if (g.field.band === s.band) return
+    setOpeningField(`The field changes · ${s.band === 'death' ? 'the death overs' : s.band === 'new' ? 'the new ball' : 'the middle overs'}`)
+  }
   function stageBall(cut) {
     const g = G.current, mine = g.mine
-    if (mine && !g.field.opp) g.field.opp = F.preset(Sim.fieldPositions('balanced', 1, 0))   // the field they start with, before they answer your shots
+    if (mine && !g.field.opp) setOpeningField('The field is set')   // a captain's field for this innings, not a default
     g.d.teams({ bat: { kit: mine ? g.kit : g.okit, players: XI(mine ? 'user' : 'opp') }, bowl: { kit: mine ? g.okit : g.kit, players: XI(mine ? 'opp' : 'user') }, userBats: mine, field: mine ? (g.inn.balls / g.inn.maxBalls > .75 ? 'defend' : 'balanced') : g.set.field, plan: mine ? g.field.opp : g.field.mine })
     age(); { const i = g.inn, last = i.target && i.maxBalls - i.balls <= 6; g.d.nerves = clamp((mine ? (last ? .5 : .1) : g.press / 130) + (last ? .3 : 0) + (batterNow()?.balls < 3 ? .15 : 0), 0, 1) } g.d.roundFor = n => !g.mine && !!g.round?.[n]; g.d.setup({ ...names(), cut }) }
   function ready() {
@@ -247,24 +271,26 @@ export default function Match3D({ userXI, oppXI, userName = 'Your XI', oppName, 
   function result(res, hit, quiet) {
     const g = G.current, inn = g.inn; if (res.lbw && !res.judged) return void appeal(res); const nb = g.noball && !g.mine; if (o_free() || nb) { if (res.outcome.wicket && res.outcome.wicket !== 'runout') { res.outcome = { runs: 0 }; res.free = true } }
     const o = res.outcome, ctx = who(); if (story?.lives && g.mine) g.snap = copy(inn); const before = { s: inn.striker, w: inn.wkts, r: inn.runs }; let r; const eo = nb ? { extra: 'nb', runs: o.runs || 0, boundary: !!o.boundary } : o.extra ? { extra: 'wd', runs: 0 } : { runs: o.runs || 0, boundary: !!o.boundary, ...(o.wicket ? { wicket: o.wicket } : {}) }
-    const real = g.mine; if (real && hit && !hit.miss && !o.extra && !o.wicket && (o.runs || 0) > 0) noteShot(hit.az)
+    const real = g.mine; if (real && hit && !hit.miss && !o.extra && !o.wicket && (o.runs || 0) > 0) noteShot(hit.az, o.runs || 0)
     if (o.wicket && real && g.perk('life') && !g.lifeUsed) { g.lifeUsed = true; delete eo.wicket; res.saved = true; audio.play('slot_win'); word('NOT OUT', 'Friendly umpire', 'win', 1700) } else if (res.free) word('FREE HIT', 'Not out', 'bad small', 1300); else if (!quiet || o.wicket) celebrate(res, hit, real); g.lastB = !!o.boundary; if (hit) cooled(); r = applyBall(inn, eo); g.lastOver = inn.overs[inn.overs.length - 1]; g.ev = r?.events || []; g.overDone = r?.overDone; g.wk = o.wicket ? { out: inn.bat.find(b => b.out && !b.seen) } : null; if (g.wk?.out) g.wk.out.seen = true; if (ctx.bat && g.wk?.out && g.wk.out.name === story?.hero) { ctx.you = true; ctx.out = true }
     if (!real) { const bn = bowlerNow().name, was = g.press; g.free = nb || (g.free && !!o.extra); g.press = nb ? Math.max(0, g.press - 20) : B.press(g.press, o); if (was < 100 && g.press >= 100) { audio.play('crowd_cheer', { vol: .6 }); g.hype = .8 } if (o.wicket) g.seenBalls[ctx.foe] = []; const dot = !nb && !o.extra && !o.runs; g.dots[bn] = dot ? (g.dots[bn] || 0) + 1 : 0; if (g.dots[bn] >= 3 && !g.spec[bn]) { g.spec[bn] = true; g.dots[bn] = 0; const sp = B.specialOf(bn, g.d.kind, g.d.fast); audio.play('slot_win', { vol: .6 }); note(`${sp.n} is ready`, `${last(bn)} earned it with three dot balls.`, 3000) } }
     if (!o.extra) chat(o.wicket ? (real ? 'lost' : 'got') : o.runs === 6 ? (real ? 'six' : 'hurt') : o.runs === 4 ? (real ? 'four' : 'hurt') : real && !o.runs ? 'dot' : '', o.wicket ? .85 : o.runs >= 4 ? .7 : .3, o.wicket ? 2000 : 1100, ctx)
     if (real && o.runs === 6 && g.perk('gold') && !g.goldUsed) { g.goldUsed = true; inn.runs += 6; if (inn.target && inn.runs >= inn.target) inn.done = true; setTimeout(() => g.live && word('GOLDEN SIX', 'Counts as 12', 'six', 1600), 1000) }
     if (!g.super && real) { g.played++; g.playedRuns += inn.runs - before.r } mood(); redraw()
   }
-  /** Two scoring shots into the same sector and the fielding side puts two men there. */
-  function noteShot(az) {
+  /** Two scoring shots into the same sector: the field closes it and opens the other side. */
+  function noteShot(az, runs = 1) {
     const g = G.current, f = g.field, i = F.sectorOf(az)
+    if (!f.opp) return
     f.count[i] = (f.count[i] || 0) + 1
-    if (f.count[i] < 2) return
+    f.runs[i] = (f.runs[i] || 0) + runs
+    if (f.count[i] < 2 || g.inn.balls < f.cool) return
     f.count = {}
-    const r = F.shift(f.opp, i, F.fixedFor(g.d.kind))
-    if (!r.moved.length) return
-    f.opp = r.spots; f.moved = { sector: i, moved: r.moved, at: performance.now() }
-    const id = Math.random(); setShift({ id, text: F.shiftWords(r.moved, i) })
-    setTimeout(() => setShift(s => s?.id === id ? null : s), 3800)
+    const fixed = F.fixedFor(g.d.kind), close = F.shift(f.opp, i, fixed), open = F.openSector(close.spots, F.opposite(i), fixed), moved = [...close.moved, ...open.moved]
+    if (!moved.length) return
+    f.opp = open.spots; f.moved = { sector: i, moved, at: performance.now() }; f.cool = g.inn.balls + 1; f.reacted = true
+    const id = Math.random(); setShift({ id, text: F.shiftWords(moved, i) })
+    setTimeout(() => setShift(s => s?.id === id ? null : s), 4200)
     audio.play('ui_tap', { vol: .45 })
   }
   /** Bowl from the other side of the stumps. Each bowler keeps his side until you change it. */

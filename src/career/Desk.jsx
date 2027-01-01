@@ -2,7 +2,7 @@
 // Every panel reads and writes the career save through `put`, so nothing here is decorative.
 import { useMemo, useState } from 'react'
 import './desk.css'
-import { IPL } from './core.js'
+import { IPL, skills, train, trainWeek } from './core.js'
 import { teamStyle } from '../ui/teams.js'
 import { SPEND, cr, wallet, spendOn, objectives, squadOf, xiOf, board, xiStrength } from './economy.js'
 import { purse, fixtures, leagueTable, position, windowState, openWindow as mgrOpenWindow, sellPlayer, refuseBid, scoutLot, signLot, loanLot, swapLot, marketFor, academyIntake, endSeason, quickResult, SCOUT_COST, ACADEMY_COST } from './manager.js'
@@ -48,7 +48,7 @@ const SECTIONS = [['money', 'Money'], ['spend', 'Spend'], ['agent', 'Agent'], ['
 
 export function Desk({ c, put, onHome, onBack, onSave, saved }) {
   const [s, setS] = useState('money'), [openBid, setOpenBid] = useState(null)
-  const w = wallet(c), goals = objectives(c), sk = { all: 78 + c.season * 2 + (c.trainBonus || 0) }
+  const w = wallet(c), goals = objectives(c), sk = skills(c), trn = train(c)
   const tr = c.tr && c.tr.season === c.season && c.tr.step >= 2 && c.tr.step <= 7 ? c.tr : null, win = windowOf(c), step = tr?.step || 0
   const bids = tr?.bids || [], chosen = bids.find(b => b.id === tr?.chosen)
   const nextStep = (v, extra = {}) => put({ ...c, tr: { ...tr, ...v, ...extra } })
@@ -101,9 +101,9 @@ export function Desk({ c, put, onHome, onBack, onSave, saved }) {
 
       {s === 'train' && <>
         <h2>This week</h2>
-        <p className="dk-note">Three sessions a week is the pace. Each week banked is a point on your overall next season, up to three a season.</p>
-        <ul className="dk-list"><li><span>Weeks banked this season</span><b>{c.trainWeeks || 0} of 3</b></li><li><span>Overall now</span><b>{sk.all}</b></li></ul>
-        <button className="sx sx-btn" disabled={(c.trainWeeks || 0) >= 3} onClick={() => put({ ...c, trainWeeks: (c.trainWeeks || 0) + 1, trainBonus: (c.trainBonus || 0) + 1 })}>{(c.trainWeeks || 0) >= 3 ? 'Season full' : 'Train this week'}</button>
+        <p className="dk-note">Three sessions a season is the pace. A point on your overall takes {trn.price} of them at your level, and more the higher you climb.</p>
+        <ul className="dk-list"><li><span>Sessions this season</span><b>{trn.weeks} of 3</b></li><li><span>Overall now</span><b>{sk.all}</b></li><li><span>Next point</span><b>{trn.left === 1 ? '1 session away' : `${trn.left} sessions away`}</b></li></ul>
+        <button className="sx sx-btn" disabled={trn.weeks >= 3} onClick={() => put({ ...c, ...trainWeek(c) })}>{trn.weeks >= 3 ? 'Season full' : 'Train this week'}</button>
         <h2>The plan</h2>
         <ul className="dk-list"><li><span>Power hitting</span><b>Batting +2 · Fitness −1</b></li><li><span>Strike rotation</span><b>Technique +1</b></li><li><span>Close catching</span><b>Fielding +1</b></li></ul>
       </>}
