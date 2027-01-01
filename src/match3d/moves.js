@@ -128,7 +128,13 @@ export function bowlerFeels(D, res, hit, tR) {
 const UMPS = { u_idle: ['u_front', 'u_back', 'u_idle', 'u_hat'], u_out: ['u_out_slow', 'u_out_sharp', 'u_out'], u_four: ['u_four_wave', 'u_four'], u_six: ['u_six_tall', 'u_six'], u_wide: ['u_wide_full', 'u_wide'] }
 export function umpire(clip, n = 0) { const c = UMPS[clip] ? pickFrom(UMPS[clip], Math.abs(Math.floor(n))) : clip; return has(c) ? c : clip }
 let ball = 0; export const nextBall = () => { ball++ }   // so a man does not stand the same way all over
-export const waiting = name => { const c = pickFrom(['idle', 'w_hips', 'i_stretch', 'i_fold', 'i_bounce', 'i_loose', 'idle', 'i_shout', 'i_loose'], hash(name + 'w' + (hash(name + ball) % 3))); return has(c) ? c : 'idle' }
+/** Where in a running loop the legs are closest to how the next movement begins, so the last stride runs into it. */
+const strides = new Map()
+export function stride(a, loop, next) {
+  const k = loop + next; if (strides.has(k)) return strides.get(k); const c = stored(loop), A = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'upperarm_l', 'upperarm_r'].map(n => a.ix[n] * 4); a.sample(0, next, 0); const P = a.P[0].slice(); let best = 9, t = 0
+  for (let i = 0; i < 24; i++) { a.sample(0, loop, c.dur * i / 24); let e = 0; for (const j of A) { let d = 0; for (let q = 0; q < 4; q++) d += P[j + q] * a.P[0][j + q]; e += 1 - Math.abs(d) } if (e < best) { best = e; t = c.dur * i / 24 } } strides.set(k, t); return t
+}
+export const waiting = name => { const c = pickFrom(['idle', 'm_wait', 'm_stand', 'w_hips', 'i_stretch', 'i_fold', 'i_bounce', 'i_loose', 'm_loose', 'm_wait', 'i_shout', 'm_stand'], hash(name + 'w' + (hash(name + ball) % 3))); return has(c) ? c : 'idle' }
 export const keeperWaits = () => ball % 3 === 1 && has('k_clap') ? 'k_clap' : 'k_squat'
 export const bowlerWaits = () => { const c = pickFrom(['w_ball', 'w_shine'], ball); return has(c) ? c : has('w_ball') ? 'w_ball' : 'idle' }
 export function crouch(name, p) { const r = Math.hypot(p.x, p.z - S.CREASE_Z), c = /slip|gully/.test(p.name || '') ? 'f_slip' : r > 45 ? pickFrom(['f_ready', 'f_knees'], hash(name)) : pickFrom(['f_ready', 'f_low', 'f_ready', 'f_knees'], hash(name)); return has(c) ? c : 'f_ready' }
