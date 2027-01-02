@@ -204,3 +204,7 @@ button.m3-rep { border: 0; cursor: pointer; z-index: 20; } .m3-rep small { displ
 .m3-drs { position: absolute; z-index: 17; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom) + 24px); width: min(92vw, 380px); background: rgba(12, 28, 23, .94); border-radius: 8px; padding: 12px 14px; } .m3-drs > b { font: 800 1.3rem/1 var(--display); display: block; margin-bottom: 8px; } .m3-drs div { display: flex; justify-content: space-between; min-height: 34px; align-items: center; padding: 0 10px; margin-top: 4px; border-radius: 5px; background: rgba(191, 214, 203, .12); } .m3-drs i { font: 800 1.1rem/1 var(--display); font-style: normal; } .m3-drs .on { background: var(--lime); color: var(--ink); } .m3-drs .on.no { background: #ff5c5c; }
 @media (max-height: 480px) and (min-aspect-ratio: 1) { .m3-duel { left: auto; width: 330px; } .m3-duel button { min-height: 62px; font-size: 1.3rem; }  .m3-drs { left: auto; right: 14px; translate: none; width: 300px; } .m3-tell { font-size: 2.1rem; } .m3-press { width: 240px; padding: 5px 10px 7px; } }
 @media (prefers-reduced-motion: reduce) { .m3-tell, .m3-bub { animation: none; } }
+
+/* One message at a time, and no word taller than a third of the screen: the boxes stay where they are. */
+.m3-pop b, .m3-pop.six b, .m3-pop.four b, .m3-pop.win b, .m3-pop.bad b, .m3-pop.fire b { font-size: min(22vw, 9.6dvh, 5.6rem); }
+.m3-pop span { margin-top: 6px; font-size: 1.1rem; padding: 6px 16px; }

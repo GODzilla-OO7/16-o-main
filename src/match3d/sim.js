@@ -47,11 +47,13 @@ export const wideSpot = (kind, offSide, [x, z]) => x * offSide > .9 || x * offSi
 export function makeDelivery({ kind = 'pace', type = 'good', kmh = 138, line = 0, lenShift = 0, accuracy = 1, pitch = 'flat', offSide = 1, arm = 1, round = false, land = null, lean = 0, twist = null, wear = 0, dew = 0, bend = 1, turn = 1 }) {   // land: [x, z] picked by the player; lean: -1..1, extra swing or spin towards +X; bend, turn: a special ball swings or turns more
   const d = BALLS[kind][type], P = worn(pitch, wear, dew), miss = 1 - accuracy
   const v = kmh / 3.6 * d.spd
-  const zp = clamp((land ? land[1] : d.len + lenShift) + gauss() * (.18 + miss * 1.7), land ? (kind === 'spin' ? -1.5 : -1.3) : -4.5, 9.4)
+  // A spot the player picked is the landing point, exactly: no spread on it. Only a delivery the
+  // game aims itself (no land) carries the bowler's error.
+  const zp = land ? clamp(land[1], kind === 'spin' ? -1.5 : -1.3, 9.4) : clamp(d.len + lenShift + gauss() * (.18 + miss * 1.7), -4.5, 9.4)
   const swing = (d.swing || 0) * offSide * (.6 + .5 * accuracy) * bend + (kind === 'pace' ? lean * .5 : 0)
   const seam = gauss() * .05 * P.seam, dev = land ? turnOf({ kind, type, land, z: zp, lean, twist, pitch, offSide, accuracy, arm, round, wear, dew, turn }).dev + (kind === 'pace' ? seam : 0) : kind === 'spin' ? (d.turn || 0) * offSide * P.turn * (.75 + .35 * accuracy) : seam
-  let xs = (land ? land[0] + dev * reach(zp) : line) + gauss() * (.03 + miss * .22)   // where it should be at the bat
-  const fair = land && !wideSpot(kind, offSide, land); if (fair) xs = clamp(xs * offSide, kind === 'pace' ? -.40 : -.5, kind === 'pace' ? .84 : .93) * offSide   // a bad needle costs length, never a wide
+  let xs = land ? land[0] + dev * reach(zp) : line + gauss() * (.03 + miss * .22)   // where it should be at the bat
+  const fair = !land && !wideSpot(kind, offSide, [line, zp]); if (fair) xs = clamp(xs * offSide, kind === 'pace' ? -.40 : -.5, kind === 'pace' ? .84 : .93) * offSide   // a delivery the game aims never drifts wide by accident
   const zr = kind === 'spin' ? -8.9 : -8.55, x0 = (round ? -.74 : .45) * arm, y0 = kind === 'spin' ? 2.02 : 2.08
   const t1 = (zp - zr) / v, vy0 = (BALL_R - y0 + .5 * G * t1 * t1) / t1, vyb = vy0 - G * t1
   const low = P.rand ? 1 + gauss() * P.rand * 1.6 : 1
